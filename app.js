@@ -1,583 +1,456 @@
-// DTW Lernapp – Logik. Inhalte kommen aus fragen.js (window.META, KATEGORIEN, THEMEN).
+// DTW Prüfungstrainer v2 – Logik. Inhalte: fragen.js (META, KATEGORIEN, THEMEN, WISSEN). Online: online.js (optional).
 (function () {
+  "use strict";
   const META = window.META || { version: 1, stand: "" };
-  const KATS = window.KATEGORIEN || [];
   const T = window.THEMEN || [];
+  const W = window.WISSEN || { formeln: [], begriffe: [] };
+  const CFG = window.DTW_CONFIG || {};
+  const ON = window.Online || { enabled: false, onChange() {}, init: () => Promise.resolve(false), isPro: false };
+  const DEV = /[?&]dev=1/.test(location.search);
+  const BER = { A: "Prüfen & Messen", B: "Werkstoffe & Wärmebehandlung", C: "Spanende Fertigung & CNC", D: "Manuelle Fertigung", E: "Trennen & Umformen", F: "Fügen", G: "Maschinenelemente", H: "Mechanik & Berechnung", I: "Pneumatik & Hydraulik", J: "Elektrotechnik", K: "Steuerung & SPS", L: "Instandhaltung", M: "Arbeitssicherheit", N: "Technisches Zeichnen", O: "Montage & Inbetriebnahme", P: "Beruf & Ausbildung" };
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  // ---------- Speicher (nur auf diesem Gerät) ----------
-  const KEY = "dtw-lernapp";
-  // q: "thema:index" -> { c, w, last, box, due } · xp · best · daily · badges · set: Einstellungen · onb: Begrüßung gesehen
-  let S = { q: {}, days: [] };
-  try { const raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && raw.q) S = raw; } catch (e) {}
-  function normalize() {
-    S.q = S.q || {}; S.days = S.days || [];
-    S.xp = S.xp || 0; S.best = Object.assign({ blitz: 0, swipe: 0 }, S.best || {}); S.daily = S.daily || { d: "", n: 0, done: false }; S.badges = S.badges || [];
-    S.set = Object.assign({ name: "", goal: 10, sound: true, big: false, light: false }, S.set || {}); S.hist = S.hist || {};
-    // Ältere Spielstände ohne Plan: gelernte Fragen werden heute einmal fällig
-    Object.values(S.q).forEach((v) => { if (v.box === undefined) { v.box = v.last ? 1 : 0; v.due = new Date().toISOString().slice(0, 10); } });
-  }
-  normalize();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const shuffle = (a, rnd) => { a = a.slice(); rnd = rnd || Math.random; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  const mulberry = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const today = () => new Date().toISOString().slice(0, 10);
-  const qkey = (t, i) => t.id + ":" + i;
-  const INTERVAL = [1, 1, 3, 7, 14, 30];
-  const addDays = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
-  const isDue = (k) => S.q[k] && S.q[k].due && S.q[k].due <= today();
-  const known = (k) => S.q[k] && S.q[k].last === true;
-  const wrongOpen = (k) => S.q[k] && S.q[k].last === false;
+  const weekId = (d) => { d = d ? new Date(d) : new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + "-W" + String(Math.ceil(((t - y) / 864e5 + 1) / 7)).padStart(2, "0"); };
 
-  function streak() {
-    const set = new Set(S.days); let n = 0; const d = new Date();
-    if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1); // heute noch nicht gelernt → ab gestern zählen
-    while (set.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); }
-    return n;
+  // ---------------- Speicher ----------------
+  const KEY = "dtw-pt-v2";
+  function load() {
+    let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (!s) { s = {}; try { const o = JSON.parse(localStorage.getItem("dtw-lernapp") || "null"); if (o) { s.xp = o.xp || 0; s.q = o.q || {}; s.days = o.days || []; s.name = (o.set && o.set.name) || ""; s.migrated = true; } } catch (e) {} }
+    return Object.assign({ xp: 0, q: {}, days: [], name: "", focus: 0, goal: 20, sound: true, theme: "dark", day: { d: "", n: 0, ok: 0 }, week: { id: "", xp: 0 }, exams: [], badges: [], best: { blitz: 0 }, onb: false, devPro: false }, s);
   }
+  let S = load();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  function rollDay() { const d = today(); if (S.day.d !== d) S.day = { d, n: 0, ok: 0 }; const w = weekId(); if (S.week.id !== w) S.week = { id: w, xp: 0 }; }
+  rollDay();
+  const isPro = () => !!(ON.isPro || (DEV && S.devPro));
+  const freeLeft = () => (isPro() ? Infinity : Math.max(0, (CFG.freeDailyLimit || 25) - S.day.n));
+  const examsThisWeek = () => S.exams.filter((x) => weekId(x.d) === weekId()).length;
 
-  // ---------- Level, XP, Tagesaufgabe, Abzeichen ----------
-  const LEVELS = [
-    { n: "Azubi", xp: 0, ic: "🔧" }, { n: "Geselle", xp: 250, ic: "🛠️" }, { n: "Meister", xp: 700, ic: "⚙️" },
-    { n: "Techniker", xp: 1500, ic: "📐" }, { n: "Ingenieur", xp: 3000, ic: "🚀" },
-  ];
-  const levelOf = (xp) => { let k = 0; LEVELS.forEach((l, i) => { if (xp >= l.xp) k = i; }); return k; };
-  const goal = () => S.set.goal || 10;
-  const DAILY_BONUS = 50;
-  const BADGES = [
-    { id: "first", t: "🎯 Erste Antwort" }, { id: "streak3", t: "🔥 3 Tage" }, { id: "streak7", t: "🔥 7 Tage" },
-    { id: "c100", t: "💯 100 richtig" }, { id: "perfect", t: "🏆 Perfektes Quiz" }, { id: "exam", t: "🎓 Prüfung bestanden" },
-    { id: "blitz15", t: "⚡ Blitz 15+" }, { id: "swipe20", t: "👆 20 im Wischen" }, { id: "daily", t: "📅 Tagesaufgabe" },
-  ];
-  let toastQ = [], toastBusy = false;
-  function toast(msg) {
-    toastQ.push(msg); if (toastBusy) return;
-    const nextT = () => { const m = toastQ.shift(); if (!m) { toastBusy = false; return; } toastBusy = true;
-      const el = $("toast"); el.textContent = m; el.classList.remove("hidden"); el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
-      setTimeout(() => { el.classList.add("hidden"); setTimeout(nextT, 150); }, 2200); };
-    nextT();
-  }
-  function award(id) { if (S.badges.includes(id)) return; S.badges.push(id); const b = BADGES.find((x) => x.id === id); if (b) { toast("Abzeichen: " + b.t); confetti(60); } save(); }
-  function gain(n) {
-    if (n <= 0) return;
-    const before = levelOf(S.xp); S.xp += n; if (run) run.xp = (run.xp || 0) + n;
-    const after = levelOf(S.xp); if (after > before) { toast(`⬆️ Level-Up: ${LEVELS[after].ic} ${LEVELS[after].n}!`); confetti(140); }
-    save();
-  }
-  function countCorrect() {
-    const d = today(); if (S.daily.d !== d) S.daily = { d, n: 0, done: false };
-    S.daily.n++;
-    if (!S.daily.done && S.daily.n >= goal()) { S.daily.done = true; toast(`📅 Tagesziel geschafft: +${DAILY_BONUS} XP`); gain(DAILY_BONUS); award("daily"); }
-    let c = 0; Object.values(S.q).forEach((v) => (c += v.c)); if (c >= 100) award("c100");
-    save();
-  }
+  // ---------------- Level, Liga, Serie ----------------
+  const lvlXP = (L) => Math.round(60 * Math.pow(L - 1, 1.6));
+  const levelOf = (xp) => { let L = 1; while (L < 99 && lvlXP(L + 1) <= xp) L++; return L; };
+  const TITLES = [[1, "Azubi"], [5, "Azubi 2. Lehrjahr"], [9, "Azubi 3. Lehrjahr"], [13, "Facharbeiter"], [18, "Geselle"], [24, "Vorarbeiter"], [30, "Meister"], [38, "Techniker"], [48, "Ingenieur"], [60, "Legende"]];
+  const titleOf = (L) => TITLES.filter((x) => L >= x[0]).pop()[1];
+  const LEAGUES = [{ n: "Bronze", x: 0, c: "#c98a52" }, { n: "Silber", x: 150, c: "#b9c3cc" }, { n: "Gold", x: 400, c: "#ffc21a" }, { n: "Platin", x: 900, c: "#40d6be" }, { n: "Diamant", x: 1800, c: "#7fb8ff" }];
+  const leagueOf = (wx) => LEAGUES.filter((l) => wx >= l.x).pop();
+  function streak() { const set = new Set(S.days); let n = 0; const d = new Date(); if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1); while (set.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1); } return n; }
 
-  // ---------- Ton (kurzer Klang, ohne Audiodateien) ----------
+  // ---------------- Feedback: Ton, Vibration, Konfetti, Toast ----------------
   let AC = null;
-  function sound(ok) {
-    if (!S.set.sound) return;
-    try {
-      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-      const t0 = AC.currentTime, notes = ok ? [880, 1320] : [220, 165];
-      notes.forEach((f, k) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ok ? "sine" : "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t0 + k * 0.09); g.gain.exponentialRampToValueAtTime(0.18, t0 + k * 0.09 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + k * 0.09 + 0.16);
-        o.connect(g).connect(AC.destination); o.start(t0 + k * 0.09); o.stop(t0 + k * 0.09 + 0.18); });
+  function sound(kind) {
+    if (!S.sound) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t0 = AC.currentTime; const N = { ok: [880, 1320], no: [220, 160], lvl: [660, 880, 1320] }[kind] || [880];
+      N.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = kind === "no" ? "square" : "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + i * 0.09); g.gain.exponentialRampToValueAtTime(0.12, t0 + i * 0.09 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.09 + 0.16); o.connect(g).connect(AC.destination); o.start(t0 + i * 0.09); o.stop(t0 + i * 0.09 + 0.18); });
     } catch (e) {}
   }
-  const buzz = () => { if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} } };
-
-  // ---------- Konfetti ----------
+  const vib = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   function confetti(n) {
-    const cv = $("confetti"), cx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
-    const cols = ["#40d6be", "#2bb3ff", "#ffd25a", "#ff8a1f", "#33d17a", "#b69cff"];
-    const P = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 9, vy: -6 - Math.random() * 8,
-      r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, w: 6 + Math.random() * 6, h: 4 + Math.random() * 4, c: cols[Math.floor(Math.random() * cols.length)] }));
-    let f = 0; const t0 = performance.now(); cv.classList.add("on");
-    (function step() { f++; cx.clearRect(0, 0, cv.width, cv.height);
-      P.forEach((p) => { p.vy += 0.28; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
-        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, 1 - f / 120); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore(); });
-      if (f < 120 && performance.now() - t0 < 2400) requestAnimationFrame(step); else { cx.clearRect(0, 0, cv.width, cv.height); cv.classList.remove("on"); } })();
+    const cv = $("fx"), cx = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight; const cols = ["#40d6be", "#2bb3ff", "#ffc21a", "#ff4a6e", "#ffffff"];
+    const P = Array.from({ length: n }, () => ({ x: cv.width / 2, y: cv.height * 0.35, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 12 - 4, c: cols[(Math.random() * cols.length) | 0], s: 4 + Math.random() * 5, r: Math.random() * 6 }));
+    let f = 0; (function step() { f++; cx.clearRect(0, 0, cv.width, cv.height); P.forEach((p) => { p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.r += 0.2; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }); if (f < 90) requestAnimationFrame(step); else cx.clearRect(0, 0, cv.width, cv.height); })();
+  }
+  let toastT = null;
+  function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add("hidden"), 2600); }
+  const BADGES = [
+    { id: "first", ic: "🎯", t: "Erste Antwort" }, { id: "streak3", ic: "🔥", t: "3 Tage Serie" }, { id: "streak7", ic: "🔥", t: "7 Tage Serie" }, { id: "c100", ic: "💯", t: "100 richtig" },
+    { id: "c500", ic: "🏅", t: "500 richtig" }, { id: "exam", ic: "🎓", t: "Prüfung bestanden" }, { id: "exam1", ic: "🏆", t: "Note 1 in der Simulation" }, { id: "blitz20", ic: "⚡", t: "20 im Blitz" },
+    { id: "combo10", ic: "🚀", t: "10er-Kombo" }, { id: "duel", ic: "⚔️", t: "Duell gewonnen" }, { id: "lvl10", ic: "⭐", t: "Level 10" }, { id: "lvl25", ic: "🌟", t: "Level 25" },
+  ];
+  function award(id) { if (S.badges.includes(id)) return; S.badges.push(id); const b = BADGES.find((x) => x.id === id); if (b) { toast(`Abzeichen: ${b.ic} ${b.t}`); confetti(60); } save(); }
+  function gain(n) {
+    if (n <= 0) return; rollDay(); const before = levelOf(S.xp); S.xp += n; S.week.xp += n; if (run) run.xp += n;
+    const after = levelOf(S.xp); if (after > before) { toast(`Level ${after} – ${titleOf(after)}!`); sound("lvl"); confetti(140); if (after >= 10) award("lvl10"); if (after >= 25) award("lvl25"); }
+    save(); renderTop();
   }
 
-  // ---------- Hilfen ----------
-  const allItems = () => T.flatMap((t) => t.fragen.map((_, i) => ({ t, i })));
-  const shuffle = (arr) => { const a = arr.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
-  const newest = () => { const d = T.map((t) => t.datum || "").sort().pop(); return T.filter((t) => t.datum === d); };
-  const VIEWS = ["home", "topics", "wissen", "me", "quiz", "result", "blitz", "swipe"], TABS = ["home", "topics", "wissen", "me"];
-  function show(id) {
-    VIEWS.forEach((s) => { const el = $(s); el.classList.toggle("hidden", s !== id); if (s === id) { el.classList.remove("view"); void el.offsetWidth; el.classList.add("view"); } });
-    const tab = TABS.includes(id); $("tabbar").classList.toggle("hidden", !tab); document.body.classList.toggle("withTabs", tab);
-    [...$("tabbar").children].forEach((b) => b.classList.toggle("on", b.dataset.v === id));
+  // ---------------- Fragen-Pool und Fragetypen ----------------
+  const ALL = T.flatMap((t) => t.fragen.map((_, i) => ({ t, i })));
+  const kOf = (t, i) => t.id + ":" + i;
+  const inAP = (it, ap) => !ap || (it.t.ap || []).includes(ap);
+  const pool = (o) => ALL.filter((it) => inAP(it, o.ap) && (!o.ber || it.t.bereich === o.ber) && (!o.topic || it.t.id === o.topic) && (!o.wrong || (S.q[kOf(it.t, it.i)] && S.q[kOf(it.t, it.i)].last === false)));
+  const mastery = (items) => { if (!items.length) return 0; let k = 0; items.forEach((it) => { const r = S.q[kOf(it.t, it.i)]; if (r && r.last && r.c >= 1) k++; }); return Math.round((100 * k) / items.length); };
+  // Häufiger falsch / noch nie gesehen bevorzugen
+  const weight = (it) => { const r = S.q[kOf(it.t, it.i)]; if (!r) return 3; if (r.last === false) return 5; return Math.max(0.6, 2 - r.c * 0.4); };
+  const pickWeighted = (items, n) => { const a = items.map((it) => ({ it, w: Math.random() ** (1 / weight(it)) })); a.sort((x, y) => y.w - x.w); return a.slice(0, n).map((x) => x.it); };
+  function mkMC(it, rnd) { const f = it.t.fragen[it.i], o = shuffle([0, 1, 2], rnd); return { type: "mc", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, opts: o.map((k) => f.a[k]), correct: o.indexOf(f.r), e: f.e }; }
+  function mkTF(it) { const f = it.t.fragen[it.i], truth = Math.random() < 0.5; const k = truth ? f.r : [0, 1, 2].filter((x) => x !== f.r)[Math.random() < 0.5 ? 0 : 1]; return { type: "tf", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, claim: f.a[k], truth, right: f.a[f.r], e: f.e }; }
+  const shortDef = (s) => { s = String(s).split(/(?<=\.)\s/)[0]; return s.length > 110 ? s.slice(0, 107) + "…" : s; };
+  function mkMatch() { const seen = new Set(), b = shuffle(W.begriffe).filter((x) => (seen.has(x.w) ? false : seen.add(x.w))).slice(0, 4); return { type: "match", pairs: b.map((x, k) => ({ id: k, w: x.w, d: shortDef(x.e) })), right: shuffle(b.map((_, k) => k)) }; }
+  function mkFormula() {
+    const uniq = []; const fs = new Set(); W.formeln.forEach((x) => { if (!fs.has(x.f)) { fs.add(x.f); uniq.push(x); } });
+    const tgt = uniq[(Math.random() * uniq.length) | 0], dis = shuffle(uniq.filter((x) => x.f !== tgt.f && x.t !== tgt.t)).slice(0, 2); const opts = shuffle([tgt, ...dis]);
+    return { type: "formula", q: tgt.t, opts: opts.map((x) => x.f), correct: opts.indexOf(tgt), e: tgt.n };
+  }
+
+  // ---------------- Navigation ----------------
+  const VIEWS = ["home", "learn", "exam", "rank", "me", "quiz", "result"];
+  let cur = "home";
+  function show(v) {
+    VIEWS.forEach((x) => $("v-" + x).classList.toggle("hidden", x !== v)); cur = v;
+    document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+    $("tabs").classList.toggle("hidden", v === "quiz"); document.querySelector(".top").classList.toggle("hidden", v === "quiz");
     window.scrollTo(0, 0);
   }
-  function setVideo(el, url) {
-    if (url) { el.href = url; el.classList.remove("off"); el.textContent = "▶ Video dazu ansehen"; }
-    else { el.removeAttribute("href"); el.classList.add("off"); el.textContent = "▶ Video kommt bald"; }
-  }
-  function topicCard(t, isNew) {
-    const n = t.fragen.filter((_, i) => known(qkey(t, i))).length, all = t.fragen.length, full = n === all;
-    const b = document.createElement("button"); b.className = "tcard" + (full ? " full" : "");
-    b.innerHTML = `<span class="tImg">${t.bild ? `<img src="${esc(t.bild)}" alt="" loading="lazy" />` : `<span class="ic">${t.icon}</span>`}${isNew ? '<span class="badge new">neu</span>' : ""}${t.video ? '<span class="badge vid">▶</span>' : ""}</span>`
-      + `<span class="tBody"><b>${esc(t.titel)}</b><span class="tMeta"><small>${full ? "✓ alles gelernt" : `${n}/${all} Fragen`}</small></span><span class="tBar"><i style="width:${(n / all) * 100}%"></i></span></span>`;
-    b.onclick = () => start(shuffle(t.fragen.map((_, i) => ({ t, i }))), { title: t.titel, topic: t });
-    return b;
-  }
-  function applySettings() { document.documentElement.classList.toggle("big", !!S.set.big); document.documentElement.classList.toggle("light", !!S.set.light);
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", S.set.light ? "#eef2f6" : "#07090c"); }
+  function go(v) { stopTimer(); ({ home: renderHome, learn: renderLearn, exam: renderExam, rank: renderRank, me: renderMe }[v] || renderHome)(); show(v); }
+  document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => go(b.dataset.v)));
+  $("brandBtn").onclick = () => go("home");
 
-  // ---------- Prüfungsvorbereitung AP1 / AP2 ----------
-  const apItems = (n) => allItems().filter(({ t }) => (t.ap || []).includes(n));
-  function readiness(n) {
-    const it = apItems(n); if (!it.length) return 0;
-    const sc = it.reduce((s, { t, i }) => { const v = S.q[qkey(t, i)]; const b = v && v.last ? v.box || 1 : 0; return s + Math.min(b, 3) / 3; }, 0);
-    return Math.round((sc / it.length) * 100);
-  }
-  function startAP(n) { start(shuffle(apItems(n)).slice(0, 15), { title: `Prüfung AP${n}`, exam: true, apN: n, end: Date.now() + 10 * 60 * 1000 }); }
+  const ICON = {
+    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>', mix: '<svg viewBox="0 0 24 24"><path d="M4 7h4l8 10h4M4 17h4l2.5-3M14 10l2-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
+    tf: '<svg viewBox="0 0 24 24"><path d="m4 12 4 4 8-9"/><path d="m14 14 6 6M20 14l-6 6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
+    fx: '<svg viewBox="0 0 24 24"><path d="M4 18c2 0 3-1 3.5-3l2-8C10 5 11 4 13 4M6 10h6M14 9l6 8M20 9l-6 8"/></svg>', redo: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', sword: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-3-3L17 7M4 14l6 6M3 21l3-3"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+  };
+  let ringN = 0; const ring = (pct, size, stroke, col, inner) => { const r = (size - stroke) / 2, c = 2 * Math.PI * r, gid = "g" + ++ringN; return `<div class="rw" style="width:${size}px;height:${size}px"><svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="rb"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" stroke="${col || "url(#" + gid + ")"}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.max(0, Math.min(1, pct / 100)))}" transform="rotate(-90 ${size / 2} ${size / 2})" class="rf"/><defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="#40d6be"/><stop offset="1" stop-color="#2bb3ff"/></linearGradient></defs></svg>${inner ? `<div class="ringIn">${inner}</div>` : ""}</div>`; };
+  const bar = (pct, cls) => `<div class="bar ${cls || ""}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
+  const proTag = () => (isPro() ? "" : `<span class="lock">${ICON.lock}PRO</span>`);
 
-  // ---------- Kopf + Startseite ----------
-  function renderHead() {
-    const h = new Date().getHours(), gruss = h < 11 ? "Guten Morgen" : h < 18 ? "Hallo" : "Guten Abend";
-    $("hello").textContent = S.set.name ? `${gruss}, ${S.set.name}!` : "DTW Lernapp";
-    $("helloSub").textContent = S.set.name ? "Bereit für ein paar Fragen?" : "Technik lernen in Minuten";
-    $("sStreak").textContent = streak();
+  function renderTop() {
+    rollDay(); const s = streak();
+    $("tStreak").innerHTML = `🔥 ${s}`; $("tStreak").classList.toggle("dim", !S.days.includes(today()));
+    $("tXP").innerHTML = `Lv ${levelOf(S.xp)}`; $("tPro").classList.toggle("hidden", !isPro());
   }
+
+  // ---------------- START ----------------
   function renderHome() {
-    stopGames(); renderHead();
-    const items = allItems(), all = items.length;
-    const got = items.filter(({ t, i }) => known(qkey(t, i))).length;
-    let c = 0, w = 0; Object.values(S.q).forEach((v) => { c += v.c; w += v.w; });
-    const st = streak(); if (st >= 3) award("streak3"); if (st >= 7) award("streak7");
-    $("sAcc").textContent = c + w ? Math.round((c / (c + w)) * 100) + " %" : "–";
-    $("totTxt").textContent = `${got}/${all}`; $("totBar").style.width = (all ? (got / all) * 100 : 0) + "%";
-    // Level-Ring
-    const k = levelOf(S.xp), L = LEVELS[k], N = LEVELS[k + 1];
-    $("lvIc").textContent = L.ic; $("lvName").textContent = L.n; $("lvXp").textContent = S.xp.toLocaleString("de-DE");
-    $("lvNext").textContent = N ? `noch ${N.xp - S.xp} bis ${N.n}` : "Höchstes Level!";
-    const RC = 2 * Math.PI * 28, rp = N ? (S.xp - L.xp) / (N.xp - L.xp) : 1; $("lvRing").setAttribute("stroke-dasharray", RC.toFixed(1)); $("lvRing").setAttribute("stroke-dashoffset", (RC * (1 - rp)).toFixed(1));
-    // Tagesziel
-    const d = S.daily.d === today() ? S.daily : { n: 0, done: false }, G = goal();
-    $("dTxt").textContent = d.done ? "Erledigt – morgen gibt's ein neues" : `${G} Fragen richtig beantworten · +${DAILY_BONUS} XP`;
-    $("dPr").textContent = d.done ? "✓" : `${Math.min(d.n, G)}/${G}`; $("dBar").style.width = (d.done ? 100 : (Math.min(d.n, G) / G) * 100) + "%"; $("daily").classList.toggle("done", !!d.done);
-    $("blitzBest").textContent = "Rekord: " + (S.best.blitz || "–"); $("swipeBest").textContent = "Rekord: " + (S.best.swipe || "–");
+    renderTop(); const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1), pct = Math.round(((S.xp - a) / (b - a)) * 100), lg = leagueOf(S.week.xp), goal = S.goal || 20;
+    const r1 = mastery(pool({ ap: 1 })), r2 = mastery(pool({ ap: 2 })), wrongN = pool({ wrong: true }).length;
+    const name = (ON.profile && ON.profile.name) || S.name || "Azubi";
+    const newest = (() => { const d = T.map((t) => t.datum || "").sort().pop(); return T.filter((t) => t.datum === d).slice(0, 3); })();
+    const left = freeLeft();
+    $("v-home").innerHTML = `
+      <div class="card hero">
+        <div class="heroRing">${ring(pct, 112, 10, null, `<b>${L}</b><small>Level</small>`)}</div>
+        <div class="heroTxt"><div class="hi">Hallo ${esc(name)} 👋</div><div class="ttl">${esc(titleOf(L))}</div>
+          <div class="xpLine">${S.xp - a} / ${b - a} XP bis Level ${L + 1}</div>${bar(pct)}
+          <div class="heroChips"><span class="lg" style="--c:${lg.c}">🏅 Liga ${lg.n} · ${S.week.xp} XP diese Woche</span></div></div>
+      </div>
+      <div class="card goal"><div class="row"><b>Tagesziel</b><span>${Math.min(S.day.ok, goal)} / ${goal} richtig</span></div>${bar((S.day.ok / goal) * 100, "green")}
+        ${isPro() ? "" : `<div class="free">${left > 0 ? `Gratis heute noch <b>${left}</b> Fragen` : `Gratis-Limit für heute erreicht`} · <a href="#" id="hPro">Pro: unbegrenzt</a></div>`}</div>
+      <button class="cta" id="hGo">${ICON.play}<span><b>Weiter lernen</b><small>${S.focus ? "AP" + S.focus + " · " : ""}gemischte Fragetypen</small></span></button>
+      <h3 class="sec">Spielmodi</h3>
+      <div class="modes">
+        ${tile("mix", ICON.mix, "Mix", "4 Fragetypen gemischt", "#2bb3ff")}
+        ${tile("blitz", ICON.bolt, "Blitzrunde", "60 Sekunden · Kombo", "#ffc21a", `Rekord ${S.best.blitz}`)}
+        ${tile("tf", ICON.tf, "Richtig/Falsch", "Schnell entscheiden", "#40d6be")}
+        ${tile("match", ICON.link, "Zuordnen", "Begriffe ↔ Erklärung", "#a78bfa", "", true)}
+        ${tile("formula", ICON.fx, "Formel-Check", "Welche Formel passt?", "#ff8a3d", "", true)}
+        ${tile("wrong", ICON.redo, "Fehlertrainer", wrongN ? wrongN + " offene Fehler" : "Keine offenen Fehler", "#ff4a6e", "", true)}
+      </div>
+      <h3 class="sec">Prüfungsreife</h3>
+      <div class="two">
+        <button class="card ap" data-ap="1">${ring(r1, 70, 7, "#2bb3ff", `<b>${r1}%</b>`)}<div><b>AP1</b><small>Teil 1 · ${pool({ ap: 1 }).length} Fragen</small></div></button>
+        <button class="card ap" data-ap="2">${ring(r2, 70, 7, "#ff8a3d", `<b>${r2}%</b>`)}<div><b>AP2</b><small>Teil 2 · ${pool({ ap: 2 }).length} Fragen</small></div></button>
+      </div>
+      <button class="card duelCard" id="hDuel">${ICON.sword}<div><b>Duell</b><small>Fordere Freunde heraus – gleiche 10 Fragen, wer schafft mehr?</small></div></button>
+      <h3 class="sec">Neu aus den Videos</h3>
+      <div class="list">${newest.map((t) => `<button class="item" data-topic="${t.id}"><span class="ic">${t.icon}</span><span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${(t.ap || []).map((x) => "AP" + x).join(" / ") || "Wissen"}</small></span><span class="go">›</span></button>`).join("")}</div>
+      <p class="foot">Stand ${esc(META.stand)} · ${ALL.length} Fragen · v${META.version}</p>`;
+    $("hGo").onclick = () => startMode("mix", { ap: S.focus });
+    $("v-home").querySelectorAll(".mode").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
+    $("v-home").querySelectorAll(".ap").forEach((b) => (b.onclick = () => go("exam")));
+    $("v-home").querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.topic })));
+    $("hDuel").onclick = duelSheet; const hp = $("hPro"); if (hp) hp.onclick = (e) => { e.preventDefault(); proSheet(); };
+  }
+  function tile(m, ic, t, s, col, extra, pro) { const locked = pro && !isPro(); return `<button class="mode${locked ? " locked" : ""}" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b><small>${s}</small>${extra ? `<em>${extra}</em>` : ""}${locked ? proTag() : ""}</button>`; }
 
-    const wrong = items.filter(({ t, i }) => wrongOpen(qkey(t, i)));
-    const fresh = items.filter(({ t, i }) => !S.q[qkey(t, i)]);
-    const due = items.filter(({ t, i }) => isDue(qkey(t, i)));
-    $("wrongS").textContent = wrong.length ? `${wrong.length} offen` : "nichts offen"; $("wrongBtn").disabled = !wrong.length;
-    $("sDueN").textContent = due.length;
-    $("dueS").textContent = due.length ? `${due.length} fällig` : "nichts fällig"; $("dueBtn").disabled = !due.length;
-    const nw = newest(); $("newS").textContent = nw.map((t) => t.titel).join(", ") || "–";
-    // Hauptknopf: Fällige zuerst, dann Fehler, dann Neues, sonst Prüfung
-    let hero;
-    if (due.length) hero = { em: "📆", t: "Heute wiederholen", s: `${due.length} Fragen sind heute fällig`, go: () => start(shuffle(due).slice(0, 20), { title: "Wiederholen" }) };
-    else if (wrong.length) hero = { em: "🔁", t: "Fehler wiederholen", s: `${wrong.length} Fragen, die noch nicht sitzen`, go: () => start(shuffle(wrong), { title: "Fehler üben" }) };
-    else if (fresh.length) hero = { em: "🎯", t: got ? "Weiterlernen" : "Los geht's", s: `${fresh.length} neue Fragen warten`, go: () => start(shuffle(fresh).slice(0, 10), { title: "Weiterlernen" }) };
-    else hero = { em: "🏆", t: "Alles gelernt!", s: "Teste dich im Prüfungsmodus", go: startExam };
-    $("heroEm").textContent = hero.em; $("heroT").textContent = hero.t; $("heroS").textContent = hero.s; $("heroBtn").onclick = hero.go;
-
-    [1, 2].forEach((n) => { const p = readiness(n), it = apItems(n).length;
-      $("ap" + n + "P").textContent = p + " %"; $("ap" + n + "Bar").style.width = p + "%"; $("ap" + n + "N").textContent = `${it} Fragen`; $("ap" + n + "Btn").onclick = () => startAP(n); });
-
-    // Neueste Themen als Karussell (die 6 jüngsten)
-    const newIds = new Set(nw.map((t) => t.id)), nc = $("newCarousel"); nc.innerHTML = "";
-    T.slice().sort((a, b) => (b.datum || "").localeCompare(a.datum || "")).slice(0, 6).forEach((t) => nc.appendChild(topicCard(t, newIds.has(t.id))));
-    show("home");
+  // ---------------- LERNEN ----------------
+  let learnAP = 0, learnOpen = "", learnQ = "", learnTab = "ber";
+  function renderLearn() {
+    const v = $("v-learn");
+    const seg = `<div class="seg">${[[0, "Alle"], [1, "AP1"], [2, "AP2"]].map(([k, l]) => `<button data-ap="${k}" class="${learnAP === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    const tabs = `<div class="seg small">${[["ber", "Bereiche"], ["wissen", "Formeln & Begriffe"]].map(([k, l]) => `<button data-t="${k}" class="${learnTab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    let body = "";
+    if (learnTab === "ber") {
+      const groups = Object.keys(BER).map((k) => ({ k, items: pool({ ap: learnAP, ber: k }) })).filter((g) => g.items.length);
+      body = groups.map((g) => { const m = mastery(g.items), topics = T.filter((t) => t.bereich === g.k && (!learnAP || (t.ap || []).includes(learnAP)));
+        return `<div class="card ber${learnOpen === g.k ? " open" : ""}"><button class="berHead" data-b="${g.k}"><span class="bk">${g.k}</span><span class="tx"><b>${BER[g.k]}</b><small>${g.items.length} Fragen · ${topics.length} Themen</small>${bar(m, m >= 80 ? "green" : "")}</span><span class="pc">${m}%</span></button>
+          ${learnOpen === g.k ? `<div class="berBody"><button class="btn sm" data-trainber="${g.k}">${ICON.play} Ganzen Bereich üben</button>${topics.map((t) => { const it = t.fragen.map((_, i) => ({ t, i })); return `<button class="item" data-topic="${t.id}"><span class="ic">${t.icon}</span><span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${mastery(it)}% sicher</small></span><span class="go">›</span></button>`; }).join("")}</div>` : ""}</div>`; }).join("");
+    } else {
+      const q = learnQ.toLowerCase(), F = W.formeln.filter((x) => !q || (x.t + x.f + x.n).toLowerCase().includes(q)), Bg = W.begriffe.filter((x) => !q || (x.w + x.e).toLowerCase().includes(q));
+      body = `<input class="search" id="lSearch" placeholder="Suchen: z. B. Drehmoment, Passung …" value="${esc(learnQ)}" />
+        <h3 class="sec">Formeln (${F.length})</h3><div class="list">${F.slice(0, 60).map((x) => `<div class="card fm"><b>${esc(x.t)}</b><code>${esc(x.f)}</code><small>${esc(x.n)}</small></div>`).join("")}</div>
+        <h3 class="sec">Begriffe (${Bg.length})</h3><div class="list">${Bg.slice(0, 80).map((x) => `<div class="card fm"><b>${esc(x.w)}</b><small>${esc(x.e)}</small></div>`).join("")}</div>`;
+    }
+    v.innerHTML = `<h2 class="pageT">Lernen</h2>${seg}${tabs}<div id="lBody">${body}</div>`;
+    v.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { learnAP = +b.dataset.ap; renderLearn(); }));
+    v.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { learnTab = b.dataset.t; renderLearn(); }));
+    v.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { learnOpen = learnOpen === b.dataset.b ? "" : b.dataset.b; renderLearn(); }));
+    v.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.topic })));
+    v.querySelectorAll("[data-trainber]").forEach((b) => (b.onclick = () => startMode("train", { ber: b.dataset.trainber, ap: learnAP })));
+    const s = $("lSearch"); if (s) s.oninput = () => { learnQ = s.value; const p = s.selectionStart; renderLearn(); const n = $("lSearch"); n.focus(); n.setSelectionRange(p, p); };
   }
 
-  // ---------- Themen-Seite ----------
-  let katFilter = "";
-  function renderTopics() {
-    renderHead();
-    const q = ($("tSearch").value || "").trim().toLowerCase();
-    const chips = $("katChips"); chips.innerHTML = "";
-    [{ id: "", titel: "Alle", icon: "✨" }, ...KATS.filter((k) => T.some((t) => t.kat === k.id))].forEach((k) => {
-      const b = document.createElement("button"); b.className = "chip" + (katFilter === k.id ? " on" : ""); b.textContent = `${k.icon} ${k.titel}`;
-      b.onclick = () => { katFilter = k.id; renderTopics(); }; chips.appendChild(b);
-    });
-    const box = $("cats"); box.innerHTML = ""; const newIds = new Set(newest().map((t) => t.id)); let shown = 0;
-    KATS.forEach((k) => {
-      if (katFilter && katFilter !== k.id) return;
-      const ts = T.filter((t) => t.kat === k.id && (!q || (t.titel + " " + t.fragen.map((f) => f.q).join(" ")).toLowerCase().includes(q))); if (!ts.length) return;
-      const done = ts.reduce((s, t) => s + t.fragen.filter((_, i) => known(qkey(t, i))).length, 0), allK = ts.reduce((s, t) => s + t.fragen.length, 0);
-      const h = document.createElement("div"); h.className = "secHd"; h.innerHTML = `<h2></h2><span class="secR">${done}/${allK}</span>`; h.firstChild.textContent = k.icon + " " + k.titel; box.appendChild(h);
-      const grid = document.createElement("div"); grid.className = "tgrid";
-      ts.forEach((t) => grid.appendChild(topicCard(t, newIds.has(t.id)))); box.appendChild(grid); shown += ts.length;
-    });
-    $("tEmpty").classList.toggle("hidden", shown > 0);
+  // ---------------- PRÜFUNG ----------------
+  const GRADES = [[92, "1", "sehr gut"], [81, "2", "gut"], [67, "3", "befriedigend"], [50, "4", "ausreichend"], [30, "5", "mangelhaft"], [0, "6", "ungenügend"]];
+  const gradeOf = (p) => GRADES.find((g) => p >= g[0]);
+  function renderExam() {
+    const card = (ap, col) => { const it = pool({ ap }), m = mastery(it), last = S.exams.filter((x) => x.ap === ap).slice(-1)[0];
+      return `<div class="card examC" style="--c:${col}"><div class="row">${ring(m, 84, 8, col, `<b>${m}%</b>`)}<div class="tx"><b>AP${ap} · Teil ${ap}</b><small>${it.length} Fragen im Pool · Prüfungsreife ${m}%</small>${last ? `<small>Letzte Simulation: ${last.p} Punkte · Note ${gradeOf(last.p)[1]}</small>` : ""}</div></div>
+        <button class="btn" data-exam="${ap}">${ICON.play} Simulation starten <small>20 Fragen · 25 Min.</small></button></div>`; };
+    const left = isPro() ? "" : `<p class="note">${ICON.lock} Gratis: ${CFG.freeExamsPerWeek || 1} Simulation pro Woche (diese Woche: ${examsThisWeek()} genutzt). Mit Pro unbegrenzt.</p>`;
+    $("v-exam").innerHTML = `<h2 class="pageT">Prüfungssimulation</h2><p class="lead">Wie in der Prüfung: Zeitlimit, keine Lösungen zwischendurch, am Ende Punkte und Note nach IHK-Schlüssel.</p>
+      ${card(1, "#2bb3ff")}${card(2, "#ff8a3d")}${left}
+      <h3 class="sec">Notenschlüssel (100 Punkte)</h3><div class="card grades">${GRADES.map((g, k) => `<div><b>${g[1]}</b><span>${g[2]}</span><small>${g[0]}–${k ? GRADES[k - 1][0] - 1 : 100}</small></div>`).join("")}</div>
+      ${S.exams.length ? `<h3 class="sec">Deine Simulationen</h3><div class="list">${S.exams.slice(-8).reverse().map((x) => `<div class="item"><span class="ic">${x.p >= 50 ? "✅" : "❌"}</span><span class="tx"><b>AP${x.ap} · ${x.p} Punkte · Note ${gradeOf(x.p)[1]}</b><small>${x.d}</small></span></div>`).join("")}</div>` : ""}
+      <p class="foot">Orientierung an Prüfungsthemen, keine Original-Prüfungsaufgaben.</p>`;
+    $("v-exam").querySelectorAll("[data-exam]").forEach((b) => (b.onclick = () => startMode("exam", { ap: +b.dataset.exam })));
   }
-  $("tSearch").addEventListener("input", renderTopics);
 
-  // ---------- Profil-Seite ----------
+  // ---------------- RANGLISTE + DUELL ----------------
+  let rankKind = "week";
+  async function renderRank() {
+    const v = $("v-rank"), lg = leagueOf(S.week.xp), nx = LEAGUES[LEAGUES.indexOf(lg) + 1];
+    const leagueCard = `<div class="card league" style="--c:${lg.c}"><div class="lgBadge">🏅</div><div class="tx"><b>Liga ${lg.n}</b><small>${S.week.xp} XP diese Woche${nx ? ` · noch ${nx.x - S.week.xp} XP bis ${nx.n}` : " · höchste Liga!"}</small>${bar(nx ? ((S.week.xp - lg.x) / (nx.x - lg.x)) * 100 : 100)}</div></div>`;
+    const duel = `<h3 class="sec">Duell</h3><button class="card duelCard" id="rDuel">${ICON.sword}<div><b>Freunde herausfordern</b><small>Link teilen – gleiche 10 Fragen, Ergebnis wird verglichen.</small></div></button>`;
+    if (!ON.enabled) {
+      v.innerHTML = `<h2 class="pageT">Rangliste</h2>${leagueCard}<div class="card soon"><b>🌍 Online-Rangliste</b><p>Bald kannst du dich mit deiner E-Mail registrieren und dich mit allen Azubis messen – Wochen- und Gesamtrangliste.</p></div>${duel}`;
+      $("rDuel").onclick = duelSheet; return;
+    }
+    v.innerHTML = `<h2 class="pageT">Rangliste</h2>${leagueCard}<div class="seg">${[["week", "Diese Woche"], ["all", "Gesamt"]].map(([k, l]) => `<button data-k="${k}" class="${rankKind === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="rList" class="list"><div class="card muted">Lade Rangliste …</div></div>${duel}`;
+    v.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { rankKind = b.dataset.k; renderRank(); })); $("rDuel").onclick = duelSheet;
+    await ON.init(); if (ON.user) await ON.sync(syncData());
+    const rows = await ON.leaderboard(rankKind, weekId()); const me = ON.user && ON.user.id;
+    $("rList").innerHTML = (ON.user ? "" : `<button class="card cta2" id="rLogin">Melde dich an, um in der Rangliste zu erscheinen ›</button>`) +
+      (rows.length ? rows.map((r, k) => `<div class="item rk${r.id === me ? " me" : ""}"><span class="pos ${k < 3 ? "p" + (k + 1) : ""}">${k + 1}</span><span class="tx"><b>${esc(r.name)}${r.is_pro ? ' <i class="miniPro">PRO</i>' : ""}</b><small>Level ${r.level} · ${esc(titleOf(r.level))}</small></span><span class="xpv">${rankKind === "week" ? r.weekly_xp : r.xp} XP</span></div>`).join("") : `<div class="card muted">Noch keine Einträge – sei die oder der Erste!</div>`);
+    const rl = $("rLogin"); if (rl) rl.onclick = authSheet;
+  }
+  const syncData = () => ({ xp: S.xp, week: S.week.id, weeklyXp: S.week.xp, level: levelOf(S.xp), name: S.name });
+
+  function duelLink(seed, score) { const n = (ON.profile && ON.profile.name) || S.name || "Jemand"; return location.origin + location.pathname + "#duel=" + seed + "&n=" + encodeURIComponent(n) + "&s=" + score; }
+  function duelSheet() {
+    sheet(`<h3>⚔️ Duell</h3><p>Du spielst 10 Fragen. Danach bekommst du einen Link: Wer ihn öffnet, bekommt <b>genau dieselben Fragen</b> und sieht dein Ergebnis.</p>
+      <div class="seg">${[[0, "Alle"], [1, "AP1"], [2, "AP2"]].map(([k, l]) => `<button data-dap="${k}" class="${S.focus === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <button class="btn" id="dGo">${ICON.play} Duell starten</button><button class="btn ghost" data-close>Abbrechen</button>`);
+    let ap = S.focus; $("sheet").querySelectorAll("[data-dap]").forEach((b) => (b.onclick = () => { ap = +b.dataset.dap; $("sheet").querySelectorAll("[data-dap]").forEach((x) => x.classList.toggle("on", x === b)); }));
+    $("dGo").onclick = () => { closeSheet(); startMode("duel", { seed: ((Math.random() * 1e9) | 0) * 10 + ap, ap }); };
+  }
+
+  // ---------------- PROFIL ----------------
   function renderMe() {
-    renderHead();
-    let c = 0, w = 0; Object.values(S.q).forEach((v) => { c += v.c; w += v.w; });
-    const items = allItems(), got = items.filter(({ t, i }) => known(qkey(t, i))).length, L = LEVELS[levelOf(S.xp)];
-    const tiles = [["⭐", S.xp.toLocaleString("de-DE"), "XP · " + L.n], ["✅", `${got}/${items.length}`, "Fragen gelernt"], ["🎯", c + w ? Math.round((c / (c + w)) * 100) + " %" : "–", "Trefferquote"],
-      ["🔥", streak(), "Tage am Stück"], ["⚡", S.best.blitz || "–", "Blitz-Rekord"], ["👆", S.best.swipe || "–", "Wisch-Rekord"]];
-    $("mStats").innerHTML = tiles.map(([ic, v, l]) => `<div class="mt"><span>${ic}</span><b>${v}</b><small>${l}</small></div>`).join("");
-    const gotB = BADGES.filter((b) => S.badges.includes(b.id)); $("bdgCount").textContent = `${gotB.length}/${BADGES.length}`;
-    $("badges").innerHTML = BADGES.map((b) => { const on = S.badges.includes(b.id), sp = b.t.indexOf(" "); return `<div class="bdg ${on ? "on" : ""}"><span class="bi">${on ? b.t.slice(0, sp) : "🔒"}</span><small>${b.t.slice(sp + 1)}</small></div>`; }).join("");
-    $("setName").value = S.set.name || "";
-    [...$("setGoal").children].forEach((b) => b.classList.toggle("on", +b.dataset.v === goal()));
-    $("setSound").classList.toggle("on", !!S.set.sound); $("setSound").setAttribute("aria-checked", !!S.set.sound);
-    $("setBig").classList.toggle("on", !!S.set.big); $("setBig").setAttribute("aria-checked", !!S.set.big);
-    $("setLight").classList.toggle("on", !!S.set.light); $("setLight").setAttribute("aria-checked", !!S.set.light);
-    renderWeek(); renderWeak();
-    $("stand").textContent = `Stand ${META.stand ? META.stand.split("-").reverse().join(".") : ""} · ${items.length} Fragen in ${T.length} Themen · Version ${META.version}`;
-    $("legal").innerHTML = META.impressum ? `<a href="${esc(META.impressum)}">Impressum</a> · <a href="${esc(META.datenschutz || META.impressum)}">Datenschutz</a>` : "";
+    const v = $("v-me"), L = levelOf(S.xp), name = (ON.profile && ON.profile.name) || S.name || "";
+    const stats = Object.keys(BER).map((k) => ({ k, it: pool({ ber: k }) })).filter((g) => g.it.length).map((g) => ({ ...g, m: mastery(g.it) })).sort((a, b) => a.m - b.m);
+    let tot = 0, ok = 0; Object.values(S.q).forEach((r) => { tot += r.c + (r.w || 0); ok += r.c; });
+    const acct = !ON.enabled ? `<div class="card"><b>Konto</b><p class="muted">Registrierung mit E-Mail kommt mit der Online-Rangliste. Dein Fortschritt wird bis dahin auf diesem Gerät gespeichert.</p></div>`
+      : ON.user ? `<div class="card"><b>Konto</b><p class="muted">Angemeldet als ${esc(ON.user.email)}</p><button class="btn ghost" id="mOut">Abmelden</button></div>`
+      : `<div class="card"><b>Konto</b><p class="muted">Registriere dich mit deiner E-Mail, damit dein Fortschritt gesichert ist und du in der Rangliste erscheinst.</p><button class="btn" id="mAuth">Anmelden / Registrieren</button></div>`;
+    v.innerHTML = `<h2 class="pageT">Profil</h2>
+      <div class="card me"><div class="av">${esc((name || "A")[0].toUpperCase())}</div><div class="tx"><b>${esc(name || "Ohne Namen")}</b><small>Level ${L} · ${esc(titleOf(L))} · ${S.xp} XP</small></div><button class="btn sm ghost" id="mName">Name</button></div>
+      <div class="card proCard ${isPro() ? "active" : ""}"><div class="row"><b>${isPro() ? "✅ DTW Pro aktiv" : "DTW Pro"}</b>${isPro() ? "" : `<span class="pill">Mehr lernen</span>`}</div>
+        <ul class="feat"><li>Unbegrenzt Fragen statt ${CFG.freeDailyLimit || 25} pro Tag</li><li>Unbegrenzt Prüfungssimulationen AP1 + AP2</li><li>Fehlertrainer, Zuordnen, Formel-Check</li><li>Pro-Abzeichen in der Rangliste</li></ul>
+        ${isPro() ? "" : `<button class="btn gold" id="mPro">Pro ansehen</button>`}</div>
+      ${acct}
+      <h3 class="sec">Statistik</h3><div class="card stats"><div><b>${ok}</b><small>richtig</small></div><div><b>${tot ? Math.round((100 * ok) / tot) : 0}%</b><small>Quote</small></div><div><b>${streak()}</b><small>Tage Serie</small></div><div><b>${S.best.blitz}</b><small>Blitz-Rekord</small></div></div>
+      <div class="card"><b>Deine Bereiche</b><small class="muted"> – schwächste zuerst</small>${stats.map((g) => `<div class="stRow"><span>${g.k} · ${BER[g.k]}</span>${bar(g.m, g.m >= 80 ? "green" : g.m < 30 ? "red" : "")}<em>${g.m}%</em></div>`).join("")}</div>
+      <h3 class="sec">Abzeichen</h3><div class="badges">${BADGES.map((b) => `<div class="bd ${S.badges.includes(b.id) ? "on" : ""}"><span>${b.ic}</span><small>${b.t}</small></div>`).join("")}</div>
+      <h3 class="sec">Einstellungen</h3><div class="card set">
+        <label>Schwerpunkt<select id="sFocus"><option value="0">AP1 + AP2</option><option value="1">AP1</option><option value="2">AP2</option></select></label>
+        <label>Tagesziel<select id="sGoal">${[10, 20, 30, 50].map((n) => `<option ${S.goal === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+        <label>Ton<input type="checkbox" id="sSound" ${S.sound ? "checked" : ""} /></label>
+        <label>Helles Design<input type="checkbox" id="sLight" ${S.theme === "light" ? "checked" : ""} /></label>
+        ${DEV ? `<label>Test-Pro (nur dev)<input type="checkbox" id="sDev" ${S.devPro ? "checked" : ""} /></label>` : ""}
+      </div>
+      <div class="card"><button class="btn ghost" id="mBackup">Fortschritt sichern</button><button class="btn ghost danger" id="mReset">Fortschritt löschen</button></div>
+      <p class="foot"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · v${META.version}</p>`;
+    $("sFocus").value = String(S.focus);
+    $("sFocus").onchange = (e) => { S.focus = +e.target.value; save(); };
+    $("sGoal").onchange = (e) => { S.goal = +e.target.value; save(); };
+    $("sSound").onchange = (e) => { S.sound = e.target.checked; save(); };
+    $("sLight").onchange = (e) => { S.theme = e.target.checked ? "light" : "dark"; save(); applyTheme(); };
+    if ($("sDev")) $("sDev").onchange = (e) => { S.devPro = e.target.checked; save(); renderMe(); renderTop(); };
+    $("mName").onclick = nameSheet; if ($("mPro")) $("mPro").onclick = proSheet; if ($("mAuth")) $("mAuth").onclick = authSheet;
+    if ($("mOut")) $("mOut").onclick = async () => { await ON.signOut(); renderMe(); };
+    $("mBackup").onclick = () => { const b = new Blob([JSON.stringify(S)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "dtw-fortschritt-" + today() + ".json"; a.click(); };
+    $("mReset").onclick = () => sheet(`<h3>Fortschritt löschen?</h3><p>XP, Level, Statistik und Abzeichen auf diesem Gerät werden gelöscht. Das kann nicht rückgängig gemacht werden.</p><button class="btn danger" id="rYes">Ja, alles löschen</button><button class="btn ghost" data-close>Abbrechen</button>`, () => { $("rYes").onclick = () => { localStorage.removeItem(KEY); S = load(); S.onb = true; save(); closeSheet(); go("home"); }; });
   }
-  $("setName").addEventListener("change", () => { S.set.name = $("setName").value.trim().slice(0, 20); save(); renderHead(); });
-  [...$("setGoal").children].forEach((b) => (b.onclick = () => { S.set.goal = +b.dataset.v; save(); renderMe(); }));
-  $("setSound").onclick = () => { S.set.sound = !S.set.sound; save(); renderMe(); if (S.set.sound) sound(true); };
-  $("setBig").onclick = () => { S.set.big = !S.set.big; save(); applySettings(); renderMe(); };
-  $("setLight").onclick = () => { S.set.light = !S.set.light; save(); applySettings(); renderMe(); };
-  // Sichern / Laden
-  $("exportBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: "dtw-lernapp", v: 1, datum: today(), data: S }, null, 1)], { type: "application/json" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `dtw-lernapp-fortschritt-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000); toast("💾 Sicherung gespeichert");
-  };
-  $("importBtn").onclick = () => $("importFile").click();
-  $("importFile").onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    try { const j = JSON.parse(await f.text()); if (j.app !== "dtw-lernapp" || !j.data || !j.data.q) throw new Error("x");
-      S = j.data; normalize(); save(); applySettings(); toast("📂 Fortschritt geladen"); renderMe(); }
-    catch (err) { toast("Diese Datei ist keine DTW-Sicherung"); }
-    e.target.value = "";
-  };
-  $("resetBtn").onclick = () => { if (!confirm("Wirklich den ganzen Fortschritt löschen? Das kann nicht rückgängig gemacht werden.")) return;
-    const keep = S.set; S = { q: {}, days: [], set: keep, onb: true }; normalize(); save(); toast("Fortschritt zurückgesetzt"); renderMe(); };
+  const applyTheme = () => document.documentElement.classList.toggle("light", S.theme === "light");
 
-  // ---------- Profil: Woche + Schwächen ----------
-  function renderWeek() {
-    const days = [], WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-    for (let k = 6; k >= 0; k--) { const d = addDays(today(), -k); const h = S.hist[d] || { c: 0, w: 0 }; days.push({ d, l: k === 0 ? "Heute" : WD[new Date(d + "T12:00:00").getDay()], c: h.c, w: h.w }); }
-    const max = Math.max(goal(), ...days.map((x) => x.c + x.w)), sum = days.reduce((s, x) => s + x.c, 0);
-    $("weekSum").textContent = `${sum} richtig · Ziel ${goal()}/Tag`;
-    $("week").innerHTML = days.map((x) => `<div class="wd${x.c >= goal() ? " hit" : ""}"><div class="wb"><i class="w" style="height:${((x.c + x.w) / max) * 100}%"></i><i class="c" style="height:${(x.c / max) * 100}%"></i></div><small>${x.l}</small><b>${x.c || ""}</b></div>`).join("")
-;
+  // ---------------- Bottom-Sheets ----------------
+  function sheet(html, after) { $("sheet").innerHTML = html; $("modal").classList.remove("hidden"); $("sheet").querySelectorAll("[data-close]").forEach((b) => (b.onclick = closeSheet)); if (after) after(); }
+  function closeSheet() { $("modal").classList.add("hidden"); }
+  $("modal").onclick = (e) => { if (e.target === $("modal")) closeSheet(); };
+  function nameSheet() {
+    sheet(`<h3>Dein Name</h3><p class="muted">Wird in Duellen${ON.enabled ? " und der Rangliste" : ""} angezeigt. Bitte keinen vollen Klarnamen.</p><input class="search" id="nIn" maxlength="20" value="${esc((ON.profile && ON.profile.name) || S.name)}" placeholder="z. B. Tom_IM" /><button class="btn" id="nOk">Speichern</button><button class="btn ghost" data-close>Abbrechen</button>`,
+      () => { $("nOk").onclick = async () => { const n = $("nIn").value.trim().slice(0, 20); if (n.length < 2) return toast("Mindestens 2 Zeichen"); S.name = n; save(); try { if (ON.user) await ON.rename(n); } catch (e) { return toast(e.message); } closeSheet(); go(cur === "quiz" ? "home" : cur); }; });
   }
-  function renderWeak() {
-    const rows = T.map((t) => { let c = 0, w = 0, seen = 0; t.fragen.forEach((_, i) => { const v = S.q[qkey(t, i)]; if (v) { c += v.c; w += v.w; seen++; } });
-      return { t, acc: c + w ? c / (c + w) : 1, seen, n: c + w }; }).filter((r) => r.n >= 2 && r.acc < 0.85).sort((a, b) => a.acc - b.acc).slice(0, 3);
-    const box = $("weak"); box.innerHTML = "";
-    if (!rows.length) { box.innerHTML = `<p class="apNote">Noch keine Schwächen erkannt – beantworte ein paar Fragen, dann zeigen wir dir hier, wo du ansetzen solltest. 💪</p>`; return; }
-    rows.forEach(({ t, acc }) => { const b = document.createElement("button"); b.className = "weakRow";
-      b.innerHTML = `${t.bild ? `<img src="${esc(t.bild)}" alt="" />` : `<span class="ic">${t.icon}</span>`}<span class="wTx"><b>${esc(t.titel)}</b><span class="tBar"><i style="width:${Math.round(acc * 100)}%"></i></span></span><span class="wP">${Math.round(acc * 100)} %</span><span class="go">Üben ›</span>`;
-      b.onclick = () => start(shuffle(t.fragen.map((_, i) => ({ t, i }))), { title: t.titel, topic: t }); box.appendChild(b); });
+  function proSheet() {
+    const url = ON.enabled ? ON.checkoutUrl() : "";
+    sheet(`<div class="proHead">⭐ DTW Pro</div><p>Alles freischalten und ohne Limit für AP1 und AP2 lernen.</p>
+      <ul class="feat"><li>Unbegrenzt Fragen pro Tag</li><li>Unbegrenzt Prüfungssimulationen mit Note</li><li>Fehlertrainer, Zuordnen und Formel-Check</li><li>PRO-Abzeichen in der Rangliste</li></ul>
+      ${url ? (ON.user ? `<a class="btn gold" href="${esc(url)}" target="_blank" rel="noopener">Pro holen · ${esc(CFG.proPrice || "")}</a><p class="muted small">Nach der Zahlung wird Pro deinem Konto automatisch zugeordnet.</p>` : `<button class="btn gold" id="pAuth">Erst anmelden, dann Pro holen</button>`)
+        : `<div class="card soon"><b>Pro startet bald</b><p>Die Bezahlversion wird gerade eingerichtet. Bis dahin kannst du die Gratis-Version nutzen.</p></div>`}
+      <button class="btn ghost" data-close>Schließen</button>`, () => { if ($("pAuth")) $("pAuth").onclick = authSheet; });
   }
-
-  // ---------- Wissen: Formeln + Begriffe ----------
-  const WI = window.WISSEN || { formeln: [], begriffe: [] };
-  let wMode = "f";
-  function renderWissen() {
-    renderHead();
-    [...$("wSeg").children].forEach((b) => b.classList.toggle("on", b.dataset.v === wMode));
-    const q = ($("wSearch").value || "").trim().toLowerCase(), box = $("wList"); box.innerHTML = "";
-    const byId = (id) => T.find((t) => t.id === id);
-    const list = wMode === "f" ? WI.formeln.filter((x) => !q || (x.t + x.f + x.n).toLowerCase().includes(q)) : WI.begriffe.slice().sort((a, b) => a.w.localeCompare(b.w, "de")).filter((x) => !q || (x.w + x.e).toLowerCase().includes(q));
-    if (!list.length) { box.innerHTML = `<p class="empty">Nichts gefunden.</p>`; return; }
-    list.forEach((x) => {
-      const t = byId(x.thema), d = document.createElement("div"); d.className = wMode === "f" ? "fcardW" : "gcard";
-      d.innerHTML = wMode === "f" ? `<small></small><div class="fx"></div><p></p>` : `<b></b><p></p>`;
-      if (wMode === "f") { d.children[0].textContent = x.t; d.children[1].textContent = x.f; d.children[2].textContent = x.n; } else { d.children[0].textContent = x.w; d.children[1].textContent = x.e; }
-      if (t) { const b = document.createElement("button"); b.className = "wGo"; b.textContent = `${t.icon} Fragen dazu: ${t.titel} ›`; b.onclick = () => start(shuffle(t.fragen.map((_, i) => ({ t, i }))), { title: t.titel, topic: t }); d.appendChild(b); }
-      box.appendChild(d);
+  function authSheet() {
+    if (!ON.enabled) return toast("Konten sind noch nicht freigeschaltet");
+    let mode = "in";
+    const draw = () => sheet(`<h3>${mode === "in" ? "Anmelden" : mode === "up" ? "Registrieren" : "Passwort vergessen"}</h3>
+      <input class="search" id="aMail" type="email" autocomplete="email" placeholder="E-Mail" />
+      ${mode !== "reset" ? `<input class="search" id="aPw" type="password" autocomplete="${mode === "up" ? "new-password" : "current-password"}" placeholder="Passwort (min. 8 Zeichen)" />` : ""}
+      ${mode === "up" ? `<input class="search" id="aName" maxlength="20" placeholder="Anzeigename (z. B. Tom_IM)" value="${esc(S.name)}" /><label class="chk"><input type="checkbox" id="aOk" /> Ich habe die <a href="datenschutz.html" target="_blank">Datenschutzerklärung</a> gelesen.</label>` : ""}
+      <button class="btn" id="aGo">${mode === "in" ? "Anmelden" : mode === "up" ? "Konto erstellen" : "Link senden"}</button>
+      <div class="aLinks">${mode !== "in" ? `<a href="#" data-m="in">Anmelden</a>` : ""}${mode !== "up" ? `<a href="#" data-m="up">Neues Konto</a>` : ""}${mode !== "reset" ? `<a href="#" data-m="reset">Passwort vergessen?</a>` : ""}</div>
+      <button class="btn ghost" data-close>Schließen</button>`, () => {
+      $("sheet").querySelectorAll("[data-m]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); mode = a.dataset.m; draw(); }));
+      $("aGo").onclick = async () => {
+        const mail = $("aMail").value.trim(), pw = $("aPw") ? $("aPw").value : "", btn = $("aGo"); btn.disabled = true;
+        try { await ON.init();
+          if (mode === "in") { await ON.signIn(mail, pw); await ON.sync(syncData()); toast("Angemeldet ✓"); closeSheet(); go(cur === "quiz" ? "home" : cur); }
+          else if (mode === "up") { const n = $("aName").value.trim(); if (n.length < 2) throw new Error("Bitte Anzeigenamen eingeben"); if (!$("aOk").checked) throw new Error("Bitte Datenschutz bestätigen"); S.name = n; save(); const r = await ON.signUp(mail, pw, n); if (r.needsConfirm) sheet(`<h3>Fast geschafft 📬</h3><p>Wir haben dir eine E-Mail geschickt. Klicke auf den Link, dann kannst du dich anmelden.</p><button class="btn" data-close>OK</button>`); else { await ON.sync(syncData()); closeSheet(); go(cur); } }
+          else { await ON.resetPassword(mail); sheet(`<h3>E-Mail gesendet</h3><p>Prüfe dein Postfach für den Link zum Zurücksetzen.</p><button class="btn" data-close>OK</button>`); }
+        } catch (e) { toast(e.message); btn.disabled = false; }
+      };
     });
+    draw();
   }
-  [...$("wSeg").children].forEach((b) => (b.onclick = () => { wMode = b.dataset.v; renderWissen(); }));
-  $("wSearch").addEventListener("input", renderWissen);
 
-  // ---------- Hinweis auf neue Videos/Themen ----------
-  function checkNew() {
-    const nd = T.map((t) => t.datum || "").sort().pop() || "";
-    if (!S.lastNewest) { S.lastNewest = nd; save(); return; }
-    if (nd <= S.lastNewest) return;
-    const fresh = T.filter((t) => (t.datum || "") > S.lastNewest); S.lastNewest = nd; save(); if (!fresh.length) return;
-    const n = fresh.reduce((s, t) => s + t.fragen.length, 0);
-    $("nmTxt").textContent = `${fresh.length} ${fresh.length === 1 ? "neues Thema" : "neue Themen"} mit ${n} Fragen – passend zu den neuesten Videos.`;
-    $("nmCards").innerHTML = fresh.slice(0, 4).map((t) => `<div class="nmc">${t.bild ? `<img src="${esc(t.bild)}" alt="" />` : ""}<b>${esc(t.titel)}</b></div>`).join("");
-    $("newMod").classList.remove("hidden");
-    $("nmGo").onclick = () => { $("newMod").classList.add("hidden"); start(shuffle(fresh.flatMap((t) => t.fragen.map((_, i) => ({ t, i })))).slice(0, 15), { title: "Neu", topic: fresh.length === 1 ? fresh[0] : null }); };
-    $("nmLater").onclick = () => $("newMod").classList.add("hidden");
+  // ---------------- QUIZ-ENGINE ----------------
+  let run = null, timerI = null;
+  const stopTimer = () => { clearInterval(timerI); timerI = null; };
+  const MODES = {
+    train: { t: "Training", n: 10 }, mix: { t: "Mix", n: 12 }, tf: { t: "Richtig oder falsch", n: 12 }, match: { t: "Zuordnen", n: 4, pro: true }, formula: { t: "Formel-Check", n: 8, pro: true },
+    wrong: { t: "Fehlertrainer", n: 10, pro: true }, blitz: { t: "Blitzrunde", n: 60 }, exam: { t: "Prüfungssimulation", n: 20 }, duel: { t: "Duell", n: 10 },
+  };
+  function startMode(mode, o) {
+    o = o || {}; const M = MODES[mode];
+    if (M.pro && !isPro()) return proSheet();
+    if (mode === "exam" && !isPro() && examsThisWeek() >= (CFG.freeExamsPerWeek || 1)) return proSheet();
+    if (mode !== "exam" && freeLeft() <= 0) return limitSheet();
+    let items = [];
+    if (mode === "exam") items = shuffle(pool({ ap: o.ap })).slice(0, M.n).map((it) => mkMC(it));
+    else if (mode === "duel") { const rnd = mulberry(o.seed); const ap = o.seed % 10; items = shuffle(pool({ ap: ap > 2 ? 0 : ap }), rnd).slice(0, M.n).map((it) => mkMC(it, rnd)); o.ap = ap; }
+    else if (mode === "match") items = Array.from({ length: M.n }, mkMatch);
+    else if (mode === "formula") items = Array.from({ length: M.n }, mkFormula);
+    else if (mode === "tf") items = pickWeighted(pool(o), M.n).map(mkTF);
+    else if (mode === "wrong") { const p = pool({ wrong: true }); if (!p.length) return toast("Keine offenen Fehler – stark! 💪"); items = shuffle(p).slice(0, M.n).map((it) => mkMC(it)); }
+    else if (mode === "blitz") items = pickWeighted(pool(o), 80).map((it, k) => (k % 3 === 2 ? mkTF(it) : mkMC(it)));
+    else if (mode === "mix") { const base = pickWeighted(pool(o), M.n); items = base.map((it, k) => (k % 4 === 1 ? mkTF(it) : mkMC(it))); if (W.formeln.length) items.splice(4, 0, mkFormula()); if (W.begriffe.length > 4) items.splice(8, 0, mkMatch()); }
+    else items = pickWeighted(pool(o), M.n).map((it) => mkMC(it));
+    if (!items.length) return toast("Keine Fragen gefunden");
+    run = { mode, o, items, pos: 0, ok: 0, xp: 0, combo: 0, maxCombo: 0, wrong: [], answered: false, t0: Date.now(), end: mode === "blitz" ? Date.now() + 60000 : mode === "exam" ? Date.now() + 25 * 60000 : 0 };
+    show("quiz"); renderQ();
+    if (run.end) { stopTimer(); timerI = setInterval(tick, 250); }
   }
-  // ---------- Navigation ----------
-  [...$("tabbar").children].forEach((b) => (b.onclick = () => goTab(b.dataset.v)));
-  function goTab(v) { if (v === "home") renderHome(); else { stopGames(); if (v === "topics") renderTopics(); else if (v === "wissen") renderWissen(); else renderMe(); show(v); } }
-  $("allTopicsBtn").onclick = () => goTab("topics");
+  function limitSheet() { sheet(`<h3>Gratis-Limit erreicht</h3><p>Du hast heute schon ${CFG.freeDailyLimit || 25} Fragen beantwortet – stark! Morgen geht's weiter, oder du holst dir Pro für unbegrenztes Lernen.</p><button class="btn gold" id="lPro">Pro ansehen</button><button class="btn ghost" data-close>Morgen weiter</button>`, () => ($("lPro").onclick = proSheet)); }
+  function tick() { if (!run || !run.end) return; const ms = Math.max(0, run.end - Date.now()); const el = $("qTimer"); if (el) { const s = Math.ceil(ms / 1000); el.textContent = run.mode === "blitz" ? s + " s" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); el.classList.toggle("warn", ms < (run.mode === "blitz" ? 10000 : 120000)); } if (ms <= 0) { stopTimer(); finish(); } }
 
-  // ---------- Quiz ----------
-  let run = null, timerId = null;
-  function start(items, opt) {
-    if (!items.length) return;
-    run = Object.assign({ items, pos: 0, results: [], exam: false, end: 0, xp: 0 }, opt || {});
-    run.order = items.map(() => shuffle([0, 1, 2]));
-    clearInterval(timerId); $("timer").classList.add("hidden");
-    if (run.exam) { $("timer").classList.remove("hidden"); tick(); timerId = setInterval(tick, 500); }
-    renderQ(); show("quiz");
+  function qHead() {
+    const M = MODES[run.mode], n = run.mode === "blitz" ? "" : `${run.pos + 1} / ${run.items.length}`;
+    return `<div class="qTop"><button class="iconBtn" id="qX" aria-label="Beenden">${ICON.x}</button><div class="qProg">${run.mode === "blitz" ? "" : bar((run.pos / run.items.length) * 100)}<small>${M.t}${run.o.ap ? " · AP" + run.o.ap : ""} ${n ? "· " + n : ""}</small></div>${run.end ? `<span class="timer" id="qTimer"></span>` : `<span class="combo ${run.combo >= 3 ? "on" : ""}">${run.combo >= 3 ? "🔥 x" + run.combo : ""}</span>`}</div>`;
   }
-  function startExam() { start(shuffle(allItems()).slice(0, 15), { title: "Prüfung", exam: true, end: Date.now() + 10 * 60 * 1000 }); }
-  function tick() { const ms = Math.max(0, run.end - Date.now()), m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
-    $("timer").textContent = `${m}:${String(s).padStart(2, "0")}`; if (ms <= 0) { clearInterval(timerId); finish(); } }
-
   function renderQ() {
-    const { t, i } = run.items[run.pos], f = t.fragen[i];
-    $("qBar").style.width = (run.pos / run.items.length) * 100 + "%";
-    $("qTag").textContent = `${t.icon} ${t.titel} · ${run.pos + 1}/${run.items.length}`;
-    $("qText").textContent = f.q;
-    const qi = $("qImg"); if (t.bild) { qi.src = t.bild; qi.classList.remove("hidden"); } else qi.classList.add("hidden");
-    const box = $("answers"); box.innerHTML = "";
-    run.order[run.pos].forEach((orig, k) => {
-      const b = document.createElement("button"); b.className = "ans"; b.dataset.orig = orig; b.style.animationDelay = k * 0.05 + "s";
-      b.innerHTML = `<span class="k">${"ABC"[k]}</span><span></span>`; b.lastChild.textContent = f.a[orig];
-      b.onclick = () => answer(orig, b); box.appendChild(b);
-    });
-    $("explain").classList.add("hidden"); $("qBtns").classList.add("hidden");
+    const it = run.items[run.pos], v = $("v-quiz"); run.answered = false;
+    if (run.mode !== "exam" && run.mode !== "blitz" && freeLeft() <= 0) { finish(); limitSheet(); return; }
+    let body = "";
+    const topic = it.t ? `<div class="qMeta"><span>${it.t.icon} ${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
+    if (it.type === "mc" || it.type === "formula") body = `${topic}${it.type === "formula" ? `<div class="qKind">Formel-Check</div>` : ""}<h2 class="qText">${esc(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q)}</h2>
+      <div class="opts">${it.opts.map((x, k) => `<button class="opt${it.type === "formula" ? " mono" : ""}" data-k="${k}"><span class="ol">${"ABC"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div>`;
+    else if (it.type === "tf") body = `${topic}<div class="qKind">Richtig oder falsch?</div><p class="qSmall">${esc(it.q)}</p><div class="claim">${esc(it.claim)}</div>
+      <div class="tfBtns"><button class="opt tfN" data-tf="0">${ICON.x}<span>Falsch</span></button><button class="opt tfY" data-tf="1">${ICON.check}<span>Richtig</span></button></div>`;
+    else if (it.type === "match") body = `<div class="qKind">Zuordnen</div><h2 class="qText">Tippe einen Begriff und dann die passende Erklärung.</h2>
+      <div class="match"><div class="mL">${it.pairs.map((p) => `<button class="mB" data-l="${p.id}">${esc(p.w)}</button>`).join("")}</div><div class="mR">${it.right.map((id) => `<button class="mD" data-r="${id}">${esc(it.pairs[id].d)}</button>`).join("")}</div></div>`;
+    v.innerHTML = qHead() + `<div class="qBody">${body}</div><div class="qFoot" id="qFoot"></div>`;
+    $("qX").onclick = () => (run.pos > 0 ? sheet(`<h3>Runde beenden?</h3><p>Bisher beantwortete Fragen bleiben gespeichert.</p><button class="btn" id="qEnd">Beenden</button><button class="btn ghost" data-close>Weiter spielen</button>`, () => ($("qEnd").onclick = () => { closeSheet(); finish(); })) : (stopTimer(), (run = null), go("home")));
+    if (run.end) tick();
+    v.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => answer(+b.dataset.k === it.correct, b, +b.dataset.k)));
+    v.querySelectorAll("[data-tf]").forEach((b) => (b.onclick = () => answer((b.dataset.tf === "1") === it.truth, b)));
+    if (it.type === "match") setupMatch(it);
   }
-
-  function record(t, i, ok) {
-    const k = qkey(t, i), v = S.q[k] || { c: 0, w: 0, last: null };
-    if (ok) v.c++; else v.w++; v.last = ok;
-    // Wiederholen nach Plan: richtig → nächste Stufe (1, 3, 7, 14, 30 Tage), falsch → zurück auf Stufe 0, morgen wieder
-    v.box = ok ? Math.min((v.box || 0) + 1, 5) : 0; v.due = addDays(today(), ok ? INTERVAL[v.box] : 1); S.q[k] = v;
-    const d = today(); if (!S.days.includes(d)) { S.days.push(d); S.days = S.days.slice(-400); }
-    const h = S.hist[d] || { c: 0, w: 0 }; if (ok) h.c++; else h.w++; S.hist[d] = h;
-    const ks = Object.keys(S.hist).sort(); if (ks.length > 120) ks.slice(0, ks.length - 120).forEach((x) => delete S.hist[x]);
-    award("first");
-    if (ok) countCorrect();
+  function setupMatch(it) {
+    let sel = null, done = 0, errs = 0; const v = $("v-quiz");
+    v.querySelectorAll(".mB").forEach((b) => (b.onclick = () => { if (b.classList.contains("ok")) return; v.querySelectorAll(".mB").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); sel = +b.dataset.l; }));
+    v.querySelectorAll(".mD").forEach((d) => (d.onclick = () => {
+      if (sel === null || d.classList.contains("ok")) return; const L = v.querySelector(`.mB[data-l="${sel}"]`);
+      if (+d.dataset.r === sel) { L.classList.remove("sel"); L.classList.add("ok"); d.classList.add("ok"); done++; sound("ok"); gain(4); sel = null; if (done === it.pairs.length) answer(errs === 0, null, null, true); }
+      else { errs++; d.classList.add("no"); L.classList.add("no"); sound("no"); vib(40); setTimeout(() => { d.classList.remove("no"); L.classList.remove("no"); }, 400); }
+    }));
+  }
+  function record(it, ok) {
+    rollDay(); S.day.n++; if (ok) S.day.ok++; if (!S.days.includes(today())) S.days.push(today());
+    if (it.key) { const r = S.q[it.key] || { c: 0, w: 0 }; if (ok) r.c++; else r.w = (r.w || 0) + 1; r.last = ok; r.ts = Date.now(); S.q[it.key] = r; }
+    award("first"); const s = streak(); if (s >= 3) award("streak3"); if (s >= 7) award("streak7");
+    let c = 0; Object.values(S.q).forEach((r) => (c += r.c)); if (c >= 100) award("c100"); if (c >= 500) award("c500");
+    if (S.day.ok === (S.goal || 20)) { toast(`📅 Tagesziel geschafft: +50 XP`); gain(50); confetti(80); }
     save();
   }
+  function answer(ok, btn, k, isMatch) {
+    if (run.answered) return; run.answered = true; const it = run.items[run.pos], exam = run.mode === "exam", v = $("v-quiz");
+    record(it, ok);
+    if (ok) { run.ok++; run.combo++; run.maxCombo = Math.max(run.maxCombo, run.combo); if (run.combo >= 10) award("combo10"); } else { run.combo = 0; run.wrong.push({ it, k }); }
+    if (!exam) {
+      const base = it.type === "tf" ? 6 : it.type === "formula" ? 8 : it.type === "match" ? 6 : 10; if (ok) gain(base + (run.combo >= 3 ? 5 : 0) + (run.mode === "blitz" ? 2 : 0));
+      sound(ok ? "ok" : "no"); if (!ok) vib(60);
+      // Auflösung zeigen
+      v.querySelectorAll(".opt").forEach((b) => (b.disabled = true));
+      if (it.type === "mc" || it.type === "formula") { v.querySelectorAll("[data-k]").forEach((b) => { if (+b.dataset.k === it.correct) b.classList.add("ok"); }); if (!ok && btn) btn.classList.add("no"); }
+      if (it.type === "tf") { btn.classList.add(ok ? "ok" : "no"); }
+      if (btn) { const p = document.createElement("span"); p.className = "xpPop"; p.textContent = ok ? "+" + (it.type === "tf" ? 6 : it.type === "formula" ? 8 : 10) + " XP" : ""; btn.appendChild(p); }
+      const combo = v.querySelector(".combo"); if (combo) { combo.textContent = run.combo >= 3 ? "🔥 x" + run.combo : ""; combo.classList.toggle("on", run.combo >= 3); }
+    } else if (btn) btn.classList.add("picked");
+    if (run.mode === "blitz") { setTimeout(next, ok ? 350 : 900); return; }
+    if (exam) { setTimeout(next, 250); return; }
+    const exp = it.type === "tf" ? `${it.truth ? "Stimmt." : "Stimmt nicht."} Richtig ist: <b>${esc(it.right)}</b>. ${esc(it.e)}` : it.type === "match" ? (ok ? "Alles fehlerfrei zugeordnet!" : "Geschafft – mit kleinen Umwegen.") : esc(it.e);
+    $("qFoot").innerHTML = `<div class="exp ${ok ? "ok" : "no"}"><b>${ok ? "✓ Richtig" : "✗ Leider falsch"}</b><p>${exp}</p></div><button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Ergebnis"}</button>`;
+    $("qNext").onclick = next; $("qNext").focus();
+  }
+  function next() { if (!run) return; run.pos++; if (run.pos < run.items.length) renderQ(); else finish(); }
 
-  function answer(orig, btn) {
-    const { t, i } = run.items[run.pos], f = t.fragen[i], ok = orig === f.r;
-    run.results.push(ok); record(t, i, ok); if (ok) gain(10);
-    const btns = [...$("answers").children]; btns.forEach((b) => (b.disabled = true));
-    if (run.exam) { btn.classList.add("sel"); setTimeout(next, 350); return; }
-    btns.forEach((b) => { const o = +b.dataset.orig; if (o === f.r) b.classList.add("ok"); else if (b === btn) b.classList.add("no"); });
-    sound(ok); if (!ok) buzz();
-    if (ok) xpPop(btn, "+10 XP");
-    $("exTitle").textContent = ok ? "✓ Richtig!" : "✕ Leider falsch"; $("exTitle").className = ok ? "ok" : "no";
-    $("explain").classList.toggle("ok", ok);
-    $("exText").textContent = f.e; setVideo($("vidBtn"), t.video);
-    $("nextBtn").textContent = run.pos + 1 < run.items.length ? "Weiter" : "Ergebnis";
-    $("explain").classList.remove("hidden"); $("qBtns").classList.remove("hidden");
-    $("qBtns").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-  function xpPop(el, txt) {
-    const r = el.getBoundingClientRect(), p = document.createElement("div"); p.className = "xpPop"; p.textContent = txt;
-    p.style.left = r.right - 90 + "px"; p.style.top = r.top + window.scrollY + 8 + "px"; document.body.appendChild(p); setTimeout(() => p.remove(), 900);
-  }
-  function next() { run.pos++; if (run.pos < run.items.length) renderQ(); else finish(); }
-  $("nextBtn").onclick = next;
-  $("quitBtn").onclick = () => { clearInterval(timerId); renderHome(); };
-
-  // ---------- Ergebnis ----------
-  let shareInfo = null;
-  function showResult(o) {
-    // o: { big, pct (0..1), title, text, review, again, againTxt, topic, share }
-    $("rScore").textContent = o.big;
-    const C = 2 * Math.PI * 52; $("rRing").setAttribute("stroke-dasharray", C.toFixed(1));
-    $("rRing").style.transition = "none"; $("rRing").setAttribute("stroke-dashoffset", C.toFixed(1));
-    requestAnimationFrame(() => requestAnimationFrame(() => { $("rRing").style.transition = ""; $("rRing").setAttribute("stroke-dashoffset", (C * (1 - o.pct)).toFixed(1)); }));
-    $("rRing").classList.toggle("good", o.pct >= 0.8); $("rRing").classList.toggle("bad", o.pct < 0.5);
-    $("rTitle").textContent = o.title; $("rText").textContent = o.text;
-    const el = $("rXp"); el.classList.toggle("hidden", !run.xp); el.textContent = `+${run.xp} XP · ${LEVELS[levelOf(S.xp)].ic} ${LEVELS[levelOf(S.xp)].n}`;
-    const rev = $("review"); rev.innerHTML = o.review.length ? `<div class="secHd"><h2>Das solltest du wiederholen</h2></div>` : "";
-    o.review.forEach(({ t, i, timeout }) => { const f = t.fragen[i];
-      const d = document.createElement("div"); d.className = "rev";
-      d.innerHTML = `<b></b><div class="ra"></div><p></p>`; d.children[0].textContent = (timeout ? "⏱ " : "") + f.q;
-      d.children[1].textContent = "✓ " + f.a[f.r]; d.children[2].textContent = f.e; rev.appendChild(d); });
-    $("rVid").classList.toggle("hidden", !o.topic); if (o.topic) setVideo($("rVid"), o.topic.video);
-    $("againBtn").textContent = o.againTxt || "Nochmal"; $("againBtn").onclick = o.again;
-    shareInfo = o.share;
-    show("result");
-    if (o.pct >= 0.999 || o.record) setTimeout(() => confetti(160), 250);
-  }
   function finish() {
-    clearInterval(timerId);
-    const n = run.results.filter(Boolean).length, all = run.items.length, p = all ? n / all : 0;
-    if (p === 1 && all >= 5) award("perfect");
-    if (run.exam && p >= 0.5) award("exam");
-    showResult({
-      big: `${n}/${all}`, pct: p,
-      title: p === 1 ? "Perfekt! 🏆" : p >= 0.8 ? "Stark! 💪" : p >= 0.5 ? "Gut, weiter so! 🔧" : "Dranbleiben! 📚",
-      text: run.exam ? (p >= 0.5 ? "Prüfung bestanden (ab 50 %)." : "Noch nicht bestanden – unten siehst du, was du wiederholen solltest.")
-        : p === 1 ? "Alles richtig – das sitzt." : "Falsche Fragen kommen morgen automatisch wieder.",
-      review: run.items.map((it, k) => Object.assign({ timeout: run.results[k] === undefined }, it)).filter((_, k) => !run.results[k]),
-      topic: run.topic,
-      again: () => run.apN ? startAP(run.apN) : run.exam ? startExam() : start(shuffle(run.items), { title: run.title, topic: run.topic }),
-      share: { head: run.title, big: `${n}/${all}`, line: p === 1 ? "Alles richtig! 🏆" : `${Math.round(p * 100)} % richtig` },
-    });
-  }
-  $("homeBtn").onclick = renderHome;
-
-  // ---------- Ergebnis teilen (Bild) ----------
-  function shareImage(info) {
-    const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; const x = cv.getContext("2d");
-    const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, "#132331"); g.addColorStop(1, "#07090c"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-    const rg = x.createRadialGradient(900, 120, 0, 900, 120, 600); rg.addColorStop(0, "rgba(43,179,255,.35)"); rg.addColorStop(1, "rgba(43,179,255,0)"); x.fillStyle = rg; x.fillRect(0, 0, 1080, 1350);
-    x.textAlign = "center"; x.fillStyle = "#8a94a0"; x.font = "700 44px Inter, sans-serif"; x.fillText("DTW LERNAPP", 540, 250);
-    x.fillStyle = "#f4f6f8"; x.font = "800 64px Inter, sans-serif"; x.fillText(info.head, 540, 360);
-    x.fillStyle = "#40d6be"; x.font = "900 260px Inter, sans-serif"; x.fillText(info.big, 540, 680);
-    x.fillStyle = "#ffd25a"; x.font = "800 64px Inter, sans-serif"; x.fillText(info.line, 540, 800);
-    x.fillStyle = "#f4f6f8"; x.font = "700 56px Inter, sans-serif"; x.fillText("Schaffst du mehr? 💪", 540, 960);
-    x.fillStyle = "#2bb3ff"; x.font = "800 50px Inter, sans-serif"; x.fillText("@dietechnikerwelt", 540, 1180);
-    return new Promise((res) => {
-      const logo = new Image(); logo.onload = () => { x.save(); x.beginPath(); x.arc(540, 120, 70, 0, Math.PI * 2); x.clip(); x.drawImage(logo, 470, 50, 140, 140); x.restore(); cv.toBlob(res, "image/png"); };
-      logo.onerror = () => cv.toBlob(res, "image/png"); logo.src = "dtw-logo.jpg";
-    });
-  }
-  $("shareBtn").onclick = async () => {
-    if (!shareInfo) return;
-    const blob = await shareImage(shareInfo); const file = new File([blob], "dtw-ergebnis.png", { type: "image/png" });
-    const text = `${shareInfo.head}: ${shareInfo.big} – ${shareInfo.line} in der DTW Lernapp. Schaffst du mehr? @dietechnikerwelt`;
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dtw-ergebnis.png"; document.body.appendChild(a); a.click(); a.remove();
-    toast("🖼️ Bild gespeichert – jetzt in Story oder WhatsApp teilen");
-  };
-
-  // ---------- Spiel 1: 60-Sekunden-Blitz ----------
-  const BLITZ_S = 60, RING_C = 2 * Math.PI * 19;
-  let B = null, bTimer = null, W = null;
-  function stopGames() { clearInterval(bTimer); bTimer = null; if (B) B.over = true; if (W) W.over = true; }
-  function startBlitz() {
-    stopGames();
-    run = { xp: 0 };
-    B = { end: Date.now() + BLITZ_S * 1000, score: 0, combo: 0, pool: shuffle(allItems()), pos: 0, wrong: [], lock: false, over: false };
-    $("bRing").setAttribute("stroke-dasharray", RING_C.toFixed(1));
-    $("bScore").textContent = "0"; $("bCombo").textContent = "";
-    bTick(); bTimer = setInterval(bTick, 100);
-    bRender(); show("blitz");
-  }
-  function bTick() {
-    const ms = Math.max(0, B.end - Date.now()), s = Math.ceil(ms / 1000);
-    $("bTime").textContent = s; $("bRing").setAttribute("stroke-dashoffset", (RING_C * (1 - ms / (BLITZ_S * 1000))).toFixed(1));
-    $("bTime").parentElement.classList.toggle("low", s <= 10);
-    if (ms <= 0) bEnd();
-  }
-  function bRender() {
-    if (B.pos >= B.pool.length) { B.pool = shuffle(allItems()); B.pos = 0; }
-    const { t, i } = B.pool[B.pos], f = t.fragen[i];
-    $("bTag").textContent = `${t.icon} ${t.titel}`; $("bText").textContent = f.q;
-    const box = $("bAnswers"); box.innerHTML = "";
-    shuffle([0, 1, 2]).forEach((orig, k) => {
-      const b = document.createElement("button"); b.className = "ans"; b.dataset.orig = orig;
-      b.innerHTML = `<span class="k">${"ABC"[k]}</span><span></span>`; b.lastChild.textContent = f.a[orig];
-      b.onclick = () => bAnswer(orig, b); box.appendChild(b);
-    });
-  }
-  function flash(el, ok) { el.className = "flash " + (ok ? "ok" : "no"); requestAnimationFrame(() => requestAnimationFrame(() => (el.className = "flash"))); }
-  function bAnswer(orig, btn) {
-    if (B.lock || B.over) return; B.lock = true;
-    const { t, i } = B.pool[B.pos], f = t.fragen[i], ok = orig === f.r;
-    record(t, i, ok); sound(ok);
-    if (ok) { B.score++; B.combo++; const xp = 3 + Math.min(B.combo, 5); gain(xp); btn.classList.add("ok"); xpPop(btn, "+" + xp); }
-    else { B.combo = 0; B.wrong.push({ t, i }); btn.classList.add("no"); buzz(); [...$("bAnswers").children].forEach((b) => { if (+b.dataset.orig === f.r) b.classList.add("ok"); }); }
-    flash($("gFlash"), ok);
-    $("bScore").textContent = B.score; $("bCombo").textContent = B.combo >= 2 ? `🔥 x${B.combo}` : "";
-    setTimeout(() => { B.lock = false; if (B.over) return; B.pos++; bRender(); }, ok ? 220 : 1100);
-  }
-  function bEnd() {
-    if (!B || B.over) return; B.over = true; clearInterval(bTimer);
-    const rec = B.score > (S.best.blitz || 0); if (rec) S.best.blitz = B.score; if (B.score >= 15) award("blitz15"); save();
-    const seen = new Set();
-    showResult({
-      big: B.score, pct: Math.min(1, B.score / 20), record: rec && B.score > 0,
-      title: B.score >= 20 ? "Blitzschnell! ⚡" : B.score >= 10 ? "Stark! 💪" : "Nochmal! 🔧",
-      text: rec ? `Neuer Rekord: ${B.score} richtige in 60 Sekunden!` : `Richtige in 60 Sekunden · Rekord: ${S.best.blitz}`,
-      review: B.wrong.filter(({ t, i }) => { const k = qkey(t, i); if (seen.has(k)) return false; seen.add(k); return true; }),
-      again: startBlitz, againTxt: "Nochmal spielen",
-      share: { head: "60-Sekunden-Blitz", big: String(B.score), line: "richtige in 60 Sekunden" },
-    });
-  }
-  $("blitzBtn").onclick = startBlitz;
-  $("bQuit").onclick = renderHome;
-
-  // ---------- Spiel 2: Richtig oder falsch (wischen) ----------
-  function startSwipe() {
-    stopGames();
-    run = { xp: 0 };
-    W = { lives: 3, score: 0, pool: shuffle(allItems()), pos: 0, wrong: [], lock: false, over: false };
-    $("sScore").textContent = "0"; $("sLives").textContent = "❤️❤️❤️"; $("sInfo").classList.add("hidden");
-    wRender(); show("swipe");
-  }
-  function wRender() {
-    if (W.pos >= W.pool.length) { W.pool = shuffle(allItems()); W.pos = 0; }
-    const { t, i } = W.pool[W.pos], f = t.fragen[i];
-    W.truth = Math.random() < 0.5;
-    const wrongs = [0, 1, 2].filter((k) => k !== f.r);
-    W.shown = W.truth ? f.r : wrongs[Math.floor(Math.random() * wrongs.length)];
-    $("sTag").textContent = `${t.icon} ${t.titel}`; $("sQ").textContent = f.q; $("sA").textContent = f.a[W.shown];
-    const c = $("sCard"); c.style.transition = "none"; c.style.transform = ""; c.style.opacity = 1; setStamps(0);
-  }
-  function setStamps(dx) { const c = $("sCard"); c.querySelector(".stamp.yes").style.opacity = Math.max(0, Math.min(1, dx / 90)); c.querySelector(".stamp.no").style.opacity = Math.max(0, Math.min(1, -dx / 90)); }
-  function wChoose(sayTrue) {
-    if (!W || W.lock || W.over) return; W.lock = true;
-    const { t, i } = W.pool[W.pos], f = t.fragen[i], ok = sayTrue === W.truth;
-    const c = $("sCard"); c.style.transition = "transform .25s ease, opacity .25s"; c.style.transform = `translateX(${sayTrue ? 520 : -520}px) rotate(${sayTrue ? 20 : -20}deg)`; c.style.opacity = 0;
-    flash($("gFlash"), ok); sound(ok);
-    if (ok) {
-      W.score++; gain(4); $("sScore").textContent = W.score;
-      setTimeout(() => { W.lock = false; W.pos++; wRender(); }, 260);
-    } else {
-      W.lives--; W.wrong.push({ t, i }); buzz();
-      $("sLives").textContent = "❤️".repeat(W.lives) + "🖤".repeat(3 - W.lives);
-      const info = $("sInfo"); info.innerHTML = `${W.truth ? "Doch, das stimmt!" : "Stimmt nicht."} Richtig ist: <b></b>`; info.querySelector("b").textContent = f.a[f.r]; info.classList.remove("hidden");
-      setTimeout(() => { info.classList.add("hidden"); W.lock = false; if (W.lives <= 0) return wEnd(); W.pos++; wRender(); }, 1700);
+    stopTimer(); if (!run) return go("home"); const r = run; run = null;
+    const answered = r.mode === "blitz" ? r.ok + r.wrong.length : r.items.length, total = r.mode === "blitz" ? answered : r.items.length;
+    const pct = total ? Math.round((100 * r.ok) / total) : 0; let extra = "", head = "";
+    if (r.mode === "exam") { const pts = pct; const g = gradeOf(pts); S.exams.push({ ap: r.o.ap, p: pts, d: today() }); save(); gain(r.ok * 8 + (pts >= 50 ? 50 : 0)); if (pts >= 50) award("exam"); if (pts >= 92) award("exam1");
+      head = `<div class="grade g${g[1]}"><b>${g[1]}</b><span>${g[2]}</span></div><p class="big">${pts} von 100 Punkten</p><p class="muted">${pts >= 50 ? "Bestanden – stark!" : "Noch nicht bestanden – schau dir die Fehler an."}</p>`; if (pts >= 50) confetti(160); }
+    else if (r.mode === "blitz") { const nb = r.ok > S.best.blitz; if (nb) { S.best.blitz = r.ok; save(); } if (r.ok >= 20) award("blitz20");
+      head = `<div class="bigNum">${r.ok}</div><p class="big">richtig in 60 Sekunden ${nb ? "· 🏆 Neuer Rekord!" : `· Rekord ${S.best.blitz}`}</p><p class="muted">Beste Kombo: ${r.maxCombo}</p>`; if (nb) confetti(120); }
+    else { head = `<div class="resRing">${ring(pct, 150, 12, null, `<b>${r.ok}/${total}</b><small>${pct}%</small>`)}</div><p class="big">${pct >= 90 ? "Hervorragend! 🏆" : pct >= 70 ? "Sehr gut! 💪" : pct >= 50 ? "Gut – weiter so!" : "Dranbleiben – Übung macht den Meister."}</p>`; if (pct === 100) confetti(120); }
+    if (r.mode === "duel") {
+      const link = duelLink(r.o.seed, r.ok); const opp = r.o.opp;
+      if (opp) { const win = r.ok > opp.s, tie = r.ok === opp.s; extra = `<div class="card duelRes"><b>${win ? "🏆 Du gewinnst!" : tie ? "🤝 Unentschieden" : "😅 " + esc(opp.n) + " gewinnt"}</b><p>Du: ${r.ok}/10 · ${esc(opp.n)}: ${opp.s}/10</p></div>`; if (win) { award("duel"); gain(30); confetti(120); } }
+      extra += `<div class="card"><b>Fordere jemanden heraus</b><p class="muted small">Gleiche Fragen, dein Ergebnis (${r.ok}/10) steht im Link.</p><button class="btn" id="dShare">${ICON.link} Duell-Link teilen</button></div>`;
+      r.link = link;
     }
+    const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev"><small>${it.t ? esc(it.t.titel) : "Formel-Check"}</small><b>${esc(it.type === "formula" ? it.q : it.q)}</b>
+      ${it.type === "tf" ? `<p>Behauptung: ${esc(it.claim)} → ${it.truth ? "stimmte" : "stimmte nicht"}</p><p class="okA">✓ ${esc(it.right)}</p>` : `${k != null ? `<p class="noA">✗ ${esc(it.opts[k])}</p>` : ""}<p class="okA">✓ ${esc(it.opts[it.correct])}</p>`}<p class="muted small">${esc(it.e)}</p></div>`).join("");
+    const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1);
+    $("v-result").innerHTML = `<div class="resHead">${head}<div class="xpGain">+${r.xp} XP</div><div class="lvlLine"><span>Level ${L}</span>${bar(((S.xp - a) / (b - a)) * 100)}<span>${L + 1}</span></div></div>
+      ${extra}
+      <div class="two"><button class="btn" id="rAgain">${ICON.redo} Nochmal</button><button class="btn ghost" id="rHome">Zur Startseite</button></div>
+      ${review ? `<h3 class="sec">Deine Fehler – kurz erklärt</h3>${review}` : ""}`;
+    show("result");
+    $("rAgain").onclick = () => startMode(r.mode, r.mode === "duel" ? { seed: ((Math.random() * 1e9) | 0) * 10 + (r.o.ap || 0) } : r.o);
+    $("rHome").onclick = () => go("home");
+    const ds = $("dShare"); if (ds) ds.onclick = async () => { const txt = `⚔️ DTW-Duell: Ich habe ${r.ok}/10 Prüfungsfragen geschafft. Schaffst du mehr?`; try { if (navigator.share) await navigator.share({ title: "DTW-Duell", text: txt, url: r.link }); else { await navigator.clipboard.writeText(txt + " " + r.link); toast("Link kopiert ✓"); } } catch (e) {} };
+    if (ON.enabled && ON.user) ON.sync(syncData());
+    renderTop();
   }
-  function wEnd() {
-    W.over = true;
-    const rec = W.score > (S.best.swipe || 0); if (rec) S.best.swipe = W.score; if (W.score >= 20) award("swipe20"); save();
-    showResult({
-      big: W.score, pct: Math.min(1, W.score / 20), record: rec && W.score > 0,
-      title: W.score >= 20 ? "Unschlagbar! 👆" : W.score >= 10 ? "Stark! 💪" : "Nochmal! 🔧",
-      text: rec ? `Neuer Rekord: ${W.score} richtig erkannt!` : `Richtig erkannt · Rekord: ${S.best.swipe}`,
-      review: W.wrong, again: startSwipe, againTxt: "Nochmal spielen",
-      share: { head: "Richtig oder falsch?", big: String(W.score), line: "richtig erkannt" },
+
+  // ---------------- Start, Duell-Link, Onboarding ----------------
+  function checkDuelHash() {
+    const m = location.hash.match(/^#duel=(\d+)&n=([^&]*)&s=(\d+)/); if (!m) return false;
+    const seed = +m[1], opp = { n: decodeURIComponent(m[2]).slice(0, 20), s: Math.min(10, +m[3]) }; history.replaceState(null, "", location.pathname + location.search);
+    sheet(`<h3>⚔️ ${esc(opp.n)} fordert dich heraus!</h3><p>${esc(opp.n)} hat <b>${opp.s} von 10</b> Fragen richtig. Du bekommst genau dieselben Fragen – schaffst du mehr?</p><button class="btn" id="dAcc">${ICON.play} Duell annehmen</button><button class="btn ghost" data-close>Später</button>`,
+      () => ($("dAcc").onclick = () => { closeSheet(); startMode("duel", { seed, opp }); }));
+    return true;
+  }
+  function onboarding() {
+    sheet(`<div class="onb"><img src="dtw-logo.jpg" alt="" /><h3>Willkommen beim DTW Prüfungstrainer</h3><p>${ALL.length} Fragen für AP1 und AP2 – mit Leveln, Ligen, Blitzrunden und Duellen.</p>
+      <input class="search" id="oName" maxlength="20" placeholder="Dein Spitzname (optional)" value="${esc(S.name)}" />
+      <p class="muted small">Worauf bereitest du dich vor?</p><div class="seg">${[[1, "AP1"], [2, "AP2"], [0, "Beides"]].map(([k, l]) => `<button data-of="${k}" class="${S.focus === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <button class="btn" id="oGo">Los geht's</button></div>`, () => {
+      $("sheet").querySelectorAll("[data-of]").forEach((b) => (b.onclick = () => { S.focus = +b.dataset.of; $("sheet").querySelectorAll("[data-of]").forEach((x) => x.classList.toggle("on", x === b)); }));
+      $("oGo").onclick = () => { S.name = $("oName").value.trim().slice(0, 20); S.onb = true; save(); closeSheet(); renderHome(); };
     });
   }
-  // Wischen per Finger/Maus
-  (function () {
-    const c = $("sCard"); let x0 = null, dx = 0;
-    c.addEventListener("pointerdown", (e) => { if (!W || W.lock) return; x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); c.style.transition = "none"; });
-    c.addEventListener("pointermove", (e) => { if (x0 === null) return; dx = e.clientX - x0; c.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; setStamps(dx); });
-    const up = () => { if (x0 === null) return; x0 = null;
-      if (Math.abs(dx) > 90) wChoose(dx > 0);
-      else { c.style.transition = "transform .2s"; c.style.transform = ""; setStamps(0); } };
-    c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);
-  })();
-  $("sYes").onclick = () => wChoose(true);
-  $("sNo").onclick = () => wChoose(false);
-  $("swipeBtn").onclick = startSwipe;
-  $("sQuit").onclick = renderHome;
-  document.addEventListener("keydown", (e) => { if ($("swipe").classList.contains("hidden")) return; if (e.key === "ArrowRight") wChoose(true); if (e.key === "ArrowLeft") wChoose(false); });
-
-  // ---------- Modi ----------
-  $("mixBtn").onclick = () => start(shuffle(allItems()).slice(0, 10), { title: "Gemischt" });
-  $("examBtn").onclick = startExam;
-  $("dueBtn").onclick = () => start(shuffle(allItems().filter(({ t, i }) => isDue(qkey(t, i)))).slice(0, 20), { title: "Wiederholen" });
-  $("wrongBtn").onclick = () => start(shuffle(allItems().filter(({ t, i }) => wrongOpen(qkey(t, i)))), { title: "Fehler üben" });
-  $("newBtn").onclick = () => { const nw = newest(); start(shuffle(nw.flatMap((t) => t.fragen.map((_, i) => ({ t, i })))), { title: "Neu", topic: nw.length === 1 ? nw[0] : null }); };
-
-  // ---------- Erster Start ----------
-  function onboarding() {
-    const o = $("onb"); o.classList.remove("hidden"); let g = 10;
-    [...$("onbGoal").children].forEach((b) => (b.onclick = () => { g = +b.dataset.v; [...$("onbGoal").children].forEach((x) => x.classList.toggle("on", x === b)); }));
-    $("onbGo").onclick = () => { S.set.name = $("onbName").value.trim().slice(0, 20); S.set.goal = g; S.onb = true; save(); o.classList.add("hidden"); renderHome(); confetti(80); };
-  }
-
-  // ---------- Als App installieren (PWA) ----------
-  let deferred = null;
-  window.addEventListener("beforeinstallprompt", (e) => { if (window.Capacitor) return; e.preventDefault(); deferred = e; $("installBtn").classList.remove("hidden"); });
-  $("installBtn").onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $("installBtn").classList.add("hidden"); };
-  // In der Store-App (Capacitor) sind alle Dateien schon in der App → kein Service Worker, kein „Installieren“-Knopf.
-  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  if (NATIVE) document.documentElement.classList.add("native");
-  if (!NATIVE && "serviceWorker" in navigator && location.protocol.startsWith("http")) { navigator.serviceWorker.register("sw.js?v=" + META.version).catch(() => {}); }
-
-  window.__dtwTest = { endBlitz: () => { if (B) B.end = 0; } };
-  applySettings();
-  renderHome();
-  // Wer schon gelernt hat, bekommt keine Begrüßung mehr
-  if (!S.onb && !Object.keys(S.q).length) { S.lastNewest = T.map((t) => t.datum || "").sort().pop() || ""; onboarding(); } else { if (!S.onb) { S.onb = true; save(); } checkNew(); }
+  applyTheme(); renderTop(); renderHome(); show("home");
+  if (!checkDuelHash() && !S.onb) onboarding();
+  if (S.migrated) { toast("Dein bisheriger Fortschritt wurde übernommen ✓"); delete S.migrated; save(); }
+  ON.onChange(() => { renderTop(); if (cur === "me") renderMe(); if (cur === "home") renderHome(); });
+  if (ON.enabled) ON.init().then(() => { if (ON.user) ON.sync(syncData()); renderTop(); });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=" + META.version).catch(() => {});
 })();
