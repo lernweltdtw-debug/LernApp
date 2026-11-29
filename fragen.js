@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 41, stand: "2026-11-28", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 42, stand: "2026-11-29", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Kehlnaht: Schenkellänge", f: "z = a · √2 ≈ 1,41 · a", n: "gleichschenklige Kehlnaht · a4 → z ≈ 5,66 mm · a = Höhe des eingeschriebenen gleichschenkligen Dreiecks", thema: "schweisssymbole" },
     { t: "Messschraube ablesen", f: "Messwert = volle mm + 0,5 mm (falls Strich frei) + Trommel · 0,01 mm", n: "Steigung 0,5 mm, Trommel 50 Teile → 0,01 mm · Beispiel 12 + 0,5 + 0,23 = 12,73 mm", thema: "messschraube" },
     { t: "Vorschubgeschwindigkeit Drehen", f: "v_f = f · n", n: "0,2 mm · 800 1/min = 160 mm/min · Hauptzeit t_h = L / v_f = 120 mm : 160 mm/min = 0,75 min = 45 s", thema: "vorschub" },
     { t: "Vorschubgeschwindigkeit Fräsen", f: "v_f = f_z · z · n", n: "0,1 mm · 4 · 1000 1/min = 400 mm/min · Zähnezahl z nicht vergessen!", thema: "vorschub" },
@@ -67,6 +68,11 @@ window.WISSEN = {
     { t: "Kreisfläche (Kolben)", f: "A = π · d² / 4", n: "doppelter Durchmesser → vierfache Fläche und Kraft · Ringfläche Rückhub: A = π · (D² − d²) / 4", thema: "druck" },
   ],
   begriffe: [
+    { w: "Starre Kupplung", e: "Z. B. Scheiben- oder Schalenkupplung: drehstarr, gleicht keinen Wellenversatz aus → Wellen müssen genau fluchten.", thema: "kupplungen" },
+    { w: "Elastische Kupplung", e: "Z. B. Klauenkupplung mit Elastomer-Zahnkranz: gleicht kleine Versätze aus und dämpft Stöße. Ersetzt kein Ausrichten.", thema: "kupplungen" },
+    { w: "Schaltbare Kupplung", e: "Z. B. Lamellenkupplung: Lamellen werden zusammengedrückt (Reibschluss) oder getrennt → Ein-/Auskuppeln im Betrieb.", thema: "kupplungen" },
+    { w: "Kehlnaht-Symbol (Dreieck)", e: "Dreieck = Kehlnaht. Davor die Nahtdicke a (z. B. a4 = 4 mm). System A: Symbol an durchgezogener Bezugslinie = Pfeilseite, an Strichlinie = Gegenseite.", thema: "schweisssymbole" },
+    { w: "Kühlschmierstoff (KSS)", e: "Aufgaben: kühlen, schmieren, Späne wegspülen, vor Korrosion schützen. Hautschutzplan beachten, Konzentration regelmäßig prüfen (Refraktometer).", thema: "kss" },
     { w: "Bügelmessschraube", e: "Messgerät mit Gewindespindel (Steigung 0,5 mm) und Messtrommel mit 50 Teilstrichen → Ablesung auf 0,01 mm. Immer über die Ratsche anziehen (konstante Messkraft).", thema: "messschraube" },
     { w: "Vorschub f", e: "Weg des Werkzeugs pro Umdrehung (Drehen, Bohren) in mm. Beim Fräsen: Vorschub pro Zahn f_z.", thema: "vorschub" },
     { w: "Vorschubgeschwindigkeit v_f", e: "Weg des Werkzeugs pro Minute in mm/min: v_f = f · n (Drehen), v_f = f_z · z · n (Fräsen).", thema: "vorschub" },
@@ -1413,6 +1419,57 @@ window.THEMEN = [
         e: "Festsitz und Wärme fressen Lagerluft → größere Ausgangsluft C3." },
       { q: "Prüfungsfalle: Warum wird ein Lager ohne Betriebsspiel immer heißer?", a: ["Das Fett wird sofort flüssig und läuft aus","Der Außenring dehnt sich schneller und klemmt","Vorspannung → mehr Reibung → mehr Wärme → noch weniger Luft"], r: 2,
         e: "Teufelskreis: keine Luft → Kugeln verspannt → Reibung ↑ → Temperatur ↑ → Innenring dehnt sich → noch weniger Luft." },
+    ],
+  },
+  {
+    id: "kupplungen", titel: "Kupplungen: starr, elastisch, schaltbar", icon: "🔗", kat: "elemente", datum: "2026-11-29", video: "", ap: [2], bild: "img/kupplungen.jpg", bereich: "G", berufe: ["IM", "MT"],
+    fragen: [
+      { q: "Motor und Pumpe: Ein kleiner Wellenversatz lässt sich nicht vermeiden, Stöße vom Motor sollen gedämpft werden. Welche Kupplung passt?", a: ["Scheibenkupplung","Elastische Klauenkupplung mit Zahnkranz","Schalenkupplung"], r: 1,
+        e: "Elastische Kupplungen gleichen kleine Versätze aus und dämpfen Stöße. Scheiben- und Schalenkupplung sind starr." },
+      { q: "Zwei Wellen mit leichtem Versatz werden starr gekuppelt. Was passiert im Betrieb?", a: ["Die Kupplung gleicht den Versatz selbst aus","Wellen und Lager werden bei jeder Umdrehung wechselnd auf Biegung belastet","Es entsteht nur ein leises Geräusch"], r: 1,
+        e: "Starre Kupplungen erzwingen die Flucht – der Versatz wird als Biegebelastung in Wellen und Lager gedrückt." },
+      { q: "Welche Kupplung kann eine Maschine im laufenden Betrieb ein- und auskuppeln?", a: ["Klauenkupplung mit Zahnkranz","Scheibenkupplung","Lamellenkupplung"], r: 2,
+        e: "Schaltbare Kupplungen wie die Lamellenkupplung trennen oder verbinden den Kraftfluss im Betrieb." },
+      { q: "Wie überträgt eine Lamellenkupplung das Drehmoment?", a: ["Durch Reibschluss der zusammengedrückten Lamellen","Durch Formschluss wie bei Klauen","Über ein Elastomerelement"], r: 0,
+        e: "Die Lamellen werden axial zusammengepresst – das Drehmoment wird über Reibung übertragen." },
+      { q: "Prüfungsfalle: „Mit elastischer Kupplung muss man nicht ausrichten.“ Stimmt das?", a: ["Ja, sie gleicht jeden Versatz aus","Nein, sie gleicht nur kleine Versätze aus – zu großer Versatz zerstört den Zahnkranz","Ja, solange die Drehzahl klein ist"], r: 1,
+        e: "Die zulässigen Versatzwerte stehen beim Hersteller. Darüber verschleißt der Zahnkranz schnell oder wird zerstört." },
+      { q: "Nach kurzer Laufzeit liegen Kunststoffbrocken unter der Klauenkupplung. Wahrscheinlichste Ursache?", a: ["Zu großer Wellenversatz beim Ausrichten","Zu niedrige Drehzahl","Falsche Drehrichtung des Motors"], r: 0,
+        e: "Bröckelnder Zahnkranz = typisches Zeichen für zu großen Versatz. Wellen neu ausrichten, Zahnkranz tauschen." },
+    ],
+  },
+  {
+    id: "schweisssymbole", titel: "Schweißsymbole: Kehlnaht a4", icon: "🔥", kat: "fuegen", datum: "2026-11-29", video: "", ap: [1, 2], bild: "img/schweisssymbole.jpg", bereich: "F", berufe: ["KM", "MB", "IM"],
+    fragen: [
+      { q: "Welche Naht bezeichnet das Dreieck-Symbol in einer Schweißzeichnung?", a: ["V-Naht","Kehlnaht","I-Naht"], r: 1,
+        e: "Dreieck = Kehlnaht (Naht im Eckbereich, z. B. am T-Stoß)." },
+      { q: "Vor dem Kehlnahtsymbol steht „a5“. Was bedeutet das?", a: ["Schenkellänge 5 mm","5 Nähte hintereinander","Nahtdicke a = 5 mm"], r: 2,
+        e: "a = Nahtdicke. Die Schenkellänge hätte das Kurzzeichen z." },
+      { q: "Wie ist die Nahtdicke a einer Kehlnaht definiert?", a: ["Höhe des größten eingeschriebenen gleichschenkligen Dreiecks","Breite der Naht an der Oberfläche","Länge der Naht"], r: 0,
+        e: "a wird von der Nahtwurzel senkrecht zur Hypotenuse des eingeschriebenen gleichschenkligen Dreiecks gemessen." },
+      { q: "System A: Das Symbol steht an der durchgezogenen Bezugslinie. Wo wird geschweißt?", a: ["Auf der Gegenseite","Auf der Pfeilseite","Beidseitig"], r: 1,
+        e: "Durchgezogene Bezugslinie = Pfeilseite, Strichlinie = Gegenseite." },
+      { q: "Das Kehlnahtsymbol steht an der gestrichelten Linie. Was heißt das?", a: ["Naht auf der Gegenseite","Naht auf der Pfeilseite","Naht ringsum"], r: 0,
+        e: "Symbol an der Strichlinie = Gegenseite (der Pfeil zeigt auf die andere Seite des Stoßes)." },
+      { q: "Gleichschenklige Kehlnaht a4. Wie groß ist die Schenkellänge z ungefähr?", a: ["≈ 2,8 mm","≈ 4,0 mm","≈ 5,7 mm"], r: 2,
+        e: "z = a · √2 = 4 mm · 1,414 ≈ 5,66 mm. 2,8 mm wäre a : √2 – falsch herum gerechnet." },
+    ],
+  },
+  {
+    id: "kss", titel: "Kühlschmierstoff: 4 Aufgaben", icon: "💧", kat: "fertigung", datum: "2026-11-29", video: "", ap: [1], bild: "img/kss.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    fragen: [
+      { q: "Welche ist KEINE Aufgabe von Kühlschmierstoff?", a: ["Späne wegspülen","Das Werkstück härten","Vor Korrosion schützen"], r: 1,
+        e: "KSS kühlt, schmiert, spült Späne weg und schützt vor Rost – härten gehört nicht dazu." },
+      { q: "Du drehst ohne Kühlung auf Maß und misst sofort warm. Was passiert nach dem Abkühlen mit dem Außendurchmesser?", a: ["Er wird zu klein","Er wird zu groß","Er bleibt gleich"], r: 0,
+        e: "Das warme Werkstück ist ausgedehnt. Warm auf Maß gedreht → nach dem Abkühlen schrumpft es unter Maß." },
+      { q: "Was bewirkt die Schmierwirkung des KSS an der Schneide?", a: ["Längere Späne und höhere Schnittkraft","Weniger Reibung, weniger Verschleiß, bessere Oberfläche","Nur eine sauberere Maschine"], r: 1,
+        e: "Weniger Reibung zwischen Span und Schneide → geringerer Werkzeugverschleiß und glattere Oberfläche." },
+      { q: "Beim Tiefbohren ist KSS besonders wichtig, weil …", a: ["er die Späne aus der Bohrung spült","er die Bohrung vergrößert","er den Bohrer weicher macht"], r: 0,
+        e: "In tiefen Bohrungen stauen sich Späne – KSS spült sie heraus und verhindert Klemmen oder Bohrerbruch." },
+      { q: "Womit prüft man die Konzentration von wassermischbarem Kühlschmierstoff?", a: ["Manometer","Messschieber","Refraktometer"], r: 2,
+        e: "Das Refraktometer misst über die Lichtbrechung – daraus ergibt sich die Konzentration." },
+      { q: "Was ist die richtige Reihenfolge im Hautschutzplan?", a: ["Pflegen → Reinigen → Schützen","Schützen (vor der Arbeit) → Reinigen → Pflegen","Reinigen → Schützen → Pflegen"], r: 1,
+        e: "Vor der Arbeit Schutzcreme, danach schonend reinigen, nach Feierabend pflegen." },
     ],
   },
 ];
