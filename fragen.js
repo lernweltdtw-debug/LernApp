@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 43, stand: "2026-11-29", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 44, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Umfangskraft an der Passfeder", f: "F = 2 · M / d", n: "M = 120 N·m, d = 30 mm = 0,03 m → F = 8000 N · d in Meter, wenn M in N·m · umgestellt M = F · d / 2", thema: "passfeder" },
     { t: "Kehlnaht: Schenkellänge", f: "z = a · √2 ≈ 1,41 · a", n: "gleichschenklige Kehlnaht · a4 → z ≈ 5,66 mm · a = Höhe des eingeschriebenen gleichschenkligen Dreiecks", thema: "schweisssymbole" },
     { t: "Messschraube ablesen", f: "Messwert = volle mm + 0,5 mm (falls Strich frei) + Trommel · 0,01 mm", n: "Steigung 0,5 mm, Trommel 50 Teile → 0,01 mm · Beispiel 12 + 0,5 + 0,23 = 12,73 mm", thema: "messschraube" },
     { t: "Vorschubgeschwindigkeit Drehen", f: "v_f = f · n", n: "0,2 mm · 800 1/min = 160 mm/min · Hauptzeit t_h = L / v_f = 120 mm : 160 mm/min = 0,75 min = 45 s", thema: "vorschub" },
@@ -68,6 +69,10 @@ window.WISSEN = {
     { t: "Kreisfläche (Kolben)", f: "A = π · d² / 4", n: "doppelter Durchmesser → vierfache Fläche und Kraft · Ringfläche Rückhub: A = π · (D² − d²) / 4", thema: "druck" },
   ],
   begriffe: [
+    { w: "Adhäsion / Kohäsion", e: "Adhäsion = Haften des Klebstoffs an der Fügefläche (Bruch glatt an der Fläche = Adhäsionsbruch → Fläche nicht sauber). Kohäsion = innerer Zusammenhalt des Klebstoffs (Bruch in der Klebschicht, Kleber auf beiden Seiten = Kohäsionsbruch).", thema: "kleben" },
+    { w: "Klebgerecht gestalten", e: "Überlappen, große Klebfläche, auf Scherung (Schub) belasten. Schälen und Spalten vermeiden – dort reißt die Klebung von der Kante her auf.", thema: "kleben" },
+    { w: "Passfeder (DIN 6885)", e: "Formschlüssige Welle-Nabe-Verbindung: Drehmoment nur über die Seitenflächen, oben Rückenspiel. Sichert nicht axial → Wellenschulter, Sicherungsring.", thema: "passfeder" },
+    { w: "Sicherungsring DIN 471 / 472", e: "DIN 471 für Wellen (außen), DIN 472 für Bohrungen (innen). Axiale Sicherung, Montage mit Sicherungsringzange.", thema: "passfeder" },
     { w: "Starre Kupplung", e: "Z. B. Scheiben- oder Schalenkupplung: drehstarr, gleicht keinen Wellenversatz aus → Wellen müssen genau fluchten.", thema: "kupplungen" },
     { w: "Elastische Kupplung", e: "Z. B. Klauenkupplung mit Elastomer-Zahnkranz: gleicht kleine Versätze aus und dämpft Stöße. Ersetzt kein Ausrichten.", thema: "kupplungen" },
     { w: "Schaltbare Kupplung", e: "Z. B. Lamellenkupplung: Lamellen werden zusammengedrückt (Reibschluss) oder getrennt → Ein-/Auskuppeln im Betrieb.", thema: "kupplungen" },
@@ -1470,6 +1475,40 @@ window.THEMEN = [
         e: "Das Refraktometer misst über die Lichtbrechung – daraus ergibt sich die Konzentration." },
       { q: "Was ist die richtige Reihenfolge im Hautschutzplan?", a: ["Pflegen → Reinigen → Schützen","Schützen (vor der Arbeit) → Reinigen → Pflegen","Reinigen → Schützen → Pflegen"], r: 1,
         e: "Vor der Arbeit Schutzcreme, danach schonend reinigen, nach Feierabend pflegen." },
+    ],
+  },
+  {
+    id: "kleben", titel: "Kleben: 3 Fehler", icon: "🧴", kat: "fuegen", datum: "2026-12-01", video: "", ap: [2], bild: "img/kleben.jpg", bereich: "F", berufe: ["IM", "KM"],
+    fragen: [
+      { q: "Eine Klebung löst sich glatt ab: Das untere Blech ist blank, der Kleber hängt komplett am oberen Blech. Bruchart und Ursache?", a: ["Kohäsionsbruch – Kleber zu früh belastet","Adhäsionsbruch – Fügefläche war nicht sauber (Fett, Öl, Fingerabdrücke)","Mischbruch – zu viel Klebstoff"], r: 1,
+        e: "Kleber nur auf einer Seite, Fläche blank = Adhäsionsbruch: Der Klebstoff hat an der Fläche nicht gehaftet. Abhilfe: entfetten, aufrauen, danach nicht mehr anfassen." },
+      { q: "2K-Epoxid, Aushärtung laut Datenblatt 24 h bei 20 °C. Das Teil wird nach 3 h belastet, die Klebschicht reißt in sich – Kleber auf beiden Blechen. Fachbegriff und Abhilfe?", a: ["Adhäsionsbruch – gründlicher entfetten","Kohäsionsbruch – volle Aushärtezeit abwarten","Schälbruch – dickere Klebschicht auftragen"], r: 1,
+        e: "Bruch in der Klebschicht = Kohäsionsbruch (Kohäsion = innerer Zusammenhalt des Klebstoffs). Der Kleber war noch nicht ausgehärtet – Aushärtezeit/Temperatur laut Datenblatt einhalten." },
+      { q: "Wie sollte eine überlappte Klebverbindung belastet werden?", a: ["Auf Schälen – das Blechende hochziehen","Auf Scherung (Schub) in der Klebfläche","Auf Zug senkrecht zur Klebfläche an einer Kante (Spalten)"], r: 1,
+        e: "Bei Scherung trägt die ganze Klebfläche mit. Schälen und Spalten belasten fast nur die Kante – dort startet der Riss und läuft durch." },
+      { q: "Welche Änderung erhöht die Tragfähigkeit einer überlappten Klebung am wirksamsten?", a: ["Klebfläche vergrößern (längere Überlappung, breitere Bleche)","Ein Blechende hochbiegen, um daran zu ziehen","Den Kleber nur punktförmig auftragen"], r: 0,
+        e: "Mehr Klebfläche = mehr Fläche, die die Schubkraft trägt. Hochgebogene Enden erzeugen Schälbelastung, Punkte verkleinern die Fläche." },
+      { q: "Welche Reihenfolge der Vorbehandlung ist richtig?", a: ["Aufrauen → kleben → entfetten","Entfetten → aufrauen → Staub entfernen, nicht mehr anfassen → kleben","Kleben → entfetten → aufrauen"], r: 1,
+        e: "Erst Fett/Öl entfernen, dann aufrauen (größere Oberfläche), Schleifstaub entfernen und die Fläche nicht mehr berühren – sonst sind wieder Fingerabdrücke drauf." },
+      { q: "Was ist KEIN Vorteil des Klebens gegenüber dem Schweißen?", a: ["Kein Verzug, weil keine Schweißwärme eingebracht wird","Verschiedene Werkstoffe wie Stahl und Aluminium lassen sich verbinden","Sofort voll belastbar – ganz ohne Aushärtezeit"], r: 2,
+        e: "Klebstoffe brauchen Aushärtezeit (Topfzeit/Aushärtung laut Datenblatt). Vorteile sind: keine Wärme → kein Verzug, keine Gefügeänderung, verschiedene Werkstoffe fügbar." },
+    ],
+  },
+  {
+    id: "passfeder", titel: "Passfeder & Sicherungsring", icon: "🔑", kat: "elemente", datum: "2026-12-01", video: "", ap: [1], bild: "img/passfeder.jpg", bereich: "G", berufe: ["IM", "MT"],
+    fragen: [
+      { q: "Worüber überträgt eine Passfeder das Drehmoment?", a: ["Über den Rücken (Oberseite) an die Nabe","Über die Seitenflächen (Flanken) – formschlüssig","Durch Verspannen und Reibung wie ein Keil"], r: 1,
+        e: "Passfeder = Formschluss über die Seitenflächen. Zwischen Rücken und Nabennutgrund bleibt Spiel (Rückenspiel). Verspannen mit Anzug ist das Prinzip des Keils." },
+      { q: "Welle d = 40 mm, Drehmoment M = 250 N·m. Wie groß ist die Umfangskraft an der Passfeder?", a: ["6 250 N","12 500 N","12,5 N"], r: 1,
+        e: "F = 2 · M / d = 2 · 250 N·m / 0,04 m = 12 500 N. Typische Fehler: Faktor 2 vergessen (6 250 N) oder d nicht in Meter umgerechnet (12,5 N)." },
+      { q: "An einer Passfeder (Welle d = 30 mm) dürfen höchstens 9 kN Umfangskraft wirken. Welches Drehmoment ist maximal übertragbar?", a: ["135 N·m","270 N·m","13,5 N·m"], r: 0,
+        e: "Umgestellt: M = F · d / 2 = 9 000 N · 0,03 m / 2 = 135 N·m. 270 N·m entsteht, wenn man das /2 vergisst." },
+      { q: "Ein schrägverzahntes Zahnrad sitzt mit Passfeder auf der Welle, wandert im Betrieb aber axial. Was fehlt?", a: ["Eine längere Passfeder","Eine axiale Sicherung, z. B. Wellenschulter + Sicherungsring DIN 471","Mehr Rückenspiel an der Passfeder"], r: 1,
+        e: "Die Passfeder überträgt nur das Drehmoment – axial hält sie nichts. Schrägverzahnung erzeugt eine Axialkraft → Wellenschulter und Sicherungsring (oder Wellenmutter, Distanzhülse)." },
+      { q: "Welcher Sicherungsring gehört in eine Nut auf einer Welle?", a: ["DIN 472 – Sicherungsring für Bohrungen","DIN 471 – Sicherungsring für Wellen","DIN 6885 – Sicherungsring für Naben"], r: 1,
+        e: "DIN 471 = für Wellen (sitzt außen), DIN 472 = für Bohrungen (sitzt innen). DIN 6885 ist die Norm der Passfedern." },
+      { q: "Die Passfedernut wurde mit einem Schaftfräser gefräst – die Nut hat runde Enden. Welche Passfederform passt?", a: ["Form A – rundstirnig","Form B – geradstirnig","Nasenkeil"], r: 0,
+        e: "Schaftfräser → Nut mit runden Enden → Passfeder Form A (rundstirnig). Form B (geradstirnig) wird z. B. bei Nuten mit Scheibenfräser verwendet." },
     ],
   },
 ];
