@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 46, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 47, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -180,6 +180,8 @@ window.WISSEN = {
     { w: "Nutmutter + Sicherungsblech (DIN 981 / 5406)", e: "Innere Nase greift in die Wellennut (Blech dreht nicht mit), ein Lappen wird in eine Nut der Mutter gebogen. Passt kein Lappen: weiter anziehen, nie zurück. Blech immer neu.", thema: "sicherung" },
     { w: "Passscheiben (DIN 988)", e: "Dünne Scheiben zum axialen Ausrichten – gleichen axiales Spiel aus, z. B. zwischen Nabe und Sicherungsring.", thema: "sicherung" },
     { w: "Lagerbezeichnung (z. B. 6205)", e: "1. Ziffer = Lagerart (6 = Rillenkugellager), 2. Ziffer = Maßreihe, letzte zwei Ziffern · 5 = Bohrung (ab 04; 00–03 = 10/12/15/17 mm). 6205 → 25 mm.", thema: "ap2-top5" },
+    { w: "Axial-Rillenkugellager (DIN 711)", e: "Nimmt nur Axialkräfte auf. Wellenscheibe fest auf der Welle, Gehäusescheibe mit größerer Bohrung im Gehäuse. Muss genau rechtwinklig zur Welle sitzen.", thema: "axiallager" },
+    { w: "Kugelige Gehäusescheibe", e: "Gehäusescheibe mit kugeliger Anlage + Unterlegscheibe: gleicht statische Winkelfehler bei der Montage aus, nicht für Taumelbewegungen.", thema: "axiallager" },
     { w: "Instandhaltung (DIN 31051)", e: "4 Grundmaßnahmen: Wartung, Inspektion, Instandsetzung, Verbesserung.", thema: "ap2-top5" },
     { w: "Streckgrenze (Re)", e: "Ab dieser Spannung verformt sich der Werkstoff bleibend.", thema: "schraube" },
     { w: "Toleranz", e: "Erlaubte Abweichung vom Maß, z. B. ± 0,01 mm. Außerhalb = Ausschuss.", thema: "zerspaner" },
@@ -1547,6 +1549,23 @@ window.THEMEN = [
         e: "Inspektion = Ist-Zustand feststellen und beurteilen (messen, prüfen, protokollieren). Wartung verzögert den Abbau des Abnutzungsvorrats (z. B. schmieren, nachstellen)." },
       { q: "Du hast freigeschaltet und gegen Wiedereinschalten gesichert. Was ist der nächste Schritt der 5 Sicherheitsregeln?", a: ["Erden und kurzschließen","Spannungsfreiheit feststellen","Benachbarte, unter Spannung stehende Teile abdecken"], r: 1,
         e: "Reihenfolge: 1 Freischalten, 2 gegen Wiedereinschalten sichern, 3 Spannungsfreiheit feststellen, 4 erden und kurzschließen, 5 benachbarte Teile abdecken. Erst prüfen, dann erden." },
+    ],
+  },
+{
+    id: "axiallager", titel: "Axial-Rillenkugellager: schräg eingebaut?", icon: "🧭", kat: "elemente", datum: "2026-12-01", video: "", ap: [2], bild: "img/axiallager.jpg", bereich: "G", berufe: ["IM", "MT", "ZM", "KM"],
+    fragen: [
+      { q: "In einer 3D-Schnittzeichnung wirken die Scheiben eines Axial-Rillenkugellagers schräg. Woran liegt das?", a: ["Axiallager werden um einige Grad geneigt eingebaut, damit die Kugeln besser abrollen","Kreisrunde Scheiben erscheinen schräg von oben als Ellipse – eingebaut ist das Lager rechtwinklig zur Welle","Die Gehäusescheibe ist kegelig, damit sie Radialkräfte aufnehmen kann"], r: 1,
+        e: "Reine Perspektive: Ein Kreis von schräg oben wird zur Ellipse. In Wirklichkeit sitzt ein Axial-Rillenkugellager immer genau rechtwinklig (90°) zur Wellenachse." },
+      { q: "Welche Scheibe eines einseitig wirkenden Axial-Rillenkugellagers hat die größere Bohrung (Luft zur Welle)?", a: ["Die Gehäusescheibe","Die Wellenscheibe","Beide gleich – das Spiel liegt nur am Außendurchmesser"], r: 0,
+        e: "Die Wellenscheibe sitzt fest auf der Welle und dreht mit. Die Gehäusescheibe stützt sich im Gehäuse ab und hat eine größere Bohrung, damit sie nicht an der drehenden Welle schleift." },
+      { q: "Eine Welle ist axial mit einem Axial-Rillenkugellager abgestützt. Warum braucht sie trotzdem ein zusätzliches Radiallager?", a: ["Das Axiallager darf nur im Stillstand belastet werden","Das Radiallager verhindert, dass die Kugeln aus dem Käfig fallen","Das Axial-Rillenkugellager nimmt nur Axialkräfte auf, keine Radialkräfte"], r: 2,
+        e: "Axial-Rillenkugellager übertragen nur Kräfte in Achsrichtung. Die Führung quer zur Achse (Radialkraft) muss ein Radiallager übernehmen, z. B. ein Rillenkugellager." },
+      { q: "Ein neues Axial-Rillenkugellager wird nach kurzer Zeit heiß. Die Laufspur auf der Gehäusescheibe ist nur auf einem Teil des Umfangs zu sehen. Wahrscheinlichste Ursache?", a: ["Die Gehäusescheibe hat eine zu große Bohrung","Die Anlagefläche im Gehäuse steht nicht rechtwinklig zur Wellenachse – nur wenige Kugeln tragen","Das Lager läuft mit zu geringer Drehzahl"], r: 1,
+        e: "Einseitige Laufspur + Wärme = Schiefstellung: Die Last verteilt sich nicht auf alle Kugeln, wenige Kugeln werden überlastet → Erwärmung und früher Ausfall. Die größere Bohrung der Gehäusescheibe ist normal." },
+      { q: "Ein statischer Winkelfehler zwischen Welle und Gehäuse lässt sich bei der Montage nicht vermeiden. Welche Lösung ist richtig?", a: ["Axial-Rillenkugellager mit kugeliger Gehäusescheibe und Unterlegscheibe","Normales Axial-Rillenkugellager mit ebenen Scheiben, es gleicht kleine Winkel selbst aus","Zwei Axial-Rillenkugellager direkt hintereinander einbauen"], r: 0,
+        e: "Die kugelige Gehäusescheibe kann sich in der Unterlegscheibe einstellen und gleicht statische Winkelfehler aus. Für Taumelbewegungen der Welle ist sie nicht geeignet (zu viel Reibung an den Kugelflächen)." },
+      { q: "Prüfungsfalle: Beim Einbau werden Wellen- und Gehäusescheibe vertauscht. Was passiert?", a: ["Nichts – beide Scheiben sind gleich, nur die Beschriftung ist anders","Das Lager kann dann nur noch Radialkräfte aufnehmen","Die Scheibe mit der engen Bohrung liegt am Gehäuse und schleift an der drehenden Welle → Reibung, Wärme, Verschleiß"], r: 2,
+        e: "Die Wellenscheibe hat die enge Bohrung und muss mit der Welle drehen. Liegt sie am stehenden Gehäuse, reibt die Welle in ihrer Bohrung – das Lager wird heiß und verschleißt." },
     ],
   },
 ];
