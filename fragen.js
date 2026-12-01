@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 44, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 45, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -177,6 +177,8 @@ window.WISSEN = {
     { w: "Randfaser", e: "Äußerste Schicht des Querschnitts – dort ist die Biegespannung am größten.", thema: "biegung" },
     { w: "Schweißverzug", e: "Das Bauteil verzieht sich, weil die Naht beim Abkühlen schrumpft.", thema: "schweiss-verzug" },
     { w: "SPS", e: "Speicherprogrammierbare Steuerung – das „Gehirn“ einer Anlage, verarbeitet Sensorsignale.", thema: "mechatroniker" },
+    { w: "Nutmutter + Sicherungsblech (DIN 981 / 5406)", e: "Innere Nase greift in die Wellennut (Blech dreht nicht mit), ein Lappen wird in eine Nut der Mutter gebogen. Passt kein Lappen: weiter anziehen, nie zurück. Blech immer neu.", thema: "sicherung" },
+    { w: "Passscheiben (DIN 988)", e: "Dünne Scheiben zum axialen Ausrichten – gleichen axiales Spiel aus, z. B. zwischen Nabe und Sicherungsring.", thema: "sicherung" },
     { w: "Streckgrenze (Re)", e: "Ab dieser Spannung verformt sich der Werkstoff bleibend.", thema: "schraube" },
     { w: "Toleranz", e: "Erlaubte Abweichung vom Maß, z. B. ± 0,01 mm. Außerhalb = Ausschuss.", thema: "zerspaner" },
     { w: "Vorspannkraft", e: "Kraft, mit der eine angezogene Schraube die Bauteile zusammenpresst – verhindert Rutschen und Losdrehen.", thema: "schraube-loesen" },
@@ -1509,6 +1511,23 @@ window.THEMEN = [
         e: "DIN 471 = für Wellen (sitzt außen), DIN 472 = für Bohrungen (sitzt innen). DIN 6885 ist die Norm der Passfedern." },
       { q: "Die Passfedernut wurde mit einem Schaftfräser gefräst – die Nut hat runde Enden. Welche Passfederform passt?", a: ["Form A – rundstirnig","Form B – geradstirnig","Nasenkeil"], r: 0,
         e: "Schaftfräser → Nut mit runden Enden → Passfeder Form A (rundstirnig). Form B (geradstirnig) wird z. B. bei Nuten mit Scheibenfräser verwendet." },
+    ],
+  },
+  {
+    id: "sicherung", titel: "Sicherungselemente: Blech, Ringe, Passscheiben", icon: "🔒", kat: "elemente", datum: "2026-12-01", video: "", ap: [1, 2], bild: "img/sicherung.jpg", bereich: "G", berufe: ["IM", "MT", "KM"],
+    fragen: [
+      { q: "Nutmutter mit Sicherungsblech: Wodurch wird verhindert, dass sich das Blech beim Anziehen mit der Mutter mitdreht?", a: ["Die innere Nase greift in die Längsnut der Welle","Der umgebogene Lappen klemmt das Blech gegen das Lager","Die Reibung aus der Vorspannkraft der Mutter"], r: 0,
+        e: "Die innere Nase sitzt in der Wellennut → das Blech ist gegen Verdrehen formschlüssig gehalten. Erst danach wird ein äußerer Lappen in eine Nut der Mutter gebogen – damit ist die Mutter gesichert." },
+      { q: "Nach dem Anziehen der Nutmutter fluchtet kein Lappen des Sicherungsblechs mit einer Nut der Mutter. Was ist richtig?", a: ["Mutter etwas zurückdrehen, bis die nächste Nut passt","Mutter weiter anziehen, bis eine Nut mit einem Lappen fluchtet","Den nächstliegenden Lappen schräg über den Steg biegen"], r: 1,
+        e: "Immer weiter anziehen, nie zurückdrehen – sonst geht Vorspannung bzw. Lagereinstellung verloren. Ein schräg über den Steg gebogener Lappen sichert nicht formschlüssig." },
+      { q: "Bei der Instandsetzung wird eine Nutmutter mit Sicherungsblech gelöst. Was gilt beim Zusammenbau?", a: ["Altes Blech wiederverwenden und einfach einen anderen Lappen umbiegen","Ein neues Sicherungsblech einbauen","Blech weglassen und die Mutter mit höherem Moment anziehen"], r: 1,
+        e: "Sicherungsblech immer neu: Umgebogene und wieder aufgebogene Lappen sind vorgeschädigt und können brechen. Ohne Blech ist die Mutter gegen Losdrehen gar nicht gesichert." },
+      { q: "Ein Wälzlager soll in einer Gehäusebohrung axial gesichert werden. Welcher Ring und welche Montage sind richtig?", a: ["DIN 471 – mit der Zange spreizen","DIN 472 – mit der Zange zusammendrücken","DIN 472 – mit der Zange spreizen"], r: 1,
+        e: "Bohrung = DIN 472, sitzt innen in der Bohrungsnut. Zum Einsetzen wird er an den Ösen zusammengedrückt. DIN 471 (Welle) wird dagegen gespreizt." },
+      { q: "Zwischen Nabe und Sicherungsring DIN 471 misst du 0,45 mm Axialspiel. Erlaubt sind höchstens 0,1 mm. Vorhanden: Passscheiben 0,1 / 0,2 / 0,3 mm. Welche Kombination passt?", a: ["0,3 mm + 0,1 mm = 0,4 mm","0,2 mm + 0,3 mm = 0,5 mm","nur 0,3 mm"], r: 0,
+        e: "Restspiel 0,45 − 0,4 = 0,05 mm ≤ 0,1 mm ✓. Mit 0,5 mm ist das Paket dicker als das Spiel → der Ring geht nicht mehr in die Nut. Mit 0,3 mm bleiben 0,15 mm – zu viel." },
+      { q: "Woran erkennst du am Bauteil, ob DIN 471 oder DIN 472 verbaut ist?", a: ["471 sitzt außen in einer Wellennut, 472 innen in einer Bohrungsnut","471 hat Ösen innen, 472 außen – beide sitzen auf Wellen","471 ist für Bohrungen, 472 für Wellen"], r: 0,
+        e: "Merkhilfe: DIN 471 = Welle (Außenring), DIN 472 = Bohrung (Innenring). Die Ösen dienen der Sicherungsringzange." },
     ],
   },
 ];
