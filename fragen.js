@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 45, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 46, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -179,6 +179,8 @@ window.WISSEN = {
     { w: "SPS", e: "Speicherprogrammierbare Steuerung – das „Gehirn“ einer Anlage, verarbeitet Sensorsignale.", thema: "mechatroniker" },
     { w: "Nutmutter + Sicherungsblech (DIN 981 / 5406)", e: "Innere Nase greift in die Wellennut (Blech dreht nicht mit), ein Lappen wird in eine Nut der Mutter gebogen. Passt kein Lappen: weiter anziehen, nie zurück. Blech immer neu.", thema: "sicherung" },
     { w: "Passscheiben (DIN 988)", e: "Dünne Scheiben zum axialen Ausrichten – gleichen axiales Spiel aus, z. B. zwischen Nabe und Sicherungsring.", thema: "sicherung" },
+    { w: "Lagerbezeichnung (z. B. 6205)", e: "1. Ziffer = Lagerart (6 = Rillenkugellager), 2. Ziffer = Maßreihe, letzte zwei Ziffern · 5 = Bohrung (ab 04; 00–03 = 10/12/15/17 mm). 6205 → 25 mm.", thema: "ap2-top5" },
+    { w: "Instandhaltung (DIN 31051)", e: "4 Grundmaßnahmen: Wartung, Inspektion, Instandsetzung, Verbesserung.", thema: "ap2-top5" },
     { w: "Streckgrenze (Re)", e: "Ab dieser Spannung verformt sich der Werkstoff bleibend.", thema: "schraube" },
     { w: "Toleranz", e: "Erlaubte Abweichung vom Maß, z. B. ± 0,01 mm. Außerhalb = Ausschuss.", thema: "zerspaner" },
     { w: "Vorspannkraft", e: "Kraft, mit der eine angezogene Schraube die Bauteile zusammenpresst – verhindert Rutschen und Losdrehen.", thema: "schraube-loesen" },
@@ -1528,6 +1530,23 @@ window.THEMEN = [
         e: "Restspiel 0,45 − 0,4 = 0,05 mm ≤ 0,1 mm ✓. Mit 0,5 mm ist das Paket dicker als das Spiel → der Ring geht nicht mehr in die Nut. Mit 0,3 mm bleiben 0,15 mm – zu viel." },
       { q: "Woran erkennst du am Bauteil, ob DIN 471 oder DIN 472 verbaut ist?", a: ["471 sitzt außen in einer Wellennut, 472 innen in einer Bohrungsnut","471 hat Ösen innen, 472 außen – beide sitzen auf Wellen","471 ist für Bohrungen, 472 für Wellen"], r: 0,
         e: "Merkhilfe: DIN 471 = Welle (Außenring), DIN 472 = Bohrung (Innenring). Die Ösen dienen der Sicherungsringzange." },
+    ],
+  },
+  {
+    id: "ap2-top5", titel: "AP2-Crashkurs: 8 Sachen, die fast immer drankommen", icon: "🎓", kat: "elemente", datum: "2026-12-01", video: "", ap: [2], bild: "img/ap2-top5.jpg", bereich: "H", berufe: ["IM", "MT", "ZM", "KM"],
+    fragen: [
+      { q: "Motor n₁ = 1440 1/min, M₁ = 25 N·m, Ritzel z₁ = 18, Rad z₂ = 54 (ohne Verluste). Was gilt an der Abtriebswelle?", a: ["n₂ = 480 1/min, M₂ = 75 N·m","n₂ = 4320 1/min, M₂ = 8,3 N·m","n₂ = 480 1/min, M₂ = 8,3 N·m"], r: 0,
+        e: "i = z₂ / z₁ = 54 / 18 = 3. Drehzahl wird kleiner: n₂ = 1440 / 3 = 480 1/min. Drehmoment wird größer: M₂ = 25 N·m · 3 = 75 N·m." },
+      { q: "Zylinder Ø 63 mm, Betriebsdruck 5 bar. Welche Kolbenkraft ergibt sich theoretisch (ohne Reibung)?", a: ["≈ 1559 N","≈ 15 590 N","≈ 156 N"], r: 0,
+        e: "A = π · 63² / 4 ≈ 3117 mm². 5 bar = 0,5 N/mm². F = 0,5 · 3117 ≈ 1559 N. Wer 1 bar = 1 N/mm² rechnet, landet bei 15 590 N." },
+      { q: "Welche Streckgrenze hat eine Schraube der Festigkeitsklasse 8.8 (Nennwert)?", a: ["640 N/mm²","800 N/mm²","880 N/mm²"], r: 0,
+        e: "Rm = 8 · 100 = 800 N/mm², Re = 800 · 0,8 = 640 N/mm². 800 N/mm² ist die Zugfestigkeit, nicht die Streckgrenze." },
+      { q: "Welchen Bohrungsdurchmesser hat das Rillenkugellager 6203?", a: ["15 mm","17 mm","12 mm"], r: 1,
+        e: "Falle: „Kennzahl × 5“ gilt erst ab 04. Für 00/01/02/03 gilt 10/12/15/17 mm – also 6203 → 17 mm. 6205 → 05 · 5 = 25 mm." },
+      { q: "Ein Instandhalter misst den Verschleiß der Führungsbahnen und trägt den Wert ins Protokoll ein. Welche Grundmaßnahme nach DIN 31051 ist das?", a: ["Inspektion","Wartung","Verbesserung"], r: 0,
+        e: "Inspektion = Ist-Zustand feststellen und beurteilen (messen, prüfen, protokollieren). Wartung verzögert den Abbau des Abnutzungsvorrats (z. B. schmieren, nachstellen)." },
+      { q: "Du hast freigeschaltet und gegen Wiedereinschalten gesichert. Was ist der nächste Schritt der 5 Sicherheitsregeln?", a: ["Erden und kurzschließen","Spannungsfreiheit feststellen","Benachbarte, unter Spannung stehende Teile abdecken"], r: 1,
+        e: "Reihenfolge: 1 Freischalten, 2 gegen Wiedereinschalten sichern, 3 Spannungsfreiheit feststellen, 4 erden und kurzschließen, 5 benachbarte Teile abdecken. Erst prüfen, dann erden." },
     ],
   },
 ];
