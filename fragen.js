@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 47, stand: "2026-12-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 48, stand: "2026-12-03", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Schutzgasverbrauch WIG", f: "V = Q · t", n: "Q = Durchfluss in l/min (Gashersteller: ca. 5–12 l/min) · t = Brennzeit + Gasvor- und -nachströmzeit", thema: "wig" },
     { t: "Umfangskraft an der Passfeder", f: "F = 2 · M / d", n: "M = 120 N·m, d = 30 mm = 0,03 m → F = 8000 N · d in Meter, wenn M in N·m · umgestellt M = F · d / 2", thema: "passfeder" },
     { t: "Kehlnaht: Schenkellänge", f: "z = a · √2 ≈ 1,41 · a", n: "gleichschenklige Kehlnaht · a4 → z ≈ 5,66 mm · a = Höhe des eingeschriebenen gleichschenkligen Dreiecks", thema: "schweisssymbole" },
     { t: "Messschraube ablesen", f: "Messwert = volle mm + 0,5 mm (falls Strich frei) + Trommel · 0,01 mm", n: "Steigung 0,5 mm, Trommel 50 Teile → 0,01 mm · Beispiel 12 + 0,5 + 0,23 = 12,73 mm", thema: "messschraube" },
@@ -181,6 +182,8 @@ window.WISSEN = {
     { w: "Passscheiben (DIN 988)", e: "Dünne Scheiben zum axialen Ausrichten – gleichen axiales Spiel aus, z. B. zwischen Nabe und Sicherungsring.", thema: "sicherung" },
     { w: "Lagerbezeichnung (z. B. 6205)", e: "1. Ziffer = Lagerart (6 = Rillenkugellager), 2. Ziffer = Maßreihe, letzte zwei Ziffern · 5 = Bohrung (ab 04; 00–03 = 10/12/15/17 mm). 6205 → 25 mm.", thema: "ap2-top5" },
     { w: "Axial-Rillenkugellager (DIN 711)", e: "Nimmt nur Axialkräfte auf. Wellenscheibe fest auf der Welle, Gehäusescheibe mit größerer Bohrung im Gehäuse. Muss genau rechtwinklig zur Welle sitzen.", thema: "axiallager" },
+    { w: "Anlauffarben", e: "Oxidfarben (strohgelb bis blau) auf Edelstahl, wenn die heiße Naht ohne ausreichenden Gasschutz abkühlt. Passivschicht (Chromoxid) gestört → Korrosion möglich; entfernen durch Beizen.", thema: "wig" },
+    { w: "Gasnachströmzeit", e: "Schutzgas strömt nach dem Erlöschen des Lichtbogens weiter, bis Schmelzbad und Wolframelektrode ausreichend abgekühlt sind (Schutz vor Oxidation).", thema: "wig" },
     { w: "Kugelige Gehäusescheibe", e: "Gehäusescheibe mit kugeliger Anlage + Unterlegscheibe: gleicht statische Winkelfehler bei der Montage aus, nicht für Taumelbewegungen.", thema: "axiallager" },
     { w: "Instandhaltung (DIN 31051)", e: "4 Grundmaßnahmen: Wartung, Inspektion, Instandsetzung, Verbesserung.", thema: "ap2-top5" },
     { w: "Streckgrenze (Re)", e: "Ab dieser Spannung verformt sich der Werkstoff bleibend.", thema: "schraube" },
@@ -1566,6 +1569,23 @@ window.THEMEN = [
         e: "Die kugelige Gehäusescheibe kann sich in der Unterlegscheibe einstellen und gleicht statische Winkelfehler aus. Für Taumelbewegungen der Welle ist sie nicht geeignet (zu viel Reibung an den Kugelflächen)." },
       { q: "Prüfungsfalle: Beim Einbau werden Wellen- und Gehäusescheibe vertauscht. Was passiert?", a: ["Nichts – beide Scheiben sind gleich, nur die Beschriftung ist anders","Das Lager kann dann nur noch Radialkräfte aufnehmen","Die Scheibe mit der engen Bohrung liegt am Gehäuse und schleift an der drehenden Welle → Reibung, Wärme, Verschleiß"], r: 2,
         e: "Die Wellenscheibe hat die enge Bohrung und muss mit der Welle drehen. Liegt sie am stehenden Gehäuse, reibt die Welle in ihrer Bohrung – das Lager wird heiß und verschleißt." },
+    ],
+  },
+  {
+    id: "wig", titel: "So entsteht eine WIG-Naht an Edelstahl", icon: "🔥", kat: "fuegen", datum: "2026-12-03", video: "", ap: [2], bild: "img/wig.jpg", bereich: "F", berufe: ["KM", "MB", "IM"],
+    fragen: [
+      { q: "Eine WIG-Naht an Edelstahl zeigt blaue Anlauffarben. Was ist die wahrscheinliche Ursache – und die Folge?", a: ["Zu wenig Gasschutz beim Abkühlen – die Chromoxid-Passivschicht ist gestört, dort ist Korrosion möglich","Zu hoher Schweißstrom – die Naht wird spröde, rosten kann sie aber nicht","Falscher Zusatzwerkstoff – die Farbe zeigt einen Bindefehler in der Wurzel"], r: 0,
+        e: "Anlauffarben sind Oxidschichten: Heißer Edelstahl reagiert ohne ausreichenden Gasschutz mit Luftsauerstoff. Die Passivschicht ist dort gestört → Korrosionsgefahr. Abhilfe: Gas nachströmen lassen, Wurzel formieren, Anlauffarben beizen." },
+      { q: "Mit welcher Stromart und Polung schweißt man CrNi-Stahl (Edelstahl) mit WIG?", a: ["Gleichstrom, Brenner am Pluspol","Gleichstrom, Brenner am Minuspol","Wechselstrom, Brenner am Minuspol"], r: 1,
+        e: "Unlegierte und legierte Stähle: Gleichstrom, Wolframelektrode (Brenner) am Minuspol. Wechselstrom nimmt man z. B. für Aluminium und Magnesium (Oxidhaut aufbrechen)." },
+      { q: "Warum wird die Spitze der Wolframelektrode in Längsrichtung (axial) angeschliffen?", a: ["Längsriefen und geringe Rautiefe → der Lichtbogen brennt ruhiger, die Elektrode hält länger","Längs geschliffen schmilzt die Spitze gleichmäßig ab und füllt das Bad","Quer geschliffene Elektroden zünden bei Gleichstrom grundsätzlich nicht"], r: 0,
+        e: "Laut Gashersteller (Linde) soll der Anschliff axial erfolgen: je geringer die Rautiefe der Spitze, desto ruhiger der Lichtbogen und desto höher die Standzeit. Die Wolframelektrode schmilzt beim WIG nicht ab." },
+      { q: "Beim Schweißen tippt die Wolframelektrode ins Schmelzbad. Was ist fachgerecht?", a: ["Weiterschweißen – das Wolfram verdampft im Lichtbogen","Stelle ausschleifen (Wolframeinschluss) und die Elektrode neu anschleifen","Nur den Strom erhöhen, damit sich das Wolfram im Bad auflöst"], r: 1,
+        e: "Wolfram hat einen sehr hohen Schmelzpunkt und löst sich nicht im Bad – es bleibt als Wolframeinschluss (Kerbwirkung, Korrosion, geringere Zähigkeit). Einschluss ausschleifen, verunreinigte Elektrode neu anschleifen." },
+      { q: "Wie führt man den Zusatzstab beim WIG-Schweißen richtig?", a: ["Steil von oben direkt unter die Elektrode halten, damit er im Lichtbogen abschmilzt","Flach vorne ins Schmelzbad tupfen – das heiße Ende bleibt immer im Schutzgas","Hinten ins erstarrende Nahtende tupfen, zwischendurch darf das Ende an die Luft"], r: 1,
+        e: "Zusatz unter kleinem Winkel zur Werkstückoberfläche vorne ins Bad tupfen. Das abzuschmelzende Ende muss immer im Schutzgasmantel bleiben, sonst oxidiert es und bringt Oxide in die Naht." },
+      { q: "6 Nähte, je 40 s Brennzeit + 8 s Gasnachströmen, Durchfluss 8 l/min Argon. Wie viel Gas wird verbraucht?", a: ["32 l","38,4 l","3,84 l"], r: 1,
+        e: "V = Q · t = 8 l/min · 6 · (40 s + 8 s) = 8 l/min · 4,8 min = 38,4 l. 32 l vergisst die Nachströmzeit, 3,84 l ist ein Komma-Fehler." },
     ],
   },
 ];
