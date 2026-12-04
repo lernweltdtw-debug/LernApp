@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 48, stand: "2026-12-03", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 49, stand: "2026-12-04", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -68,8 +68,14 @@ window.WISSEN = {
     { t: "Realer Schaltabstand (induktiv)", f: "s ≈ sₙ · Reduktionsfaktor", n: "sₙ gilt für Stahl · Faktor ca.: Edelstahl 0,7 · Alu 0,4 · Kupfer 0,3 – 8 mm · 0,4 ≈ 3 mm (Herstellerangaben beachten)", thema: "sensoren" },
     { t: "Kolbenkraft (Druck × Fläche)", f: "F = p · A", n: "p in N/mm² · A in mm² → F in N · 1 bar = 0,1 N/mm² · 6 bar, Ø 50 → ≈ 1.178 N", thema: "druck" },
     { t: "Kreisfläche (Kolben)", f: "A = π · d² / 4", n: "doppelter Durchmesser → vierfache Fläche und Kraft · Ringfläche Rückhub: A = π · (D² − d²) / 4", thema: "druck" },
+    { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
   ],
   begriffe: [
+    { w: "Kegelsenker 90°", e: "Senker für Senkschrauben (Kopfwinkel 90°). Langsam senken, kräftig vorschieben – sonst Rattermarken, unrunde Senkung.", thema: "senken" },
+    { w: "Flachsenker (Zapfensenker)", e: "Senker mit Führungszapfen für Zylinderschrauben: Zapfen läuft in der Bohrung → Senkung mittig, Grund plan.", thema: "senken" },
+    { w: "Zylinderstift / Passstift", e: "Legt die Lage zweier Teile fest (Schraube klemmt, Stift positioniert). Bohrung gemeinsam bohren + reiben, H7 mit m6 = Übergangspassung.", thema: "passstift" },
+    { w: "Ruhestromprinzip", e: "Im Betrieb fließt ständig Strom; Drücken, Drahtbruch oder Spannungsausfall unterbrechen → sicherer Zustand.", thema: "nothalt" },
+    { w: "Zwangsöffnung", e: "Öffner wird vom Betätiger formschlüssig getrennt – auch verschweißte Kontakte werden aufgerissen (NOT-HALT, Sicherheitsschalter).", thema: "nothalt" },
     { w: "Adhäsion / Kohäsion", e: "Adhäsion = Haften des Klebstoffs an der Fügefläche (Bruch glatt an der Fläche = Adhäsionsbruch → Fläche nicht sauber). Kohäsion = innerer Zusammenhalt des Klebstoffs (Bruch in der Klebschicht, Kleber auf beiden Seiten = Kohäsionsbruch).", thema: "kleben" },
     { w: "Klebgerecht gestalten", e: "Überlappen, große Klebfläche, auf Scherung (Schub) belasten. Schälen und Spalten vermeiden – dort reißt die Klebung von der Kante her auf.", thema: "kleben" },
     { w: "Passfeder (DIN 6885)", e: "Formschlüssige Welle-Nabe-Verbindung: Drehmoment nur über die Seitenflächen, oben Rückenspiel. Sichert nicht axial → Wellenschulter, Sicherungsring.", thema: "passfeder" },
@@ -1586,6 +1592,57 @@ window.THEMEN = [
         e: "Zusatz unter kleinem Winkel zur Werkstückoberfläche vorne ins Bad tupfen. Das abzuschmelzende Ende muss immer im Schutzgasmantel bleiben, sonst oxidiert es und bringt Oxide in die Naht." },
       { q: "6 Nähte, je 40 s Brennzeit + 8 s Gasnachströmen, Durchfluss 8 l/min Argon. Wie viel Gas wird verbraucht?", a: ["32 l","38,4 l","3,84 l"], r: 1,
         e: "V = Q · t = 8 l/min · 6 · (40 s + 8 s) = 8 l/min · 4,8 min = 38,4 l. 32 l vergisst die Nachströmzeit, 3,84 l ist ein Komma-Fehler." },
+    ],
+  },
+  {
+    id: "senken", titel: "Senken: Kegelsenker oder Flachsenker?", icon: "🔩", kat: "fertigung", datum: "2026-12-04", video: "", ap: [1], bild: "img/senken.jpg", bereich: "D", berufe: ["IM", "ZM", "KM", "MB"],
+    fragen: [
+      { q: "Welches Werkzeug brauchst du für die Senkung einer Senkschraube nach ISO 10642?", a: ["Kegelsenker 90°","Kegelsenker 60°","Flachsenker mit Führungszapfen"], r: 0,
+        e: "Senkköpfe haben einen Kopfwinkel von 90°, also Kegelsenker 90°. 60° kommen bei Zentrierbohrungen vor, der Flachsenker ist für Zylinderköpfe." },
+      { q: "Durchgangsbohrung Ø 11 mm, Senkkopf Ø 20 mm. Wie tief (Kegelhöhe ab Bohrungskante) musst du mit dem 90°-Kegelsenker senken, damit der Kopf bündig sitzt?", a: ["9 mm","4,5 mm","2,25 mm"], r: 1,
+        e: "Bei 90° ist die Kegelhöhe gleich der Radiusdifferenz: t = (D − d) / 2 = (20 − 11) / 2 = 4,5 mm. 9 mm vergisst das Halbieren, 2,25 mm halbiert doppelt." },
+      { q: "Wozu hat der Flachsenker (Zapfensenker) einen Führungszapfen?", a: ["Er führt in der Bohrung – die Senkung wird mittig zur Bohrung und der Boden plan","Er kühlt die Schneiden beim Senken","Er bricht die Späne, damit sie nicht wickeln"], r: 0,
+        e: "Der Zapfen läuft in der vorhandenen Bohrung und zentriert den Senker. So sitzt die Senkung für den Zylinderkopf koaxial, der Grund ist plan." },
+      { q: "Die Senkung zeigt sternförmige Rattermarken und ist unrund. Wahrscheinlichste Ursache?", a: ["Drehzahl zu niedrig, Vorschub zu hoch","Drehzahl zu hoch, zu wenig Vorschub","Falscher Senkwinkel"], r: 1,
+        e: "Senker neigen zum Rattern. Abhilfe: niedrige Drehzahl, kräftiger, gleichmäßiger Vorschub, stabile Aufspannung. Der Winkel bestimmt die Form, nicht das Rattern." },
+      { q: "Die Senkschraube liegt nur mit der oberen Kopfkante an, darunter ist ein Spalt. Was ist passiert?", a: ["Die Senkung wurde zu tief gesenkt","Es wurde mit einem Kegelsenker mit kleinerem Winkel (z. B. 60°) statt 90° gesenkt","Die Durchgangsbohrung ist zu groß"], r: 1,
+        e: "Ist der Senkwinkel kleiner als der Kopfwinkel (60° < 90°), berührt der Kopf nur außen oben. Zu tief gesenkt heißt: Kopf liegt voll an, sitzt aber unter der Oberfläche." },
+      { q: "Für welche Schraube senkst du mit dem Flachsenker?", a: ["Senkschraube ISO 10642","Zylinderschraube mit Innensechskant ISO 4762","Linsensenkschraube ISO 7047"], r: 1,
+        e: "Zylinderköpfe brauchen eine zylindrische Senkung mit planem Grund (Flach-/Zapfensenker). Senk- und Linsensenkschrauben brauchen den 90°-Kegelsenker." },
+    ],
+  },
+  {
+    id: "passstift", titel: "Passstift: Schraube klemmt, Stift positioniert", icon: "📌", kat: "elemente", datum: "2026-12-04", video: "", ap: [2], bild: "img/passstift.jpg", bereich: "O", berufe: ["IM", "ZM", "MT"],
+    fragen: [
+      { q: "Welche Aufgabe hat der Zylinderstift in einer verschraubten Verbindung?", a: ["Er überträgt die Klemmkraft","Er legt die Lage der Teile genau fest (positionieren)","Er dichtet die Fuge ab"], r: 1,
+        e: "Schrauben klemmen. Weil Durchgangsbohrungen Spiel haben, sichern Zylinderstifte die genaue Lage, auch nach Demontage und Wiedermontage." },
+      { q: "Stift Ø 8 m6 (+0,006/+0,015 mm), Bohrung Ø 8 H7 (0/+0,015 mm). Größtes Spiel und größtes Übermaß?", a: ["Spiel 0,009 mm / Übermaß 0,015 mm","Spiel 0,015 mm / Übermaß 0,006 mm","Spiel 0,021 mm / kein Übermaß"], r: 0,
+        e: "Höchstspiel = GoB − GuW = 8,015 − 8,006 = 0,009 mm. Höchstübermaß = GoW − GuB = 8,015 − 8,000 = 0,015 mm. Beides möglich → Übergangspassung." },
+      { q: "Warum werden Stiftbohrungen in beiden Teilen gemeinsam gebohrt und gerieben?", a: ["Damit die Bohrungen exakt fluchten","Damit die Reibahle länger hält","Damit man weniger Kühlschmierstoff braucht"], r: 0,
+        e: "Zusammen gespannt, gebohrt und auf H7 gerieben fluchten die Bohrungen genau. Einzeln gebohrt würden schon kleine Lageabweichungen das Einsetzen des Stifts verhindern." },
+      { q: "Durchgangsbohrung für M8 (mittel, ISO 273) = 9 mm. Wie weit kann sich das Oberteil von Anschlag zu Anschlag verschieben, wenn kein Stift sitzt?", a: ["0,5 mm","1 mm","9 mm"], r: 1,
+        e: "9 mm − 8 mm = 1 mm von einer Seite zur anderen; aus der Mittellage je 0,5 mm. Genau dieses Spiel nehmen die Passstifte weg." },
+      { q: "Warum setzt man mindestens zwei Stifte, möglichst weit auseinander?", a: ["Ein Stift verhindert nur das Verschieben, nicht das Verdrehen; großer Abstand → kleiner Winkelfehler","Damit die Schrauben weniger Klemmkraft brauchen","Weil ein Stift allein herausfallen würde"], r: 0,
+        e: "Um einen einzelnen Stift kann sich das Teil drehen. Zwei Stifte legen die Lage fest; je größer ihr Abstand, desto kleiner wirkt das Restspiel als Winkelfehler." },
+      { q: "Der Stift soll in ein Sackloch. Was ist sinnvoll?", a: ["Zylinderstift mit Innengewinde (ISO 8735) bzw. Entlüftung, damit Luft entweicht und der Stift gezogen werden kann","Den Stift einkleben","Die Bohrung H11 statt H7 machen"], r: 0,
+        e: "Im Sackloch staut sich Luft und der Stift lässt sich nicht mehr herausdrücken. Stifte mit Innengewinde lassen sich mit einer Schraube ziehen." },
+    ],
+  },
+  {
+    id: "nothalt", titel: "Warum NOT-HALT ein Öffner ist", icon: "🛑", kat: "steuerung", datum: "2026-12-04", video: "", ap: [1, 2], bild: "img/nothalt.jpg", bereich: "K", berufe: ["MT", "IM", "ZM"],
+    fragen: [
+      { q: "Im NOT-HALT-Kreis fließt im Normalbetrieb ständig Strom, Unterbrechung bedeutet Halt. Wie heißt dieses Prinzip?", a: ["Arbeitsstromprinzip","Ruhestromprinzip","Selbsthaltung"], r: 1,
+        e: "Ruhestromprinzip: Der Kreis ist im Betrieb geschlossen. Drücken, Drahtbruch oder Spannungsausfall unterbrechen ihn → sicherer Zustand. Beim Arbeitsstromprinzip fließt erst beim Betätigen Strom." },
+      { q: "Ein NOT-HALT wurde fälschlich als Schließer angeschlossen. Die Leitung zum Taster ist abgerissen. Was passiert beim Drücken?", a: ["Die Maschine stoppt trotzdem","Nichts – das Signal kommt nie an, die Maschine läuft weiter","Die Sicherung löst aus"], r: 1,
+        e: "Der Schließer müsste beim Drücken einen Stromkreis schließen. Bei Drahtbruch kommt dieses Signal nie an – der Fehler bleibt unbemerkt. Darum: Öffner im Ruhestromkreis." },
+      { q: "Was bedeutet „zwangsöffnend“ bei NOT-HALT-Kontakten?", a: ["Die Kontakte öffnen durch eine Feder","Die Kontakte werden mechanisch zwangsweise getrennt – auch wenn sie verschweißt sind","Die Kontakte öffnen elektronisch bei Überstrom"], r: 1,
+        e: "Bei Zwangsöffnung ist der Stößel formschlüssig mit dem Öffner verbunden. Verschweißte Kontakte werden beim Drücken aufgerissen – eine Feder allein könnte das nicht sicher." },
+      { q: "Im Ruhestromkreis mit NOT-HALT-Öffner bricht eine Leitung. Was passiert?", a: ["Die Maschine läuft weiter, bis jemand drückt","Der Kreis ist offen wie beim Drücken – die Maschine geht in den sicheren Zustand","Die Maschine startet neu"], r: 1,
+        e: "Drahtbruch wirkt wie Betätigen: Strom weg → Stopp. Der Fehler fällt sofort auf (drahtbruchsicher)." },
+      { q: "Wie muss ein NOT-HALT-Gerät nach DIN EN ISO 13850 aussehen?", a: ["Roter Betätiger auf gelbem Hintergrund","Gelber Betätiger auf rotem Hintergrund","Grüner Pilztaster"], r: 0,
+        e: "NOT-HALT: rot auf gelbem Grund, meist als Pilzdrucktaster, der nach dem Drücken einrastet." },
+      { q: "Der NOT-HALT wird nach dem Drücken entriegelt. Was darf dabei laut DIN EN 60204-1 nicht passieren?", a: ["Die Maschine darf nicht von selbst wieder anlaufen – erst ein bewusster Startbefehl","Das Entriegeln darf nur mit Werkzeug erfolgen","Das Steuerungsprogramm darf nicht gelöscht werden"], r: 0,
+        e: "Rücksetzen (Entriegeln) darf keinen Wiederanlauf auslösen. Gestartet wird erst wieder mit dem regulären Start-Befehl." },
     ],
   },
 ];
