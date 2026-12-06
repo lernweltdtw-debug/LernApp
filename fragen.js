@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 50, stand: "2026-12-06", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 51, stand: "2026-12-07", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Planetengetriebe (Hohlrad fest)", f: "i = 1 + z_H / z_S", n: "Antrieb Sonne, Abtrieb Planetenträger; Einbaubedingung z_H = z_S + 2·z_P", thema: "planetengetriebe" },
     { t: "Vorschubgeschwindigkeit Gewindetrieb", f: "v_f = n · P", n: "n = Drehzahl der Spindel, P = Steigung (mm)", thema: "kugelgewindetrieb" },
     { t: "Schutzgasverbrauch WIG", f: "V = Q · t", n: "Q = Durchfluss in l/min (Gashersteller: ca. 5–12 l/min) · t = Brennzeit + Gasvor- und -nachströmzeit", thema: "wig" },
     { t: "Umfangskraft an der Passfeder", f: "F = 2 · M / d", n: "M = 120 N·m, d = 30 mm = 0,03 m → F = 8000 N · d in Meter, wenn M in N·m · umgestellt M = F · d / 2", thema: "passfeder" },
@@ -72,6 +73,8 @@ window.WISSEN = {
     { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
   ],
   begriffe: [
+    { w: "Planetengetriebe", e: "Umlaufgetriebe aus Sonnenrad, Planetenrädern auf einem Träger und Hohlrad; koaxial, Last auf mehrere Planeten verteilt.", thema: "planetengetriebe" },
+    { w: "Hohlrad", e: "Zahnrad mit Innenverzahnung; im Akkuschrauber hält die Drehmomentkupplung das Hohlrad der letzten Stufe fest.", thema: "planetengetriebe" },
     { w: "Kugelgewindetrieb", e: "Wandelt Drehung in Längsbewegung um; Kugeln rollen zwischen Spindel und Mutter (Wirkungsgrad > 90 %).", thema: "kugelgewindetrieb" },
     { w: "Umkehrspiel", e: "Totgang beim Richtungswechsel durch Spiel in der Mutter; Abhilfe: Vorspannung.", thema: "kugelgewindetrieb" },
     { w: "Selbsthemmung", e: "Last kann den Trieb nicht zurückdrehen. Kugelgewindetriebe sind nicht selbsthemmend → Bremse an Vertikalachsen.", thema: "kugelgewindetrieb" },
@@ -1664,6 +1667,23 @@ window.THEMEN = [
         e: "Wegen der kleinen Reibung dreht die Last die Spindel zurück – der Trieb ist nicht selbsthemmend. Senkrechte Achsen brauchen eine Haltebremse (bzw. Gewichtsausgleich)." },
       { q: "Was passiert mit den Kugeln, wenn sie das Ende der Mutter erreichen?", a: ["Sie werden umgelenkt und über die Rückführung an den Anfang zurückgeleitet","Sie fallen in einen Auffangbehälter","Sie bleiben am Ende liegen, bis die Drehrichtung wechselt"], r: 0,
         e: "Die Kugeln laufen in einem geschlossenen Umlauf: Gewindegang → Umlenkung → Rückführkanal → Anfang der Mutter." },
+    ],
+  },
+  {
+    id: "planetengetriebe", titel: "Planetengetriebe im Akkuschrauber", icon: "⚙️", kat: "elemente", datum: "2026-12-07", video: "", ap: [2], bild: "img/planetengetriebe.jpg", bereich: "G", berufe: ["IM", "MT", "ZM"],
+    fragen: [
+      { q: "Planetengetriebe, Hohlrad fest, Sonne treibt an (z = 30), Abtrieb am Träger, Hohlrad z = 90. Welche Übersetzung?", a: ["i = 3","i = 4","i = 2"], r: 1,
+        e: "i = 1 + z_H / z_S = 1 + 90 / 30 = 4. Wer nur z_H / z_S rechnet, landet bei 3 – die „1 +“ kommt vom mitdrehenden Träger." },
+      { q: "Sonne z = 20, Planeten z = 16. Wie viele Zähne braucht das Hohlrad, damit alles koaxial kämmt?", a: ["36","52","56"], r: 1,
+        e: "Einbaubedingung z_H = z_S + 2 · z_P = 20 + 2 · 16 = 52. 36 wäre nur z_S + z_P." },
+      { q: "Die Sonne dreht mit 1500 1/min, Hohlrad fest, i = 3. Wie schnell dreht der Planetenträger – und was passiert mit dem Drehmoment?", a: ["500 1/min, Drehmoment etwa × 3","4500 1/min, Drehmoment ÷ 3","500 1/min, Drehmoment gleich"], r: 0,
+        e: "n_Träger = 1500 / 3 = 500 1/min. Die Leistung bleibt (abzüglich Verluste) gleich, also steigt das Moment etwa auf das Dreifache." },
+      { q: "Ein Akkuschrauber hat zwei Planetenstufen mit i₁ = 4 und i₂ = 3. Gesamtübersetzung?", a: ["7","12","1,33"], r: 1,
+        e: "Stufen hintereinander werden multipliziert: i_ges = i₁ · i₂ = 4 · 3 = 12. Addieren (7) ist der typische Fehler." },
+      { q: "Beim Festziehen rattert der Akkuschrauber und die Schraube dreht nicht weiter. Was passiert im Getriebe?", a: ["Die Drehmomentkupplung lässt das Hohlrad der letzten Stufe durchrutschen","Der Motor ist überhitzt und schaltet ab","Die Planetenräder springen über die Sonne"], r: 0,
+        e: "Federbelastete Kugeln halten das Hohlrad an Nocken fest. Ist das Moment größer als eingestellt, drückt es die Kugeln weg – das Hohlrad dreht durch, der Abtrieb steht, die Kugeln rattern über die Nocken." },
+      { q: "Warum ist ein Planetengetriebe bei gleichem Drehmoment kompakter als ein einfaches Stirnradgetriebe?", a: ["Die Last verteilt sich auf mehrere Planeten, An- und Abtrieb liegen auf einer Achse","Planetenräder haben mehr Zähne","Es braucht kein Lager"], r: 0,
+        e: "Leistungsverzweigung: Jeder der drei Planeten trägt nur einen Teil der Last. Dazu ist der Aufbau koaxial – ideal für Akkuschrauber, Automatikgetriebe, Windkraft." },
     ],
   },
 ];
