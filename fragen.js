@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 49, stand: "2026-12-04", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 50, stand: "2026-12-06", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Vorschubgeschwindigkeit Gewindetrieb", f: "v_f = n · P", n: "n = Drehzahl der Spindel, P = Steigung (mm)", thema: "kugelgewindetrieb" },
     { t: "Schutzgasverbrauch WIG", f: "V = Q · t", n: "Q = Durchfluss in l/min (Gashersteller: ca. 5–12 l/min) · t = Brennzeit + Gasvor- und -nachströmzeit", thema: "wig" },
     { t: "Umfangskraft an der Passfeder", f: "F = 2 · M / d", n: "M = 120 N·m, d = 30 mm = 0,03 m → F = 8000 N · d in Meter, wenn M in N·m · umgestellt M = F · d / 2", thema: "passfeder" },
     { t: "Kehlnaht: Schenkellänge", f: "z = a · √2 ≈ 1,41 · a", n: "gleichschenklige Kehlnaht · a4 → z ≈ 5,66 mm · a = Höhe des eingeschriebenen gleichschenkligen Dreiecks", thema: "schweisssymbole" },
@@ -71,6 +72,9 @@ window.WISSEN = {
     { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
   ],
   begriffe: [
+    { w: "Kugelgewindetrieb", e: "Wandelt Drehung in Längsbewegung um; Kugeln rollen zwischen Spindel und Mutter (Wirkungsgrad > 90 %).", thema: "kugelgewindetrieb" },
+    { w: "Umkehrspiel", e: "Totgang beim Richtungswechsel durch Spiel in der Mutter; Abhilfe: Vorspannung.", thema: "kugelgewindetrieb" },
+    { w: "Selbsthemmung", e: "Last kann den Trieb nicht zurückdrehen. Kugelgewindetriebe sind nicht selbsthemmend → Bremse an Vertikalachsen.", thema: "kugelgewindetrieb" },
     { w: "Kegelsenker 90°", e: "Senker für Senkschrauben (Kopfwinkel 90°). Langsam senken, kräftig vorschieben – sonst Rattermarken, unrunde Senkung.", thema: "senken" },
     { w: "Flachsenker (Zapfensenker)", e: "Senker mit Führungszapfen für Zylinderschrauben: Zapfen läuft in der Bohrung → Senkung mittig, Grund plan.", thema: "senken" },
     { w: "Zylinderstift / Passstift", e: "Legt die Lage zweier Teile fest (Schraube klemmt, Stift positioniert). Bohrung gemeinsam bohren + reiben, H7 mit m6 = Übergangspassung.", thema: "passstift" },
@@ -1643,6 +1647,23 @@ window.THEMEN = [
         e: "NOT-HALT: rot auf gelbem Grund, meist als Pilzdrucktaster, der nach dem Drücken einrastet." },
       { q: "Der NOT-HALT wird nach dem Drücken entriegelt. Was darf dabei laut DIN EN 60204-1 nicht passieren?", a: ["Die Maschine darf nicht von selbst wieder anlaufen – erst ein bewusster Startbefehl","Das Entriegeln darf nur mit Werkzeug erfolgen","Das Steuerungsprogramm darf nicht gelöscht werden"], r: 0,
         e: "Rücksetzen (Entriegeln) darf keinen Wiederanlauf auslösen. Gestartet wird erst wieder mit dem regulären Start-Befehl." },
+    ],
+  },
+  {
+    id: "kugelgewindetrieb", titel: "Kugelgewindetrieb: 0,001 mm genau", icon: "🔩", kat: "elemente", datum: "2026-12-06", video: "", ap: [2], bild: "img/kugelgewindetrieb.jpg", bereich: "G", berufe: ["IM", "ZM", "MT"],
+    fragen: [
+      { q: "Ein Kugelgewindetrieb hat die Steigung P = 5 mm. Der Servomotor dreht mit 2400 1/min. Wie schnell fährt der Tisch?", a: ["12 m/min","1,2 m/min","24 m/min"], r: 0,
+        e: "v_f = n · P = 2400 1/min · 5 mm = 12 000 mm/min = 12 m/min. 1,2 m/min wäre ein Kommafehler beim Umrechnen." },
+      { q: "Warum hat ein Kugelgewindetrieb einen Wirkungsgrad über 90 %, ein Trapezgewindetrieb oft unter 50 %?", a: ["Kugeln rollen (Wälzreibung), das Trapezgewinde gleitet (Gleitreibung)","Die Spindel des Kugelgewindetriebs ist gehärtet","Das Trapezgewinde hat eine größere Steigung"], r: 0,
+        e: "Zwischen Spindel und Mutter rollen Stahlkugeln – Wälzreibung ist viel kleiner als die Gleitreibung im Trapezgewinde. Der Verlust wird beim Trapezgewinde zu Wärme und Verschleiß." },
+      { q: "Steigung 10 mm, der Drehgeber liefert 10 000 Schritte pro Umdrehung. Welche Wegauflösung hat die Achse?", a: ["0,001 mm","0,01 mm","0,1 mm"], r: 0,
+        e: "10 mm : 10 000 Schritte = 0,001 mm pro Schritt. Das ist die Auflösung – die tatsächliche Genauigkeit hängt zusätzlich von Spiel, Steigungsfehler und Temperatur ab." },
+      { q: "Beim Richtungswechsel bleibt der Tisch kurz stehen, obwohl die Spindel schon zurückdreht. Ursache?", a: ["Umkehrspiel in der Mutter – Abhilfe: vorgespannte Mutter","Zu hohe Drehzahl des Motors","Fehlende Schmierung der Führungen"], r: 0,
+        e: "Spiel zwischen Kugeln und Gewinderillen ergibt Totgang (Umkehrspiel). Zwei gegeneinander verspannte Mutterhälften (Vorspannung) machen den Trieb spielfrei." },
+      { q: "Eine senkrechte Z-Achse mit Kugelgewindetrieb sackt bei Stromausfall ab. Warum – und was verhindert das?", a: ["Kugelgewindetriebe sind nicht selbsthemmend → Haltebremse am Motor","Die Mutter ist verschlissen → Mutter tauschen","Die Steigung ist zu klein → größere Steigung wählen"], r: 0,
+        e: "Wegen der kleinen Reibung dreht die Last die Spindel zurück – der Trieb ist nicht selbsthemmend. Senkrechte Achsen brauchen eine Haltebremse (bzw. Gewichtsausgleich)." },
+      { q: "Was passiert mit den Kugeln, wenn sie das Ende der Mutter erreichen?", a: ["Sie werden umgelenkt und über die Rückführung an den Anfang zurückgeleitet","Sie fallen in einen Auffangbehälter","Sie bleiben am Ende liegen, bis die Drehrichtung wechselt"], r: 0,
+        e: "Die Kugeln laufen in einem geschlossenen Umlauf: Gewindegang → Umlenkung → Rückführkanal → Anfang der Mutter." },
     ],
   },
 ];
