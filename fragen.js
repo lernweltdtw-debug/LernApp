@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 51, stand: "2026-12-07", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 52, stand: "2026-12-07", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Kreuzgelenk (Ungleichförmigkeit)", f: "cos β ≤ n₂ / n₁ ≤ 1 / cos β", n: "β = Knickwinkel; zwei Gelenke richtig montiert (β₁ = β₂, Gabeln in einer Ebene) → n₂ = n₁", thema: "kreuzgelenk" },
     { t: "Planetengetriebe (Hohlrad fest)", f: "i = 1 + z_H / z_S", n: "Antrieb Sonne, Abtrieb Planetenträger; Einbaubedingung z_H = z_S + 2·z_P", thema: "planetengetriebe" },
     { t: "Vorschubgeschwindigkeit Gewindetrieb", f: "v_f = n · P", n: "n = Drehzahl der Spindel, P = Steigung (mm)", thema: "kugelgewindetrieb" },
     { t: "Schutzgasverbrauch WIG", f: "V = Q · t", n: "Q = Durchfluss in l/min (Gashersteller: ca. 5–12 l/min) · t = Brennzeit + Gasvor- und -nachströmzeit", thema: "wig" },
@@ -73,6 +74,8 @@ window.WISSEN = {
     { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
   ],
   begriffe: [
+    { w: "Kreuzgelenk", e: "Gelenk aus zwei Gabeln und Zapfenkreuz; überträgt Drehmoment bei abgewinkelten Wellen, läuft einzeln aber ungleichförmig.", thema: "kreuzgelenk" },
+    { w: "Z-/W-Anordnung", e: "Zwei Kreuzgelenke mit gleichen Winkeln und Zwischenwellen-Gabeln in einer Ebene → gleichförmiger Abtrieb.", thema: "kreuzgelenk" },
     { w: "Planetengetriebe", e: "Umlaufgetriebe aus Sonnenrad, Planetenrädern auf einem Träger und Hohlrad; koaxial, Last auf mehrere Planeten verteilt.", thema: "planetengetriebe" },
     { w: "Hohlrad", e: "Zahnrad mit Innenverzahnung; im Akkuschrauber hält die Drehmomentkupplung das Hohlrad der letzten Stufe fest.", thema: "planetengetriebe" },
     { w: "Kugelgewindetrieb", e: "Wandelt Drehung in Längsbewegung um; Kugeln rollen zwischen Spindel und Mutter (Wirkungsgrad > 90 %).", thema: "kugelgewindetrieb" },
@@ -1684,6 +1687,23 @@ window.THEMEN = [
         e: "Federbelastete Kugeln halten das Hohlrad an Nocken fest. Ist das Moment größer als eingestellt, drückt es die Kugeln weg – das Hohlrad dreht durch, der Abtrieb steht, die Kugeln rattern über die Nocken." },
       { q: "Warum ist ein Planetengetriebe bei gleichem Drehmoment kompakter als ein einfaches Stirnradgetriebe?", a: ["Die Last verteilt sich auf mehrere Planeten, An- und Abtrieb liegen auf einer Achse","Planetenräder haben mehr Zähne","Es braucht kein Lager"], r: 0,
         e: "Leistungsverzweigung: Jeder der drei Planeten trägt nur einen Teil der Last. Dazu ist der Aufbau koaxial – ideal für Akkuschrauber, Automatikgetriebe, Windkraft." },
+    ],
+  },
+  {
+    id: "kreuzgelenk", titel: "Kreuzgelenk: warum die Welle ruckelt", icon: "🔗", kat: "elemente", datum: "2026-12-07", video: "", ap: [2], bild: "img/kreuzgelenk.jpg", bereich: "G", berufe: ["IM", "MT", "KM"],
+    fragen: [
+      { q: "Ein einzelnes Kreuzgelenk läuft mit β = 25°. Zwischen welchen Werten schwankt n₂/n₁?", a: ["0,906 … 1,103","0,75 … 1,33","0,866 … 1,155"], r: 0,
+        e: "cos 25° = 0,906 und 1/cos 25° = 1,103. 0,866 … 1,155 gilt für 30°, 0,75 … 1,33 für zwei 30°-Gelenke falsch montiert." },
+      { q: "Wie oft pro Umdrehung eilt die Abtriebsseite eines abgewinkelten Kreuzgelenks vor?", a: ["zweimal","einmal","viermal"], r: 0,
+        e: "Die Drehzahl schwankt mit dem doppelten Drehwinkel: zweimal vor, zweimal nach – pro Umdrehung." },
+      { q: "Was ist nötig, damit eine Gelenkwelle mit zwei Kreuzgelenken gleichförmig läuft?", a: ["Gleiche Knickwinkel und die inneren Gabeln der Zwischenwelle in einer Ebene","Ein Gelenk gerade, das andere abgewinkelt","Die Gabeln der Zwischenwelle um 90° versetzt"], r: 0,
+        e: "Z- oder W-Anordnung: β₁ = β₂ und beide Gabeln der Zwischenwelle in einer Ebene. Dann hebt das zweite Gelenk den Fehler des ersten auf." },
+      { q: "Eine Zapfwellen-Gelenkwelle wurde mit um 90° verdrehter Zwischenwelle montiert (je 30°). Was passiert?", a: ["Die Fehler addieren sich – der Abtrieb schwankt bis etwa +33 %","Nichts, die Fehler heben sich auf","Die Welle blockiert sofort"], r: 0,
+        e: "Verdreht wirken beide Ungleichförmigkeiten in die gleiche Richtung: n₂/n₁ zwischen cos²β = 0,75 und 1/cos²β ≈ 1,33." },
+      { q: "Wozu dient das Schiebestück (Profilrohr) in der Mitte einer Gelenkwelle?", a: ["Längenausgleich, wenn sich der Abstand der Anschlüsse ändert","Es dämpft die Drehzahlschwankung","Es schmiert die Nadellager"], r: 0,
+        e: "Beim Traktor ändert sich der Abstand zum Gerät beim Lenken und Heben – die ineinander geschobenen Profilrohre gleichen das aus." },
+      { q: "Woraus besteht ein Kreuzgelenk?", a: ["Zwei Gabeln, Zapfenkreuz, vier Lagerbuchsen mit Nadellagern, Sicherungsringe","Zwei Zahnräder und eine Kette","Eine Gummischeibe zwischen zwei Flanschen"], r: 0,
+        e: "Die Gabeln greifen über Lagerbuchsen (Nadellager) an den vier Zapfen des Kreuzes an, Sicherungsringe halten die Buchsen." },
     ],
   },
 ];
