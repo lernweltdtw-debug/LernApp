@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 52, stand: "2026-12-07", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 53, stand: "2026-12-08", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Volumenstrom Pumpe", f: "Q = V · n · ηv", n: "V in cm³/U · n in 1/min → cm³/min, ÷ 1000 → l/min · Bsp. 10 cm³ · 1450 · 0,9 ≈ 13 l/min", thema: "zahnradpumpe" },
     { t: "Kreuzgelenk (Ungleichförmigkeit)", f: "cos β ≤ n₂ / n₁ ≤ 1 / cos β", n: "β = Knickwinkel; zwei Gelenke richtig montiert (β₁ = β₂, Gabeln in einer Ebene) → n₂ = n₁", thema: "kreuzgelenk" },
     { t: "Planetengetriebe (Hohlrad fest)", f: "i = 1 + z_H / z_S", n: "Antrieb Sonne, Abtrieb Planetenträger; Einbaubedingung z_H = z_S + 2·z_P", thema: "planetengetriebe" },
     { t: "Vorschubgeschwindigkeit Gewindetrieb", f: "v_f = n · P", n: "n = Drehzahl der Spindel, P = Steigung (mm)", thema: "kugelgewindetrieb" },
@@ -74,6 +75,8 @@ window.WISSEN = {
     { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
   ],
   begriffe: [
+    { w: "Außenzahnradpumpe", e: "Verdrängerpumpe: zwei Zahnräder tragen das Öl in den Zahnlücken außen an der Gehäusewand von der Saug- zur Druckseite.", thema: "zahnradpumpe" },
+    { w: "Druckbegrenzungsventil (DBV)", e: "Begrenzt den Systemdruck – öffnet und leitet Öl zum Tank, wenn der Druck den eingestellten Wert erreicht. Schützt Pumpe und Leitungen.", thema: "zahnradpumpe" },
     { w: "Kreuzgelenk", e: "Gelenk aus zwei Gabeln und Zapfenkreuz; überträgt Drehmoment bei abgewinkelten Wellen, läuft einzeln aber ungleichförmig.", thema: "kreuzgelenk" },
     { w: "Z-/W-Anordnung", e: "Zwei Kreuzgelenke mit gleichen Winkeln und Zwischenwellen-Gabeln in einer Ebene → gleichförmiger Abtrieb.", thema: "kreuzgelenk" },
     { w: "Planetengetriebe", e: "Umlaufgetriebe aus Sonnenrad, Planetenrädern auf einem Träger und Hohlrad; koaxial, Last auf mehrere Planeten verteilt.", thema: "planetengetriebe" },
@@ -1704,6 +1707,23 @@ window.THEMEN = [
         e: "Beim Traktor ändert sich der Abstand zum Gerät beim Lenken und Heben – die ineinander geschobenen Profilrohre gleichen das aus." },
       { q: "Woraus besteht ein Kreuzgelenk?", a: ["Zwei Gabeln, Zapfenkreuz, vier Lagerbuchsen mit Nadellagern, Sicherungsringe","Zwei Zahnräder und eine Kette","Eine Gummischeibe zwischen zwei Flanschen"], r: 0,
         e: "Die Gabeln greifen über Lagerbuchsen (Nadellager) an den vier Zapfen des Kreuzes an, Sicherungsringe halten die Buchsen." },
+    ],
+  },
+  {
+    id: "zahnradpumpe", titel: "Zahnradpumpe: Öl läuft außen herum", icon: "⚙️", kat: "pneumatik", datum: "2026-12-08", video: "", ap: [2], bild: "img/zahnradpumpe.jpg", bereich: "I", berufe: ["IM", "MT", "KM"],
+    fragen: [
+      { q: "Welchen Weg nimmt das Öl in einer Außenzahnradpumpe?", a: ["In den Zahnlücken außen an der Gehäusewand entlang","In der Mitte zwischen den Zahnrädern hindurch","Durch Bohrungen in den Zahnradwellen"], r: 0,
+        e: "Das Öl wird in den Zahnlücken außen herum zur Druckseite getragen. In der Mitte greifen die Zähne ineinander und dichten ab." },
+      { q: "Hubvolumen 16 cm³/U, n = 1500 1/min, ηv = 0,92. Wie groß ist der Volumenstrom?", a: ["24,0 l/min","22,1 l/min","26,1 l/min"], r: 1,
+        e: "Q = V · n · ηv = 16 cm³ · 1500 1/min · 0,92 = 22 080 cm³/min ≈ 22,1 l/min. 24 l/min = ohne ηv, 26,1 = durch ηv geteilt." },
+      { q: "Eine Anlage braucht 18 l/min, die Pumpe läuft mit 1450 1/min, ηv = 0,9. Welches Hubvolumen ist mindestens nötig?", a: ["12,4 cm³/U","11,2 cm³/U","13,8 cm³/U"], r: 2,
+        e: "V = Q / (n · ηv) = 18 000 cm³/min / (1450 · 0,9) ≈ 13,8 cm³/U. 12,4 = ηv vergessen, 11,2 = mit ηv multipliziert statt geteilt." },
+      { q: "Auf welcher Seite gehen die Zähne auseinander?", a: ["Auf der Druckseite","Auf der Saugseite","In der Mitte beim Zahneingriff"], r: 1,
+        e: "Auf der Saugseite lösen sich die Zähne, die Lücken werden frei und Öl strömt nach. Auf der Druckseite greifen sie wieder ineinander und verdrängen es." },
+      { q: "Was erzeugt eine Zahnradpumpe eigentlich?", a: ["Einen Volumenstrom – Druck entsteht erst durch den Widerstand","Einen festen Druck, unabhängig von der Last","Druck und Volumenstrom immer im gleichen Verhältnis"], r: 0,
+        e: "Die Pumpe fördert pro Umdrehung ein festes Volumen. Druck baut sich erst auf, wenn das Öl auf Widerstand trifft (Last, Ventil, Anschlag)." },
+      { q: "Die Pumpe läuft, der Zylinder steht am Anschlag, aber das Manometer bleibt deutlich unter dem Sollwert. Wahrscheinlichste Ursache?", a: ["Druckbegrenzungsventil zu niedrig eingestellt oder offen","Pumpe dreht zu langsam – Druck hängt von der Drehzahl ab","Öltank zu groß"], r: 0,
+        e: "Am Anschlag geht der ganze Volumenstrom über das DBV zurück – der Druck entspricht seinem Öffnungsdruck. Ist der zu niedrig oder klemmt es offen, fehlt Druck." },
     ],
   },
 ];
