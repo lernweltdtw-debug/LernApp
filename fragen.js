@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 53, stand: "2026-12-08", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 54, stand: "2026-12-09", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -18,11 +18,30 @@ window.KATEGORIEN = [
   { id: "steuerung", titel: "Steuerungstechnik & SPS", icon: "🖥️" },
   { id: "pruefen", titel: "Prüfen & Messen", icon: "🎯" },
   { id: "instandhaltung", titel: "Instandhaltung", icon: "🔧" },
+  {
+    id: "frequenzumrichter", titel: "Frequenzumrichter: Drehzahl stufenlos", icon: "🎛️", kat: "elektro", datum: "2026-12-09", video: "", ap: [2], bild: "img/frequenzumrichter.jpg", bereich: "J", berufe: ["IM", "MT"],
+    fragen: [
+      { q: "Ein vierpoliger Drehstrommotor wird am Frequenzumrichter mit 40 Hz betrieben. Wie hoch ist die Synchrondrehzahl?", a: ["2400 1/min","1200 1/min","800 1/min"], r: 1,
+        e: "n_s = f · 60 / p = 40 · 60 / 2 = 1200 1/min. Vierpolig = 2 Polpaare. 2400 = mit p = 1 gerechnet, 800 = mit p = 3." },
+      { q: "Motor 400 V / 50 Hz, der FU arbeitet mit U/f = konstant. Welche Spannung gibt er bei 30 Hz aus?", a: ["240 V","400 V","667 V"], r: 0,
+        e: "400 V / 50 Hz = 8 V pro Hz → 8 · 30 = 240 V. 400 V wäre zu viel Fluss (Sättigung), 667 V = Verhältnis umgedreht." },
+      { q: "Synchrondrehzahl 1500 1/min, gemessene Läuferdrehzahl 1440 1/min. Wie groß ist der Schlupf?", a: ["6 %","96 %","4 %"], r: 2,
+        e: "s = (n_s − n) / n_s = (1500 − 1440) / 1500 = 0,04 = 4 %. 96 % ist das Verhältnis n / n_s, nicht der Schlupf." },
+      { q: "In welcher Reihenfolge arbeiten die Stufen eines Frequenzumrichters?", a: ["Gleichrichter → Zwischenkreis → Wechselrichter","Wechselrichter → Zwischenkreis → Gleichrichter","Zwischenkreis → Gleichrichter → Wechselrichter"], r: 0,
+        e: "Netz-Wechselspannung wird gleichgerichtet, im Zwischenkreis (Kondensatoren) geglättet und vom Wechselrichter (IGBTs, PWM) zu Drehstrom mit neuer Frequenz geschaltet." },
+      { q: "Ein FU wurde gerade abgeschaltet. Warum darfst du nicht sofort an die Klemmen fassen?", a: ["Der Motor läuft noch nach und erzeugt Spannung im Netz","Die Zwischenkreiskondensatoren sind noch geladen – Wartezeit laut Gerät, dann Spannungsfreiheit messen","Die IGBTs sind heiß und können explodieren"], r: 1,
+        e: "Die Kondensatoren im Zwischenkreis halten nach dem Abschalten gefährliche Gleichspannung. Erst die Wartezeit auf dem Gerät abwarten, dann Spannungsfreiheit feststellen." },
+      { q: "Ein sechspoliger Motor soll mit einer Synchrondrehzahl von 600 1/min laufen. Welche Frequenz stellst du am FU ein?", a: ["20 Hz","10 Hz","30 Hz"], r: 2,
+        e: "f = n_s · p / 60 = 600 · 3 / 60 = 30 Hz (sechspolig = 3 Polpaare). 20 Hz = mit p = 2, 10 Hz = mit p = 1 gerechnet." },
+    ],
+  },
 ];
 
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Synchrondrehzahl Drehstrommotor", f: "n_s = f · 60 / p", n: "f in Hz, p = Polpaarzahl (4-polig → p = 2) · 50 Hz, p = 2 → 1500 1/min · Läufer etwas langsamer (Schlupf)", thema: "frequenzumrichter" },
+    { t: "U/f-Kennlinie (FU)", f: "U / f = konstant", n: "400 V / 50 Hz = 8 V pro Hz · 25 Hz → 200 V · gilt bis zur Nennfrequenz", thema: "frequenzumrichter" },
     { t: "Volumenstrom Pumpe", f: "Q = V · n · ηv", n: "V in cm³/U · n in 1/min → cm³/min, ÷ 1000 → l/min · Bsp. 10 cm³ · 1450 · 0,9 ≈ 13 l/min", thema: "zahnradpumpe" },
     { t: "Kreuzgelenk (Ungleichförmigkeit)", f: "cos β ≤ n₂ / n₁ ≤ 1 / cos β", n: "β = Knickwinkel; zwei Gelenke richtig montiert (β₁ = β₂, Gabeln in einer Ebene) → n₂ = n₁", thema: "kreuzgelenk" },
     { t: "Planetengetriebe (Hohlrad fest)", f: "i = 1 + z_H / z_S", n: "Antrieb Sonne, Abtrieb Planetenträger; Einbaubedingung z_H = z_S + 2·z_P", thema: "planetengetriebe" },
@@ -75,6 +94,9 @@ window.WISSEN = {
     { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
   ],
   begriffe: [
+    { w: "Zwischenkreis", e: "Gleichspannungsstufe im Frequenzumrichter mit Kondensatoren, glättet und speichert – bleibt nach dem Abschalten geladen", thema: "frequenzumrichter" },
+    { w: "Schlupf", e: "Der Läufer des Asynchronmotors dreht etwas langsamer als das Drehfeld: s = (n_s − n) / n_s", thema: "frequenzumrichter" },
+    { w: "IGBT", e: "Leistungshalbleiter-Schalter im Wechselrichter, schaltet sehr schnell (Pulsweitenmodulation)", thema: "frequenzumrichter" },
     { w: "Außenzahnradpumpe", e: "Verdrängerpumpe: zwei Zahnräder tragen das Öl in den Zahnlücken außen an der Gehäusewand von der Saug- zur Druckseite.", thema: "zahnradpumpe" },
     { w: "Druckbegrenzungsventil (DBV)", e: "Begrenzt den Systemdruck – öffnet und leitet Öl zum Tank, wenn der Druck den eingestellten Wert erreicht. Schützt Pumpe und Leitungen.", thema: "zahnradpumpe" },
     { w: "Kreuzgelenk", e: "Gelenk aus zwei Gabeln und Zapfenkreuz; überträgt Drehmoment bei abgewinkelten Wellen, läuft einzeln aber ungleichförmig.", thema: "kreuzgelenk" },
