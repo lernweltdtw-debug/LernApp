@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkzeug aus den Videos · DieTechnikerWelt</title>
+<meta name="description" content="Werkzeug und Ausrüstung aus den Videos von DieTechnikerWelt – mit Amazon-Partnerlinks.">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Inter;src:url(fonts/Inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/Inter-700.woff2) format("woff2");font-weight:700}
+:root{--bg:#07090c;--card:#10151b;--line:#1d2731;--ink:#eef3f7;--mute:#93a1ad;--tq:#40d6be;--cy:#2bb3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+header{padding:28px 18px 10px;max-width:760px;margin:0 auto;display:flex;gap:14px;align-items:center}
+header img{width:56px;height:56px;border-radius:50%;box-shadow:0 0 18px rgba(64,214,190,.5)}
+h1{font-size:26px;line-height:1.15;margin:0}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+main{max-width:760px;margin:0 auto;padding:8px 18px 40px}
+.hinweis{background:#0d1a1c;border:1px solid #1f4a44;border-radius:12px;padding:12px 14px;font-size:14px;color:#cfe9e4;margin:10px 0 22px}
+.suche{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:18px}
+section{margin-bottom:22px}
+h2{font-size:18px;margin:0 0 10px;color:var(--tq)}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.p b{display:block;font-size:16px}.p span{color:var(--mute);font-size:14px}
+.p a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;background:linear-gradient(90deg,var(--tq),var(--cy));color:#031018;font-weight:700;text-decoration:none}
+.leer{color:var(--mute);text-align:center;padding:30px 0}
+footer{max-width:760px;margin:0 auto;padding:0 18px 40px;font-size:13px;color:var(--mute)}footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+<header><img src="dtw-logo.jpg" alt="DTW"><div><h1>Werkzeug aus den Videos</h1><p class="sub">DieTechnikerWelt · @dietechnikerwelt</p></div></header>
+<main>
+  <p class="hinweis"><b>Werbung / Affiliate-Links:</b> Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich ändert sich der Preis nicht. Ich empfehle nur, was in den Videos vorkommt.</p>
+  <input class="suche" id="q" type="search" placeholder="Video oder Werkzeug suchen …" aria-label="Suchen">
+  <div id="liste"></div>
+</main>
+<footer>Preise und Verfügbarkeit laut Amazon zum Zeitpunkt des Kaufs. · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="./">Zur DTW-Lernapp</a></footer>
+<script src="werkzeug-daten.js"></script>
+<script>
+{
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const D = (window.WERKZEUG && window.WERKZEUG.videos) || [];
+  const liste = document.getElementById("liste"), q = document.getElementById("q");
+  const ok = (u) => /^https:\/\/(www\.)?(amazon\.de|amzn\.to|amzn\.eu)\//.test(u || "");
+  function zeichne() {
+    const t = q.value.trim().toLowerCase();
+    const html = D.map((v) => { const ps = v.produkte.filter((p) => ok(p.link) && (!t || (v.titel + " " + p.name).toLowerCase().includes(t)));
+      if (!ps.length) return ""; return `<section id="${esc(v.id)}"><h2>${esc(v.titel)}</h2>${ps.map((p) => `<div class="p"><div><b>${esc(p.name)}</b><span>${esc(p.warum)}</span></div><a href="${esc(p.link)}" rel="sponsored noopener" target="_blank">${p.link.includes("/s?") ? "Auswahl bei Amazon" : "Bei Amazon ansehen"}</a></div>`).join("")}</section>`; }).join("");
+    liste.innerHTML = html || `<p class="leer">${t ? "Nichts gefunden." : "Hier kommen bald die Werkzeuge aus den Videos."}</p>`;
+  }
+  q.addEventListener("input", zeichne); zeichne();
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+}
+</script>
+</body>
+</html>
