@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 54, stand: "2026-12-09", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 55, stand: "2026-12-10", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -18,6 +18,23 @@ window.KATEGORIEN = [
   { id: "steuerung", titel: "Steuerungstechnik & SPS", icon: "🖥️" },
   { id: "pruefen", titel: "Prüfen & Messen", icon: "🎯" },
   { id: "instandhaltung", titel: "Instandhaltung", icon: "🔧" },
+  {
+    id: "schneidstoffgruppen", titel: "Schneidstoffe: Kurzzeichen & ISO-Gruppen", icon: "💎", kat: "fertigung", datum: "2026-12-10", video: "", ap: [1, 2], bild: "img/schneidstoffgruppen.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    fragen: [
+      { q: "Warum dreht man Stahl nicht mit einer PKD-Schneide (Diamant), obwohl Diamant der härteste Schneidstoff ist?", a: ["Diamant ist zu weich für Stahl","Bei Hitze diffundiert Kohlenstoff ins Eisen, die Schneide verschleißt schnell","Diamant leitet keine Wärme ab"], r: 1,
+        e: "Diamant ist reiner Kohlenstoff. Bei den hohen Temperaturen an der Schneide reagiert er mit dem Eisen – starker Verschleiß. PKD daher für Al, Cu und Kunststoff." },
+      { q: "Was bedeutet die Bezeichnung HS6-5-2-5?", a: ["6 % W, 5 % Mo, 2 % V, 5 % Co","6 % Mo, 5 % W, 2 % Co, 5 % V","6 % C, 5 % Cr, 2 % W, 5 % Mo"], r: 0,
+        e: "Schnellarbeitsstahl: HS, dann die Gehalte in Prozent in der Reihenfolge Wolfram – Molybdän – Vanadium – Cobalt." },
+      { q: "Eine Wendeschneidplatte trägt die Bezeichnung HC-P15. Welche Aussage stimmt?", a: ["Unbeschichtetes Hartmetall für Gusseisen","Beschichtetes Hartmetall für Stahl, eher verschleißfest","Cermet für nichtrostenden Stahl, eher zäh"], r: 1,
+        e: "HC = Hartmetall beschichtet, P (blau) = Stahl. Kleine Kennzahl = verschleißfester, für höhere Schnittgeschwindigkeit; große Zahl = zäher." },
+      { q: "Fräsen mit stark unterbrochenem Schnitt in Stahl. Welche Anwendungsgruppe ist am ehesten richtig?", a: ["P05","P15","P40"], r: 2,
+        e: "Unterbrochener Schnitt bringt Schläge – dafür braucht man eine zähe Sorte mit großer Kennzahl (z. B. P40). P05 wäre sehr verschleißfest, aber bruchempfindlich." },
+      { q: "Ein Werkstück aus gehärtetem Stahl (ca. 60 HRC) soll fertig gedreht werden. Welche Kombination passt?", a: ["Diamant (DP), Gruppe N","CBN (BL/BH), Gruppe H","HSS, Gruppe P"], r: 1,
+        e: "Gehärteter Stahl gehört zur Gruppe H (grau). Dafür nutzt man kubisches Bornitrid (BL/BH) – Diamant reagiert mit Eisen, HSS ist viel zu weich." },
+      { q: "Welche Zuordnung von ISO-Gruppe, Kennfarbe und Werkstoff ist FALSCH?", a: ["K – rot – Gusseisen","M – gelb – nichtrostender Stahl","S – grün – Titan und Superlegierungen"], r: 2,
+        e: "S ist braun (Titan, Superlegierungen). Grün gehört zu N (Nichteisenmetalle wie Aluminium und Kupfer)." },
+    ],
+  },
   {
     id: "frequenzumrichter", titel: "Frequenzumrichter: Drehzahl stufenlos", icon: "🎛️", kat: "elektro", datum: "2026-12-09", video: "", ap: [2], bild: "img/frequenzumrichter.jpg", bereich: "J", berufe: ["IM", "MT"],
     fragen: [
@@ -94,6 +111,9 @@ window.WISSEN = {
     { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
   ],
   begriffe: [
+    { w: "ISO-Zerspanungsgruppen", e: "P blau Stahl · M gelb nichtrostend · K rot Guss · N grün NE-Metalle · S braun Ti/Superlegierungen · H grau gehärtet (ISO 513)", thema: "schneidstoffgruppen" },
+    { w: "Anwendungsgruppe (z. B. P10, P40)", e: "Kleine Zahl = verschleißfest, Schlichten, hohe vc · große Zahl = zäh, Schruppen, unterbrochener Schnitt", thema: "schneidstoffgruppen" },
+    { w: "Kurzzeichen Schneidstoffe", e: "HS Schnellarbeitsstahl · HW/HC Hartmetall unbeschichtet/beschichtet · HT Cermet · CA/CM/CN Keramik · BL/BH CBN · DP/DM Diamant", thema: "schneidstoffgruppen" },
     { w: "Zwischenkreis", e: "Gleichspannungsstufe im Frequenzumrichter mit Kondensatoren, glättet und speichert – bleibt nach dem Abschalten geladen", thema: "frequenzumrichter" },
     { w: "Schlupf", e: "Der Läufer des Asynchronmotors dreht etwas langsamer als das Drehfeld: s = (n_s − n) / n_s", thema: "frequenzumrichter" },
     { w: "IGBT", e: "Leistungshalbleiter-Schalter im Wechselrichter, schaltet sehr schnell (Pulsweitenmodulation)", thema: "frequenzumrichter" },
