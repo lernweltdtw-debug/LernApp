@@ -1,20 +1,22 @@
 // generiert aus C:TikTokaffiliateprodukte.json – nicht von Hand ändern
 window.WERKZEUG = {
- "stand": "2026-12-09",
+ "stand": "2026-12-11",
  "videos": [
   {
    "id": "allgemein",
    "titel": "Für die Ausbildung",
    "produkte": [
     {
-     "name": "Tabellenbuch Metall",
+     "name": "Tabellenbuch Metall mit Formelsammlung (Europa-Lehrmittel, 50. Auflage)",
      "warum": "Das Nachschlagewerk für Formeln, Normen und Tabellen – in vielen Prüfungen erlaubt (bei deiner Kammer nachfragen).",
-     "link": "https://www.amazon.de/s?k=Tabellenbuch+Metall+Europa+Lehrmittel&tag=dtw-ausbildung-21"
+     "link": "https://www.amazon.de/dp/3758514711?tag=dtw-ausbildung-21",
+     "asin": "3758514711"
     },
     {
-     "name": "Wissenschaftlicher Taschenrechner",
+     "name": "Casio FX-991DE CW ClassWiz",
      "warum": "Für Rechenaufgaben in Berufsschule und Prüfung – vorher klären, welches Modell zugelassen ist.",
-     "link": "https://www.amazon.de/s?k=wissenschaftlicher+Taschenrechner+Schule&tag=dtw-ausbildung-21"
+     "link": "https://www.amazon.de/dp/B0BWDNXP1K?tag=dtw-ausbildung-21",
+     "asin": "B0BWDNXP1K"
     }
    ]
   },
@@ -23,9 +25,10 @@ window.WERKZEUG = {
    "titel": "Messschieber richtig ablesen",
    "produkte": [
     {
-     "name": "Digitaler Messschieber 150 mm",
+     "name": "Digitaler Messschieber 150 mm, Edelstahl, IP54 (Kynup)",
      "warum": "Der Klassiker für Außen-, Innen- und Tiefenmaß.",
-     "link": "https://www.amazon.de/s?k=digitaler+Messschieber+150+mm+Edelstahl&tag=dtw-messschieber-21"
+     "link": "https://www.amazon.de/dp/B0GRGPQM4C?tag=dtw-messschieber-21",
+     "asin": "B0GRGPQM4C"
     }
    ]
   },
@@ -34,9 +37,10 @@ window.WERKZEUG = {
    "titel": "Bügelmessschraube",
    "produkte": [
     {
-     "name": "Bügelmessschraube 0–25 mm",
+     "name": "Bügelmessschraube 0–25 mm, DIN 863 (STAHLWERK)",
      "warum": "Für Messungen auf 0,01 mm.",
-     "link": "https://www.amazon.de/s?k=B%C3%BCgelmessschraube+0-25+mm&tag=dtw-messschraube-21"
+     "link": "https://www.amazon.de/dp/B0BQ3VS3F8?tag=dtw-messschraube-21",
+     "asin": "B0BQ3VS3F8"
     }
    ]
   },
@@ -45,9 +49,10 @@ window.WERKZEUG = {
    "titel": "Anzugsmoment & Drehmomentschlüssel",
    "produkte": [
     {
-     "name": "Drehmomentschlüssel 1/2\" (ca. 40–200 N·m)",
+     "name": "Drehmomentschlüssel 1/2\" 40–200 N·m (Proxxon MicroClick MC 200)",
      "warum": "Schrauben mit dem vorgeschriebenen Moment anziehen.",
-     "link": "https://www.amazon.de/s?k=Drehmomentschl%C3%BCssel+1%2F2+Zoll+40-200+Nm&tag=dtw-drehmoment-21"
+     "link": "https://www.amazon.de/dp/B000S7ZRQM?tag=dtw-drehmoment-21",
+     "asin": "B000S7ZRQM"
     }
    ]
   },
@@ -56,9 +61,10 @@ window.WERKZEUG = {
    "titel": "Gewindebohren",
    "produkte": [
     {
-     "name": "Gewindebohrer-Satz M3–M12 mit Windeisen",
+     "name": "Gewindeschneid-Satz M3–M12 HSS-G mit Windeisen, 32-tlg. (BAER)",
      "warum": "Vor-, Mittel- und Fertigschneider für Innengewinde von Hand.",
-     "link": "https://www.amazon.de/s?k=Gewindebohrer+Satz+M3-M12+Windeisen&tag=dtw-gewinde-21"
+     "link": "https://www.amazon.de/dp/B09Z25RGQH?tag=dtw-gewinde-21",
+     "asin": "B09Z25RGQH"
     }
    ]
   },
@@ -67,9 +73,10 @@ window.WERKZEUG = {
    "titel": "Anreißen",
    "produkte": [
     {
-     "name": "Anreißnadel, Körner und Haarwinkel",
+     "name": "Anreiß-Set: Haarwinkel, Haarlineal, Anreißspitze (5-tlg.)",
      "warum": "Grundausstattung zum Anreißen am Werkstück.",
-     "link": "https://www.amazon.de/s?k=Anrei%C3%9Fnadel+K%C3%B6rner+Haarwinkel&tag=dtw-anreissen-21"
+     "link": "https://www.amazon.de/dp/B076F7XWJW?tag=dtw-anreissen-21",
+     "asin": "B076F7XWJW"
     }
    ]
   },
@@ -78,14 +85,16 @@ window.WERKZEUG = {
    "titel": "Persönliche Schutzausrüstung",
    "produkte": [
     {
-     "name": "Schutzbrille (klar)",
+     "name": "Schutzbrille klar, EN 166 (uvex pheos)",
      "warum": "Gegen Späne und Funken.",
-     "link": "https://www.amazon.de/s?k=Schutzbrille+klar+EN+166&tag=dtw-psa-21"
+     "link": "https://www.amazon.de/dp/B007Y3FSN0?tag=dtw-psa-21",
+     "asin": "B007Y3FSN0"
     },
     {
-     "name": "Gehörschutz-Kapsel",
+     "name": "Kapselgehörschutz (3M Peltor Optime I)",
      "warum": "Für laute Maschinen in der Werkstatt.",
-     "link": "https://www.amazon.de/s?k=Kapselgeh%C3%B6rschutz&tag=dtw-psa-21"
+     "link": "https://www.amazon.de/dp/B000VDYXQ8?tag=dtw-psa-21",
+     "asin": "B000VDYXQ8"
     },
     {
      "name": "Sicherheitsschuhe S3",
@@ -99,9 +108,10 @@ window.WERKZEUG = {
    "titel": "Die 5 Sicherheitsregeln",
    "produkte": [
     {
-     "name": "Zweipoliger Spannungsprüfer",
+     "name": "Zweipoliger Spannungsprüfer (Benning DUSPOL digital)",
      "warum": "Spannungsfreiheit feststellen – Regel Nummer 3.",
-     "link": "https://www.amazon.de/s?k=zweipoliger+Spannungspr%C3%BCfer&tag=dtw-elektro-21"
+     "link": "https://www.amazon.de/dp/B00TU1CFUI?tag=dtw-elektro-21",
+     "asin": "B00TU1CFUI"
     }
    ]
   },
@@ -110,9 +120,10 @@ window.WERKZEUG = {
    "titel": "Frequenzumrichter",
    "produkte": [
     {
-     "name": "Zweipoliger Spannungsprüfer",
+     "name": "Zweipoliger Spannungsprüfer (Benning DUSPOL digital)",
      "warum": "Nach der Wartezeit Spannungsfreiheit am Zwischenkreis messen.",
-     "link": "https://www.amazon.de/s?k=zweipoliger+Spannungspr%C3%BCfer&tag=dtw-fu-21"
+     "link": "https://www.amazon.de/dp/B00TU1CFUI?tag=dtw-fu-21",
+     "asin": "B00TU1CFUI"
     }
    ]
   },
@@ -121,14 +132,16 @@ window.WERKZEUG = {
    "titel": "MAG-Schweißen",
    "produkte": [
     {
-     "name": "Automatik-Schweißhelm",
+     "name": "Automatik-Schweißhelm (Scheppach AWH-500BL)",
      "warum": "Verdunkelt beim Zünden selbst.",
-     "link": "https://www.amazon.de/s?k=Automatik+Schwei%C3%9Fhelm&tag=dtw-schweissen-21"
+     "link": "https://www.amazon.de/dp/B08X4PHKW6?tag=dtw-schweissen-21",
+     "asin": "B08X4PHKW6"
     },
     {
-     "name": "Schweißerhandschuhe",
+     "name": "Schweißerhandschuhe Leder, EN 12477 (ACE SafeWeld)",
      "warum": "Schutz vor Hitze und Spritzern.",
-     "link": "https://www.amazon.de/s?k=Schwei%C3%9Ferhandschuhe&tag=dtw-schweissen-21"
+     "link": "https://www.amazon.de/dp/B07K18KJQF?tag=dtw-schweissen-21",
+     "asin": "B07K18KJQF"
     }
    ]
   },
@@ -137,9 +150,10 @@ window.WERKZEUG = {
    "titel": "Feilen",
    "produkte": [
     {
-     "name": "Schlosserfeilen-Satz (Hieb 1–3)",
+     "name": "Werkstatt-Feilensatz 9-tlg. (LIBRATON)",
      "warum": "Flach-, Halbrund- und Rundfeile für den Grundlehrgang.",
-     "link": "https://www.amazon.de/s?k=Schlosserfeilen+Satz&tag=dtw-feilen-21"
+     "link": "https://www.amazon.de/dp/B084X6MSTM?tag=dtw-feilen-21",
+     "asin": "B084X6MSTM"
     }
    ]
   }
