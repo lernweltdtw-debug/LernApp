@@ -4,147 +4,201 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werkzeug aus den Videos · DieTechnikerWelt</title>
-<meta name="description" content="Werkzeug und Ausrüstung aus den Videos von DieTechnikerWelt – übersichtlich nach Bereich, mit Amazon-Partnerlinks.">
-<meta name="theme-color" content="#0b0f14">
+<meta name="description" content="Werkzeug und Ausrüstung aus den Videos von DieTechnikerWelt – mit Amazon-Partnerlinks.">
+<meta name="theme-color" content="#f3eee4">
 <link rel="icon" href="icons/icon-192.png">
 <style>
 @font-face{font-family:Inter;src:url(fonts/Inter-400.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Inter;src:url(fonts/Inter-700.woff2) format("woff2");font-weight:700}
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-Bold.ttf) format("truetype");font-weight:700}
 @font-face{font-family:Barlow;src:url(fonts/BarlowCondensed-ExtraBold.ttf) format("truetype");font-weight:800}
-:root{--bg:#0b0f14;--card:#121821;--card2:#18202b;--line:#243041;--ink:#eef3f8;--mute:#8d9aab;--t:#40d6be;--b:#2bb3ff;--grad:linear-gradient(90deg,#40d6be,#2bb3ff)}
+:root{--cream:#f3eee4;--ink:#141414;--red:#e3342a;--y:#ffc21a;--blue:#1f5fd6;--dark:#15181c}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
 a{color:inherit}
-.wrap{max-width:900px;margin:0 auto;padding:0 16px}
-/* Kopf */
-header{padding:22px 0 8px;background:radial-gradient(ellipse 80% 120% at 50% -20%,rgba(43,179,255,.22),transparent 70%)}
-.brand{display:flex;align-items:center;gap:12px}
-.brand img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px var(--t),0 0 18px rgba(64,214,190,.45)}
-.brand small{display:block;color:var(--mute);font-size:13px}
-.brand b{font:800 15px Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase}
-h1{font:800 clamp(34px,8vw,52px)/.95 Barlow,"Arial Narrow",sans-serif;text-transform:uppercase;margin:16px 0 6px}
-h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
-.stats span{font:700 13px Inter,sans-serif;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
-.stats b{color:var(--ink)}
-/* Bereiche – Übersicht */
-.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:16px 0 0}
-.area{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);transition:border-color .15s,transform .15s}
-.area:hover{transform:translateY(-2px);border-color:#38506b}
-.area:focus-visible{outline:2px solid var(--t);outline-offset:2px}
-.area .ic{grid-row:1/span 2;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--t)}
-.area .ic svg{width:22px;height:22px}
-.area b{font:800 17px/1.05 Barlow,sans-serif;text-transform:uppercase}
-.area small{color:var(--mute);font-size:12.5px}
-.area[aria-pressed=true]{background:linear-gradient(160deg,rgba(64,214,190,.16),rgba(43,179,255,.10));border-color:var(--t)}
-.area[aria-pressed=true] .ic{background:var(--grad);color:#06231f}
-/* Suche */
-.bar{position:sticky;top:0;z-index:5;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);margin:16px -16px 0;padding:10px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
-.suche{flex:1;font:15px Inter,sans-serif;padding:11px 12px 11px 38px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238d9aab' stroke-width='2.2'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E") 12px 50%/16px no-repeat}
-.suche:focus{outline:2px solid var(--t);outline-offset:0}
-.reset{all:unset;cursor:pointer;font:700 13px Inter,sans-serif;color:var(--t);padding:8px 6px;white-space:nowrap}
-.reset[hidden]{display:none}
-/* Liste */
-.group{margin-top:22px;scroll-margin-top:70px}
-.gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 8px;border-bottom:1px solid var(--line)}
-.gh h2{font:800 22px Barlow,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.02em}
-.gh small{color:var(--mute);font-size:12.5px}
-.row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
-.row .n{font:700 15px/1.3 Inter,sans-serif}
-.row .n em{font-style:normal;font-weight:400;color:var(--mute)}
-.row .w{grid-column:1;font-size:13px;color:#aab6c4;margin-top:2px}
-.vids{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.vid{font:700 11.5px Inter,sans-serif;letter-spacing:.02em;padding:3px 8px;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:#b9c6d6}
-.vid::before{content:"▶ ";color:var(--t)}
-.go{grid-column:2;grid-row:1/span 3;align-self:center;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:800 15px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:10px 14px;border-radius:10px;background:var(--grad);color:#05211c;white-space:nowrap;box-shadow:0 4px 16px rgba(43,179,255,.25)}
-.go:hover{filter:brightness(1.08)}
-.go.s{background:var(--card2);color:var(--ink);border:1px solid #38506b;box-shadow:none}
-@media (max-width:520px){.go{padding:9px 11px;font-size:14px}.row .w{display:none}}
-.leer{text-align:center;padding:40px 0;color:var(--mute)}
-/* Lernapp + Hinweis */
-.app{display:flex;align-items:center;gap:14px;margin:30px 0 0;padding:16px;border-radius:14px;text-decoration:none;background:linear-gradient(120deg,rgba(64,214,190,.14),rgba(43,179,255,.14));border:1px solid #2c5566}
-.app b{display:block;font:800 21px Barlow,sans-serif;text-transform:uppercase}
-.app span{color:var(--mute);font-size:13.5px}
-.app i{margin-left:auto;font-style:normal;font:800 26px Barlow,sans-serif;color:var(--t)}
-.hinweis{margin:14px 0 0;font-size:12.5px;color:var(--mute)}
-footer{margin-top:26px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px}
-footer .wrap{padding:16px 16px 34px}
-footer a{color:var(--t)}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.area{transition:none}}
+.bc{font-family:Barlow,"Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase}
+/* Navigation: schwebende Pille */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:rgba(20,20,20,.88);backdrop-filter:blur(8px);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100vw - 20px)}
+nav img{width:34px;height:34px;border-radius:50%}
+nav a{text-decoration:none;font:800 14px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:8px 11px;border-radius:999px;white-space:nowrap}
+nav a:hover{background:rgba(255,255,255,.12)}
+nav a.cta{background:var(--red);color:#fff}
+nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav .links::-webkit-scrollbar{display:none}
+@media (max-width:760px){nav .links a.ar{display:none}}
+/* Szene */
+.slide{position:relative;min-height:100svh;scroll-snap-align:start;overflow:hidden;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.5fr) minmax(170px,.7fr);align-items:center;gap:20px;padding:96px 5vw 48px;color:var(--fg);background:var(--bg)}
+.slide .giant{position:absolute;left:0;right:0;top:84px;text-align:center;white-space:nowrap;line-height:.8;font-family:Barlow,sans-serif;font-weight:800;text-transform:uppercase;color:var(--gw);letter-spacing:-.01em;pointer-events:none;z-index:0}
+.slide .txt{position:relative;z-index:2;align-self:end;padding-bottom:4vh}
+.num{font:800 76px/.8 Barlow,sans-serif;display:flex;align-items:flex-start;gap:6px}
+.num sup{font-size:16px;letter-spacing:.08em;opacity:.7;margin-top:4px}
+.kick{font:800 14px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin:14px 0 4px}
+.slide h2{font:800 clamp(30px,3.4vw,46px)/.95 Barlow,sans-serif;text-transform:uppercase;margin:0}
+.marke{font:700 13px Inter,sans-serif;opacity:.7;margin-top:6px}
+.desc{max-width:340px;margin:12px 0 0;font-size:14.5px;opacity:.9}
+.vid{display:inline-block;margin-top:12px;font:700 12px Inter,sans-serif;padding:4px 10px;border-radius:999px;border:1.5px solid currentColor;opacity:.85;text-decoration:none}
+.acts{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.buy{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:800 17px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:12px 20px;border-radius:999px;background:var(--btn);color:var(--btnfg);box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .15s}
+.buy:hover{transform:translateY(-2px)}
+.rnd{all:unset;cursor:pointer;width:46px;height:46px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:800 20px Barlow,sans-serif;transition:background .15s}
+.rnd:hover{background:rgba(255,255,255,.18)}
+.rnd:focus-visible,.buy:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.art{position:relative;z-index:1;display:grid;place-items:center}
+.art svg{width:min(44vw,560px);height:auto;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35));transform:rotate(-6deg) scale(.82);opacity:0;transition:transform .9s cubic-bezier(.2,1.4,.4,1),opacity .5s}
+.slide.on .art svg{transform:rotate(0) scale(1);opacity:1}
+.slide .giant{transform:translateY(30px);opacity:0;transition:transform .8s cubic-bezier(.2,1,.3,1),opacity .6s}
+.slide.on .giant{transform:none;opacity:1}
+/* Liste rechts */
+.idx{position:relative;z-index:2;align-self:center;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.idx li a{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;font:800 14px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:6px 0;opacity:.6;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.idx li a::after{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor}
+.idx li a.cur{opacity:1}.idx li a.cur::after{background:currentColor}
+.idx li a:hover{opacity:1}
+.dash{position:absolute;left:5vw;bottom:24px;display:flex;gap:6px;z-index:2}
+.dash i{width:22px;height:3px;background:currentColor;opacity:.3}.dash i.cur{opacity:1}
+/* Deko: schwebende Muttern/Schrauben */
+.deco{position:absolute;z-index:1;opacity:.9;animation:flt 6s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-14px) rotate(14deg)}}
+/* Intro */
+.intro{background:var(--cream);color:var(--ink);--gw:var(--red)}
+.intro .giant{top:auto;bottom:6vh;color:var(--red);opacity:1;transform:none}
+.intro .txt{align-self:center;grid-column:1/3}
+.intro h1{font:800 clamp(44px,7vw,96px)/.9 Barlow,sans-serif;text-transform:uppercase;margin:6px 0 0}
+.intro h1 span{color:var(--red)}
+.intro .lead{max-width:460px;font-size:16px;margin:16px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chips a{text-decoration:none;font:800 15px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:9px 14px;border-radius:999px;color:#fff;background:var(--c)}
+.chips a span{opacity:.75;margin-left:4px}
+.scrollhint{margin-top:22px;font:800 14px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+/* Übersicht */
+.over{scroll-snap-align:start;background:var(--dark);color:#fff;padding:100px 5vw 70px}
+.over h2{font:800 clamp(38px,6vw,72px)/.9 Barlow,sans-serif;text-transform:uppercase;margin:0}
+.over h2 span{color:var(--y)}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 34px;margin-top:30px}
+.cols h3{font:800 18px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.cols h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.cols a{display:flex;gap:12px;align-items:baseline;text-decoration:none;padding:9px 0;border-bottom:1px solid #2a2f36}
+.cols a b{font:800 18px Barlow,sans-serif;color:#7d8794;min-width:26px}
+.cols a span{font-weight:700}
+.cols a:hover span{color:var(--y)}
+.app{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:40px;padding:20px 22px;border-radius:20px;background:var(--y);color:var(--ink);text-decoration:none}
+.app b{display:block;font:800 26px Barlow,sans-serif;text-transform:uppercase}
+.app i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font:800 24px Barlow,sans-serif;flex:none}
+.hinweis{font-size:12.5px;color:#9aa4b1;margin-top:22px;max-width:720px}
+footer{background:var(--dark);color:#9aa4b1;font-size:12.5px;padding:0 5vw 34px}
+footer a{color:var(--y)}
+/* Handy */
+@media (max-width:900px){
+  .slide{grid-template-columns:1fr;align-content:start;gap:0;padding:84px 22px 70px}
+  .slide .giant{top:76px}
+  .art{order:1;margin-top:9vw}
+  .art svg{width:min(82vw,430px)}
+  .txt{order:2;padding-bottom:0;margin-top:6px}
+  .num{font-size:56px}
+  .idx{display:none}
+  .intro .giant{bottom:4vh}
+  .intro .txt{grid-column:1;margin-top:8vh}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.art svg,.slide .giant{transition:none}.deco{animation:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand"><img src="dtw-logo.jpg" alt="DTW"><div><b>DieTechnikerWelt</b><small>@dietechnikerwelt</small></div></div>
-  <h1>Werkzeug aus <span>den Videos</span></h1>
-  <div class="stats" id="stats"></div>
-  <div class="areas" id="areas" role="toolbar" aria-label="Bereich wählen"></div>
-</div></header>
-<main class="wrap">
-  <div class="bar"><input class="suche" id="q" type="search" placeholder="Werkzeug oder Video suchen …" aria-label="Suchen"><button class="reset" id="reset" hidden>Alle zeigen</button></div>
-  <div id="liste"></div>
-  <a class="app" href="./"><div><b>Gratis DTW-Lernapp</b><span>Prüfungsfragen zu jedem Video – für Metall- &amp; Elektroberufe</span></div><i>→</i></a>
-  <p class="hinweis"><b>Werbung / Affiliate-Links:</b> Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich ändert sich der Preis nicht. Hier steht nur, was in den Videos vorkommt. Preise und Verfügbarkeit laut Amazon zum Zeitpunkt des Kaufs.</p>
-</main>
-<footer><div class="wrap"><span id="stand"></span> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="./">Zur DTW-Lernapp</a></div></footer>
+<nav aria-label="Navigation">
+  <a href="#start" style="padding:0"><img src="dtw-logo.jpg" alt="DTW – nach oben"></a>
+  <div class="links" id="navlinks"><a href="#uebersicht">Übersicht</a></div>
+  <a class="cta" href="./">Lernapp</a>
+</nav>
+<main id="main"></main>
+<footer><span id="stand"></span> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="./">Zur DTW-Lernapp</a></footer>
 <script src="werkzeug-daten.js"></script>
 <script>
 {
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const W = window.WERKZEUG || { videos: [] };
   const ok = (u) => /^https:\/\/(www\.)?(amazon\.de|amzn\.to|amzn\.eu)\//.test(u || "");
-  const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  // Bereiche: Videos werden über ihre id einsortiert; unbekannte ids landen in „Werkstatt“.
-  const BEREICHE = [
-    { id: "messen", titel: "Messen & Anreißen", videos: ["messschieber", "messschraube", "anreissen"], icon: P('<path d="M3 6h18v4H3z"/><path d="M6 10v8l3-3V10"/><path d="M7 6v2M10 6v2M13 6v2M16 6v2"/>') },
-    { id: "werkstatt", titel: "Werkstatt & Montage", videos: ["anzugsmoment", "gewindebohren", "feilen"], icon: P('<path d="M14 6a4 4 0 1 0 4 4"/><path d="M11 13l-7 7"/><path d="M18 6l-2 2"/>') },
-    { id: "schutz", titel: "Arbeitsschutz", videos: ["psa", "mag"], icon: P('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>') },
-    { id: "elektro", titel: "Elektro", videos: ["fuenfregeln", "frequenzumrichter"], icon: P('<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>') },
-    { id: "ausbildung", titel: "Schule & Prüfung", videos: ["allgemein"], icon: P('<path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-4a2 2 0 0 0-2 2"/><path d="M20 5v13h-6"/>') },
+  const S = 'stroke="#141414" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"';
+  const sv = (inner) => `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+  // Gezeichnete Werkzeuge (eigene Grafiken, keine Produktfotos)
+  const ART = [
+    { re: /Tabellenbuch/i, wort: "Tabellenbuch", svg: sv(`<g transform="rotate(-10 200 200)"><rect x="96" y="58" width="220" height="290" rx="10" fill="#fff" ${S}/><rect x="84" y="48" width="220" height="290" rx="10" fill="#1f5fd6" ${S}/><rect x="84" y="48" width="34" height="290" fill="#173f8f" ${S}/><rect x="138" y="96" width="140" height="22" rx="4" fill="#ffc21a"/><rect x="138" y="130" width="110" height="12" rx="4" fill="#fff" opacity=".9"/><rect x="138" y="150" width="90" height="12" rx="4" fill="#fff" opacity=".6"/><circle cx="208" cy="248" r="44" fill="none" stroke="#fff" stroke-width="8" opacity=".85"/><path d="M186 248h44M208 226v44" stroke="#fff" stroke-width="8" opacity=".85"/></g>`) },
+    { re: /Casio|Rechner/i, wort: "Rechner", svg: sv(`<g transform="rotate(8 200 200)"><rect x="110" y="34" width="180" height="332" rx="26" fill="#2a2f35" ${S}/><rect x="132" y="62" width="136" height="70" rx="8" fill="#c9e4d6" ${S}/><text x="256" y="114" text-anchor="end" font-family="Barlow,sans-serif" font-weight="800" font-size="40" fill="#141414">2,5</text>${[0,1,2,3,4].map(r=>[0,1,2,3].map(c=>`<rect x="${136+c*34}" y="${156+r*38}" width="26" height="26" rx="7" fill="${r===4&&c===3?'#e3342a':r===0?'#5d6670':'#e9edf1'}" stroke="#141414" stroke-width="4"/>`).join("")).join("")}</g>`) },
+    { re: /Messschieber/i, wort: "Messschieber", svg: sv(`<g transform="rotate(-12 200 200)"><rect x="30" y="150" width="350" height="44" rx="6" fill="#d9dee4" ${S}/>${Array.from({length:30},(_,i)=>`<path d="M${150+i*7} 150v${i%5?10:18}" stroke="#141414" stroke-width="2.5"/>`).join("")}<path d="M30 150 L30 300 L58 300 L84 194 L84 150Z" fill="#c4cad2" ${S}/><path d="M60 150 L60 92 L84 92 L84 150Z" fill="#c4cad2" ${S}/><path d="M120 140 L120 300 L96 300 L104 194" fill="#b5bcc6" ${S}/><rect x="110" y="134" width="120" height="76" rx="10" fill="#e9edf1" ${S}/><rect x="122" y="146" width="80" height="32" rx="4" fill="#c9e4d6" stroke="#141414" stroke-width="4"/><text x="196" y="172" text-anchor="end" font-family="Barlow,sans-serif" font-weight="800" font-size="24">25.40</text><circle cx="214" cy="162" r="7" fill="#e3342a" stroke="#141414" stroke-width="3"/><circle cx="150" cy="196" r="6" fill="#40d6be" stroke="#141414" stroke-width="3"/></g>`) },
+    { re: /Messschraube/i, wort: "Messschraube", svg: sv(`<g transform="rotate(-8 200 200)"><path d="M80 150 V200 A100 100 0 0 0 280 200 V150" fill="none" stroke="#141414" stroke-width="60" stroke-linecap="round"/><path d="M80 150 V200 A100 100 0 0 0 280 200 V150" fill="none" stroke="#e3342a" stroke-width="46" stroke-linecap="round"/><rect x="160" y="230" width="40" height="40" rx="8" fill="#fff" opacity=".25"/><rect x="80" y="128" width="52" height="30" rx="5" fill="#d9dee4" ${S}/><rect x="170" y="128" width="90" height="30" fill="#d9dee4" ${S}/><rect x="258" y="114" width="70" height="58" rx="4" fill="#e9edf1" ${S}/>${Array.from({length:8},(_,i)=>`<path d="M${266+i*7} 143v-${i%2?8:14}" stroke="#141414" stroke-width="2.5"/>`).join("")}<path d="M262 143h62" stroke="#141414" stroke-width="2.5"/><rect x="324" y="104" width="46" height="78" rx="10" fill="#c4cad2" ${S}/>${Array.from({length:5},(_,i)=>`<path d="M${332+i*8} 108v70" stroke="#141414" stroke-width="2.5"/>`).join("")}<rect x="366" y="124" width="24" height="38" rx="6" fill="#2a2f35" ${S}/></g>`) },
+    { re: /Drehmoment/i, wort: "Drehmoment", svg: sv(`<g transform="rotate(-28 200 200)"><rect x="70" y="178" width="290" height="44" rx="20" fill="#d9dee4" ${S}/><rect x="250" y="172" width="120" height="56" rx="24" fill="#2a2f35" ${S}/>${[0,1,2,3].map(i=>`<path d="M${268+i*24} 176v48" stroke="#4b535c" stroke-width="5"/>`).join("")}<circle cx="70" cy="200" r="52" fill="#c4cad2" ${S}/><circle cx="70" cy="200" r="22" fill="#2a2f35" ${S}/><rect x="56" y="186" width="28" height="28" fill="#d9dee4" stroke="#141414" stroke-width="4"/><rect x="160" y="186" width="62" height="28" rx="4" fill="#fff" stroke="#141414" stroke-width="4"/>${[0,1,2,3,4,5].map(i=>`<path d="M${168+i*9} 190v${i%2?8:14}" stroke="#141414" stroke-width="2.5"/>`).join("")}<text x="191" y="249" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="800" font-size="20" fill="#141414">N·m</text></g>`) },
+    { re: /Gewinde/i, wort: "Gewinde", svg: sv(`<g transform="rotate(10 200 200)"><rect x="40" y="70" width="320" height="34" rx="14" fill="#2a2f35" ${S}/><rect x="166" y="54" width="68" height="66" rx="10" fill="#d9dee4" ${S}/><rect x="182" y="118" width="36" height="70" fill="#c4cad2" ${S}/><path d="M178 188 h44 v130 l-22 40 l-22 -40z" fill="#d9dee4" ${S}/>${Array.from({length:9},(_,i)=>`<path d="M178 ${198+i*14} l44 -10" stroke="#141414" stroke-width="4"/>`).join("")}<path d="M200 190v160" stroke="#8a929c" stroke-width="4"/></g>`) },
+    { re: /Anreiß/i, wort: "Anreißen", svg: sv(`<g transform="rotate(-6 200 200)"><path d="M60 60 h70 v230 h220 v54 H60z" fill="#d9dee4" ${S}/><rect x="60" y="60" width="70" height="200" fill="#2a2f35" ${S}/>${Array.from({length:18},(_,i)=>`<path d="M${150+i*11} 344v-${i%5?10:18}" stroke="#141414" stroke-width="2.5"/>`).join("")}<g transform="rotate(38 270 160)"><rect x="250" y="40" width="30" height="170" rx="8" fill="#e3342a" ${S}/><path d="M256 210 L265 300 L274 210z" fill="#c4cad2" ${S}/>${[0,1,2,3].map(i=>`<path d="M250 ${70+i*24}h30" stroke="#141414" stroke-width="3"/>`).join("")}</g></g>`) },
+    { re: /Schutzbrille/i, wort: "Schutzbrille", svg: sv(`<path d="M40 170 Q200 120 360 170 L352 230 Q330 290 260 280 Q220 272 200 240 Q180 272 140 280 Q70 290 48 230Z" fill="#bfe6f7" fill-opacity=".85" ${S}/><path d="M70 190 Q120 175 160 190" stroke="#fff" stroke-width="10" fill="none" opacity=".9"/><path d="M40 170 Q200 120 360 170" fill="none" stroke="#2a2f35" stroke-width="20"/><path d="M40 172 L8 190" stroke="#2a2f35" stroke-width="16" stroke-linecap="round"/><path d="M360 172 L392 190" stroke="#2a2f35" stroke-width="16" stroke-linecap="round"/><path d="M186 236 q14 -16 28 0" fill="none" stroke="#141414" stroke-width="6"/>`) },
+    { re: /Gehörschutz/i, wort: "Gehörschutz", svg: sv(`<path d="M96 210 Q96 60 200 60 Q304 60 304 210" fill="none" stroke="#141414" stroke-width="34" stroke-linecap="round"/><path d="M96 210 Q96 60 200 60 Q304 60 304 210" fill="none" stroke="#ffc21a" stroke-width="20" stroke-linecap="round"/><rect x="50" y="190" width="96" height="140" rx="44" fill="#ffc21a" ${S}/><rect x="254" y="190" width="96" height="140" rx="44" fill="#ffc21a" ${S}/><rect x="118" y="206" width="30" height="108" rx="14" fill="#2a2f35" ${S}/><rect x="252" y="206" width="30" height="108" rx="14" fill="#2a2f35" ${S}/>`) },
+    { re: /Sicherheitsschuh/i, wort: "S3-Schuhe", svg: sv(`<path d="M70 120 L170 110 L190 190 Q270 200 340 230 Q370 245 362 286 L60 286 Q48 200 70 120Z" fill="#2a2f35" ${S}/><path d="M56 286 H366 Q370 320 340 324 H70 Q50 322 56 286Z" fill="#ffc21a" ${S}/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${90+i*34} 306v18" stroke="#141414" stroke-width="5"/>`).join("")}<path d="M280 214 Q340 226 352 264" fill="none" stroke="#e3342a" stroke-width="10"/><path d="M110 132 L176 186" stroke="#4b535c" stroke-width="6"/>${[0,1,2].map(i=>`<path d="M${150+i*14} ${130+i*20}h30" stroke="#e9edf1" stroke-width="6"/>`).join("")}`) },
+    { re: /Spannungsprüfer/i, wort: "Spannung", svg: sv(`<path d="M150 120 Q120 300 250 300" fill="none" stroke="#141414" stroke-width="14"/><path d="M150 120 Q120 300 250 300" fill="none" stroke="#ffc21a" stroke-width="7"/><g transform="rotate(-14 150 150)"><rect x="110" y="40" width="80" height="210" rx="22" fill="#ffc21a" ${S}/><rect x="124" y="64" width="52" height="70" rx="6" fill="#2a2f35" ${S}/><text x="150" y="108" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="800" font-size="26" fill="#40d6be">0V</text><circle cx="150" cy="168" r="14" fill="#e3342a" stroke="#141414" stroke-width="5"/><rect x="138" y="250" width="24" height="44" fill="#2a2f35" ${S}/><path d="M150 294v40" stroke="#c4cad2" stroke-width="8"/></g><g transform="rotate(20 280 260)"><rect x="252" y="200" width="56" height="130" rx="18" fill="#ffc21a" ${S}/><rect x="270" y="330" width="20" height="30" fill="#2a2f35" ${S}/><path d="M280 360v28" stroke="#c4cad2" stroke-width="8"/></g>`) },
+    { re: /Schweißhelm/i, wort: "Schweißhelm", svg: sv(`<path d="M80 150 Q90 50 200 46 Q310 50 320 150 L330 290 Q320 350 200 360 Q80 350 70 290Z" fill="#2a2f35" ${S}/><path d="M120 160 Q200 140 280 160 L276 236 Q200 250 124 236Z" fill="#1d2228" ${S}/><rect x="146" y="170" width="108" height="56" rx="8" fill="#40d6be" ${S}/><path d="M158 180 l30 0" stroke="#fff" stroke-width="7" opacity=".7"/><path d="M130 290 Q200 310 270 290" fill="none" stroke="#e3342a" stroke-width="10"/><circle cx="100" cy="200" r="16" fill="#4b535c" ${S}/><circle cx="300" cy="200" r="16" fill="#4b535c" ${S}/>`) },
+    { re: /Handschuh/i, wort: "Handschuhe", svg: sv(`<g transform="rotate(-12 200 200)"><path d="M120 330 L110 190 Q104 150 126 148 Q146 148 148 180 L150 100 Q152 74 174 74 Q194 76 194 100 L196 86 Q198 62 220 62 Q242 64 240 90 L242 104 Q246 82 266 84 Q288 88 284 114 L280 200 L300 170 Q316 150 334 164 Q348 178 334 202 L280 300 L278 330Z" fill="#c98a4b" ${S}/><path d="M104 300 H296 L300 370 H100Z" fill="#e3342a" ${S}/><path d="M150 180 L152 250 M196 100 L196 240 M240 104 L238 244" stroke="#8a5a2b" stroke-width="5" fill="none"/></g>`) },
+    { re: /Feile/i, wort: "Feilen", svg: sv(`${[[-22,"#2a2f35"],[0,"#e3342a"],[22,"#1f5fd6"]].map(([a,c])=>`<g transform="rotate(${a} 200 330)"><path d="M186 40 L214 40 L218 230 L182 230Z" fill="#c4cad2" ${S}/>${Array.from({length:12},(_,i)=>`<path d="M186 ${54+i*14} l30 6" stroke="#141414" stroke-width="2.5"/>`).join("")}<rect x="192" y="228" width="16" height="22" fill="#8a929c" ${S}/><rect x="176" y="248" width="48" height="110" rx="20" fill="${c}" ${S}/></g>`).join("")}`) },
   ];
-  const bereichVon = (vid) => (BEREICHE.find((b) => b.videos.includes(vid)) || BEREICHE[1]).id;
-  // Produkte zusammenführen (gleiches Produkt aus mehreren Videos = eine Zeile mit mehreren Video-Marken)
-  const items = []; const byKey = {};
+  const artFor = (name) => ART.find((a) => a.re.test(name)) || { wort: "Werkzeug", svg: sv(`<circle cx="200" cy="200" r="120" fill="#d9dee4" ${S}/>`) };
+  const BEREICHE = [
+    { id: "messen", titel: "Messen & Anreißen", videos: ["messschieber", "messschraube", "anreissen"], bg: "#e3342a", fg: "#fff", gw: "#ffffff", btn: "#141414", btnfg: "#fff" },
+    { id: "werkstatt", titel: "Werkstatt & Montage", videos: ["anzugsmoment", "gewindebohren", "feilen"], bg: "#ffc21a", fg: "#141414", gw: "#ffffff", btn: "#141414", btnfg: "#ffc21a" },
+    { id: "schutz", titel: "Arbeitsschutz", videos: ["psa", "mag"], bg: "#f3eee4", fg: "#141414", gw: "#e3342a", btn: "#e3342a", btnfg: "#fff" },
+    { id: "elektro", titel: "Elektro", videos: ["fuenfregeln", "frequenzumrichter"], bg: "#1f5fd6", fg: "#fff", gw: "#ffc21a", btn: "#ffc21a", btnfg: "#141414" },
+    { id: "ausbildung", titel: "Schule & Prüfung", videos: ["allgemein"], bg: "#15181c", fg: "#fff", gw: "#2b313a", btn: "#ffc21a", btnfg: "#141414" },
+  ];
+  const bereichVon = (vid) => BEREICHE.find((b) => b.videos.includes(vid)) || BEREICHE[1];
+  // Produkte sammeln (gleiches Produkt aus mehreren Videos = ein Eintrag)
+  const items = [], byKey = {};
   W.videos.forEach((v) => v.produkte.filter((p) => ok(p.link)).forEach((p) => {
     const key = p.asin || p.name;
-    if (byKey[key]) { byKey[key].videos.push(v.titel); return; }
+    if (byKey[key]) { byKey[key].videos.push(v); return; }
     const m = p.name.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
-    byKey[key] = { name: m ? m[1] : p.name, marke: m ? m[2] : "", warum: p.warum || "", link: p.link, videos: [v.titel], bereich: bereichVon(v.id) };
+    byKey[key] = { name: m ? m[1] : p.name, marke: m ? m[2] : "", warum: p.warum || "", link: p.link, videos: [v], b: bereichVon(v.id), art: artFor(p.name) };
     items.push(byKey[key]);
   }));
-  const nVid = W.videos.filter((v) => v.produkte.some((p) => ok(p.link))).length;
-  document.getElementById("stats").innerHTML = `<span><b>${items.length}</b> Produkte</span><span><b>${nVid}</b> Videos</span><span><b>${BEREICHE.filter((b) => items.some((i) => i.bereich === b.id)).length}</b> Bereiche</span>`;
+  items.sort((a, b) => BEREICHE.indexOf(a.b) - BEREICHE.indexOf(b.b));
+  items.forEach((it, i) => { it.nr = String(i + 1).padStart(2, "0"); it.id = "p" + it.nr; });
+  const N = String(items.length).padStart(2, "0");
+  const bs = BEREICHE.filter((b) => items.some((i) => i.b === b));
+  const first = (b) => items.find((i) => i.b === b);
+  const nut = (x, y, s, c, d) => `<svg class="deco" style="left:${x};top:${y};width:${s}px;animation-delay:${d}s" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L36 11 V29 L20 38 L4 29 V11Z" fill="${c}" stroke="#141414" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="none" stroke="#141414" stroke-width="3"/></svg>`;
+  // Intro
+  let html = `<section class="slide intro on" id="start"><div class="txt"><div class="kick">DieTechnikerWelt · @dietechnikerwelt</div>
+    <h1>Werkzeug aus<br><span>den Videos</span></h1>
+    <p class="lead">${items.length} Produkte aus ${W.videos.filter((v) => v.produkte.some((p) => ok(p.link))).length} Videos – jedes mit dem passenden Video. Wähl einen Bereich oder scroll einfach durch.</p>
+    <div class="chips">${bs.map((b) => `<a href="#${first(b).id}" style="--c:${b.bg === "#f3eee4" ? "#141414" : b.bg};${b.bg === "#ffc21a" ? "color:#141414" : ""}">${esc(b.titel)}<span>${items.filter((i) => i.b === b).length}</span></a>`).join("")}</div>
+    <div class="scrollhint">↓ Scrollen</div></div>
+    <div class="giant" data-fit>Werkzeug</div>${nut("70%", "22%", 54, "#ffc21a", 0)}${nut("84%", "48%", 36, "#e3342a", 1.5)}${nut("62%", "58%", 28, "#1f5fd6", 3)}</section>`;
+  // Produkt-Szenen
+  items.forEach((it, i) => {
+    const b = it.b, grp = items.filter((x) => x.b === b), such = it.link.includes("/s?");
+    html += `<section class="slide" id="${it.id}" data-videos="${it.videos.map((v) => v.id).join(" ")}" style="--bg:${b.bg};--fg:${b.fg};--gw:${b.gw};--btn:${b.btn};--btnfg:${b.btnfg}">
+      <div class="giant" data-fit>${esc(it.art.wort)}</div>
+      <div class="txt"><div class="num">${it.nr}<sup>/ ${N}</sup></div><div class="kick">${esc(b.titel)}</div><h2>${esc(it.name)}</h2>${it.marke ? `<div class="marke">${esc(it.marke)}</div>` : ""}
+        <p class="desc">${esc(it.warum)}</p>${it.videos.map((v) => `<span class="vid">▶ Video: ${esc(v.titel)}</span> `).join("")}
+        <div class="acts"><a class="buy" href="${esc(it.link)}" rel="sponsored noopener" target="_blank">${such ? "Auswahl bei Amazon" : "Bei Amazon ansehen"} ↗</a>
+        <button class="rnd" data-go="${i - 1}" aria-label="Vorheriges Produkt">←</button><button class="rnd" data-go="${i + 1}" aria-label="Nächstes Produkt">→</button></div></div>
+      <div class="art">${it.art.svg}</div>
+      <ul class="idx">${grp.map((g) => `<li><a href="#${g.id}" class="${g === it ? "cur" : ""}">${esc(g.art.wort)}</a></li>`).join("")}</ul>
+      <div class="dash">${grp.map((g) => `<i class="${g === it ? "cur" : ""}"></i>`).join("")}</div></section>`;
+  });
+  // Übersicht
+  html += `<section class="over" id="uebersicht"><h2>Alle <span>${items.length}</span> Produkte<br>auf einen Blick</h2>
+    <div class="cols">${bs.map((b) => `<div style="--c:${b.bg === "#f3eee4" ? "#fff" : b.bg}"><h3>${esc(b.titel)}</h3>${items.filter((i) => i.b === b).map((i) => `<a href="#${i.id}"><b>${i.nr}</b><span>${esc(i.name)}</span></a>`).join("")}</div>`).join("")}</div>
+    <a class="app" href="./"><div><b>Gratis DTW-Lernapp</b>Prüfungsfragen zu jedem Video – für Metall- &amp; Elektroberufe</div><i>→</i></a>
+    <p class="hinweis"><b>Werbung / Affiliate-Links:</b> Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich ändert sich der Preis nicht. Hier steht nur, was in den Videos vorkommt. Preise und Verfügbarkeit laut Amazon zum Zeitpunkt des Kaufs. Abbildungen sind Illustrationen, keine Produktfotos.</p></section>`;
+  const main = document.getElementById("main"); main.innerHTML = html;
+  document.getElementById("navlinks").insertAdjacentHTML("afterbegin", bs.map((b) => `<a class="ar" href="#${first(b).id}">${esc(b.titel.split(" ")[0])}</a>`).join(""));
   if (W.stand) document.getElementById("stand").textContent = "Stand " + W.stand.split("-").reverse().join(".");
-  const areas = document.getElementById("areas"), liste = document.getElementById("liste"), q = document.getElementById("q"), reset = document.getElementById("reset");
-  let bereich = "";
-  areas.innerHTML = BEREICHE.map((b) => { const n = items.filter((i) => i.bereich === b.id).length; if (!n) return "";
-    return `<button class="area" data-b="${b.id}" aria-pressed="false"><span class="ic">${b.icon}</span><b>${esc(b.titel)}</b><small>${n} ${n === 1 ? "Produkt" : "Produkte"}</small></button>`; }).join("");
-  areas.addEventListener("click", (e) => { const a = e.target.closest(".area"); if (!a) return;
-    bereich = bereich === a.dataset.b ? "" : a.dataset.b; zeichne();
-    const bar = document.getElementsByClassName("bar")[0]; window.scrollTo({ top: bar.getBoundingClientRect().top + window.scrollY - 4 }); });
-  reset.addEventListener("click", () => { bereich = ""; q.value = ""; zeichne(); });
-  function zeichne() {
-    Array.from(areas.children).forEach((a) => a.setAttribute("aria-pressed", String(a.dataset.b === bereich)));
-    const t = q.value.trim().toLowerCase();
-    reset.hidden = !bereich && !t;
-    const html = BEREICHE.filter((b) => !bereich || b.id === bereich).map((b) => {
-      const f = items.filter((i) => i.bereich === b.id && (!t || (i.name + " " + i.marke + " " + i.warum + " " + i.videos.join(" ")).toLowerCase().includes(t)));
-      if (!f.length) return "";
-      return `<section class="group" id="${b.id}"><div class="gh"><h2>${esc(b.titel)}</h2><small>${f.length} ${f.length === 1 ? "Produkt" : "Produkte"}</small></div>` +
-        f.map((i) => { const such = i.link.includes("/s?");
-          return `<div class="row"><div class="n">${esc(i.name)}${i.marke ? ` <em>· ${esc(i.marke)}</em>` : ""}</div><div class="w">${esc(i.warum)}</div>` +
-            `<div class="vids">${i.videos.map((v) => `<span class="vid">${esc(v)}</span>`).join("")}</div>` +
-            `<a class="go${such ? " s" : ""}" href="${esc(i.link)}" rel="sponsored noopener" target="_blank">${such ? "Auswahl ansehen" : "Bei Amazon"} ↗</a></div>`; }).join("") + `</section>`;
-    }).join("");
-    liste.innerHTML = html || `<p class="leer">${t ? "Nichts gefunden." : "Hier kommen bald die Werkzeuge aus den Videos."}</p>`;
-  }
-  q.addEventListener("input", zeichne); zeichne();
-  if (location.hash) { const h = decodeURIComponent(location.hash.slice(1));
-    // alte Links mit Video-id (#psa, #mag …) springen zum passenden Bereich
-    if (W.videos.some((v) => v.id === h)) { bereich = bereichVon(h); zeichne(); }
-    const el = document.getElementById(bereich || h); if (el) el.scrollIntoView(); }
+  // Riesenwort an die Breite anpassen
+  const fit = () => document.querySelectorAll("[data-fit]").forEach((el) => { el.style.fontSize = "100px"; const w = el.parentElement.clientWidth * 0.94; el.style.fontSize = Math.min(100 * w / el.scrollWidth, window.innerHeight * 0.32) + "px"; });
+  document.fonts.ready.then(fit); fit(); addEventListener("resize", fit);
+  // Pfeile
+  main.addEventListener("click", (e) => { const b = e.target.closest(".rnd"); if (!b) return; const i = +b.dataset.go;
+    const el = i < 0 ? document.getElementById("start") : i >= items.length ? document.getElementById("uebersicht") : document.getElementById(items[i].id); el.scrollIntoView(); });
+  // Einblenden beim Scrollen
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add("on"); }), { threshold: 0.35 });
+  document.querySelectorAll(".slide").forEach((s) => io.observe(s));
+  // alte Links (#psa, #mag …) springen zum ersten Produkt des Videos
+  if (location.hash) { const h = decodeURIComponent(location.hash.slice(1)); const t = items.find((i) => i.videos.some((v) => v.id === h));
+    const el = document.getElementById(t ? t.id : h); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
 }
 </script>
 </body>
