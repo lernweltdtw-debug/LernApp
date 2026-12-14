@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 58, stand: "2026-12-14", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 59, stand: "2026-12-14", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -82,6 +82,10 @@ window.WISSEN = {
     { t: "Moment am unteren Rücken (vereinfacht)", f: "M = F · r", n: "F = m · g, r = waagrechter Abstand Last ↔ unterer Rücken · Bsp. 20 kg, 0,5 m → ≈ 98 N·m; 0,2 m → ≈ 39 N·m", thema: "heben" },
   ],
   begriffe: [
+    { w: "Rückenspiel (Passfeder)", e: "Luft zwischen Passfederrücken und Nutgrund der Nabe – die Passfeder trägt nur über die Seitenflanken (Formschluss)", thema: "maschine-montieren" },
+    { w: "Pressverband", e: "Nabe mit Übermaß, warm aufgeschoben, schrumpft beim Abkühlen fest – kraftschlüssig, ohne Nut", thema: "maschine-montieren" },
+    { w: "Anziehen über Kreuz", e: "Schrauben im Kreis: 1 → gegenüber → 90° versetzt … in Stufen (≈ 30/60/100 %), dann Kontrollrunde im Kreis mit vollem Drehmoment", thema: "maschine-montieren" },
+    { w: "Abnahmeprotokoll", e: "Probelauf dokumentieren: Lagertemperatur, Geräusche, Schwingungen, nachgeprüfte Riemen und Schrauben", thema: "maschine-montieren" },
     { w: "Drehverfahren (DIN 8589)", e: "Nach Fläche: Rund-, Plan-, Schraub-, Profil-, Formdrehen · dann Richtung: längs oder quer (z. B. Quer-Plandrehen, Quer-Abstechdrehen)", thema: "drehverfahren" },
     { w: "Eckenwinkel ε", e: "Winkel zwischen Haupt- und Nebenschneide, 35–90° · Plattenform V 35, D 55, T 60, C 80, S 90 · so groß wie möglich, so klein wie nötig", thema: "eckenwinkel" },
     { w: "Einstellwinkel κ", e: "Winkel zwischen Hauptschneide und Vorschubrichtung · kleines κ: dünner, breiter Span, aber mehr Passivkraft", thema: "einstellwinkel" },
@@ -1879,6 +1883,43 @@ window.THEMEN = [
         e: "Wirbelsäule unter Last nicht verdrehen – die Richtung ändert man durch Umsetzen der Füße (DGUV)." },
       { q: "Was verlangt die LasthandhabV vom Arbeitgeber zuerst?", a: ["Feste Höchstlast von 25 kg pro Person", "Gefährdende manuelle Handhabung vermeiden – z. B. mit Hilfsmitteln", "Nur eine Unterweisung in Hebetechnik"], r: 1,
         e: "§ 2: Organisation und geeignete Arbeitsmittel (mechanische Ausrüstung) zuerst. Feste kg-Grenzen nennt die Verordnung nicht." },
+    ],
+  },
+  {
+    id: "maschine-montieren", titel: "Maschine montieren & in Betrieb nehmen", icon: "🏗️", kat: "instandhaltung", datum: "2026-12-14", video: "", ap: [2], bild: "img/maschine-montieren.jpg", bereich: "L", berufe: ["IM", "MT", "KM"],
+    fragen: [
+      { q: "Ein Rillenkugellager soll mit festem Sitz auf eine Welle (Innenring fest). Über welchen Teil muss die Montagekraft gehen?", a: ["Über den Innenring", "Über den Außenring", "Über den Käfig"], r: 0,
+        e: "Kraft immer über den Ring mit festem Sitz. Über den Außenring liefe sie durch die Kugeln → Dellen in den Laufbahnen." },
+      { q: "Beim Aufstellen hebt sich die Messuhr an einem Fuß um 0,12 mm, wenn du dessen Schraube löst. Was machst du zuerst?", a: ["Kupplung sofort ausrichten, der Fuß gleicht sich später aus", "Kippfuß beheben – mit einem passenden Blech unter diesem Fuß", "Alle vier Füße mit je fünf dünnen Blechen unterlegen"], r: 1,
+        e: "Erst den Kippfuß (Soft Foot) beseitigen, sonst ist das Gehäuse verspannt und die Ausrichtwerte stimmen nicht. Wenige dicke statt viele dünne Bleche – Blechstapel federn." },
+      { q: "Warum nimmst du unter einen Fuß lieber ein Passblech mit 1,0 mm als fünf Bleche mit je 0,2 mm?", a: ["Fünf Bleche sind teurer", "Dünne Bleche rosten schneller", "Ein Stapel aus vielen Blechen federt und setzt sich – der Fuß steht nicht satt"], r: 2,
+        e: "Jede Fuge im Stapel federt nach. Darum möglichst wenige Bleche (Herstellerangaben nennen oft max. 3–5)." },
+      { q: "Eine Passfeder überträgt das Drehmoment. Welche Flächen tragen?", a: ["Die Seitenflanken", "Rückenfläche oben gegen den Nutgrund der Nabe", "Die runden Stirnseiten"], r: 0,
+        e: "Passfeder = Formschluss über die Seitenflanken. Oben zwischen Passfeder und Nabe bleibt Luft (Rückenspiel)." },
+      { q: "Welche Verbindung ist kraftschlüssig?", a: ["Passfederverbindung", "Pressverband (Nabe aufgeschrumpft)", "Keilwelle"], r: 1,
+        e: "Der Pressverband hält über Reibung durch das Übermaß – kraftschlüssig. Passfeder und Keilwelle sind formschlüssig." },
+      { q: "Ein Wälzlager wird warm aufgezogen. Was gilt laut Herstellern als übliche Obergrenze für die Anwärmtemperatur?", a: ["≈ 80 °C", "≈ 200 °C", "≈ 120 °C"], r: 2,
+        e: "Übliche Herstellerangabe: nicht über ca. 120 °C, sonst kann sich das Gefüge/die Maßhaltigkeit ändern. Temperatur überwachen (Induktionsanwärmgerät)." },
+      { q: "Die Wellen von Motor und Getriebe liegen parallel, aber 0,3 mm in der Höhe versetzt. Welcher Fehler ist das?", a: ["Radialversatz (Parallelversatz)", "Winkelversatz", "Axialversatz"], r: 0,
+        e: "Parallel, aber versetzt = Radial-/Parallelversatz. Schräg zueinander = Winkelversatz. Meist kommt beides zusammen vor." },
+      { q: "Wo wird beim Ausrichten einer Motor-Getriebe-Einheit in der Regel korrigiert?", a: ["Am Getriebe, weil es schwerer ist", "Am Motor – Unterlegbleche für die Höhe, seitlich verschieben", "An der Kupplung durch einen härteren Zahnkranz"], r: 1,
+        e: "Das angetriebene Aggregat bleibt meist fest, der Motor wird bewegt. Zulässige Werte nennt der Kupplungshersteller – je höher die Drehzahl, desto enger." },
+      { q: "Eine elastische Klauenkupplung läuft mit deutlichem Versatz. Was ist die typische Folge?", a: ["Keine – die Kupplung gleicht alles aus", "Nur ein lauteres Geräusch, sonst nichts", "Zusatzkräfte auf Lager und Dichtungen → Wärme, früher Ausfall"], r: 2,
+        e: "Elastische Kupplungen gleichen etwas aus, aber jeder Versatz erzeugt Rückstellkräfte. Lager und Dichtungen werden warm und fallen früher aus." },
+      { q: "Ein neuer Keilriemensatz ist nach Tabelle gespannt. Wann prüfst du die Spannung erneut?", a: ["Nach dem Einlaufen (erste Betriebsstunden)", "Erst bei der Jahresinspektion", "Nie – neue Riemen längen sich nicht"], r: 0,
+        e: "Neue Riemen setzen sich in den ersten Stunden. Hersteller empfehlen Nachspannen nach dem Einlauf (oft nach 0,5–4 h)." },
+      { q: "Von vier Keilriemen eines Satzes ist einer gerissen. Richtiges Vorgehen?", a: ["Nur den gerissenen Riemen ersetzen", "Den ganzen Satz tauschen", "Den Riemen weglassen und die anderen stärker spannen"], r: 1,
+        e: "Alte Riemen sind gelängt. Ein neuer Riemen trägt dann allein die Last. Darum immer den kompletten Satz tauschen." },
+      { q: "Ein Lagerdeckel mit 8 Schrauben (im Kreis 1–8 nummeriert). Welche Reihenfolge ist richtig für den ersten Durchgang?", a: ["1-2-3-4-5-6-7-8", "1-3-5-7-2-4-6-8", "1-5-3-7-2-6-4-8"], r: 2,
+        e: "Über Kreuz: nach 1 die gegenüberliegende 5, dann die um 90° versetzten 3 und 7, dann 2-6-4-8. So wird der Deckel gleichmäßig angezogen." },
+      { q: "Wie ziehst du die Flanschschrauben richtig an?", a: ["Über Kreuz in Stufen (z. B. ≈ 30 % → ≈ 60 % → 100 %), dann Kontrollrunde im Kreis", "Jede Schraube sofort auf 100 %", "Nach Gefühl, danach mit dem Drehmomentschlüssel prüfen"], r: 0,
+        e: "Stufenweise über Kreuz verhindert Verkanten und ungleich gepresste Dichtungen. Die Kontrollrunde im Kreis mit vollem Drehmoment sichert, dass keine Schraube zu locker ist." },
+      { q: "Ein schnell laufendes Lager wird mit Fett ganz vollgepackt. Was passiert im Betrieb?", a: ["Es läuft länger, weil mehr Fett vorhanden ist", "Das Fett wird durchgeknetet (Walkarbeit) → Reibung, das Lager wird heiß", "Nichts, überschüssiges Fett wird sofort herausgedrückt"], r: 1,
+        e: "Zu viel Fett erzeugt Walkwärme. Faustwert für schnell laufende Lager: ≈ ⅓ bis ½ des freien Raums füllen – Herstellerangabe zählt." },
+      { q: "Probelauf: Die Lagertemperatur steigt nach 40 min immer noch gleichmäßig weiter an. Was tust du?", a: ["Weiterlaufen lassen, das pendelt sich irgendwann ein", "Mehr Fett nachpressen", "Abschalten und Ursache suchen (Schmierung, Ausrichtung, Lagersitz)"], r: 2,
+        e: "Normal: Temperatur steigt und pendelt sich ein. Steigt sie immer weiter, stimmt etwas nicht. Mehr Fett kann es sogar verschlimmern." },
+      { q: "Welcher Schritt kommt beim ersten Einschalten einer neu montierten Pumpe zuerst?", a: ["Kurz einschalten und die Drehrichtung prüfen", "Sofort Dauerlauf mit Volllast", "Riemen nachspannen"], r: 0,
+        e: "Erst Tippbetrieb: Drehrichtung prüfen. Eine falsch herum laufende Pumpe fördert nicht richtig und kann beschädigt werden." },
     ],
   },
 ];
