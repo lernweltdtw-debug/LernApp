@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 56, stand: "2026-12-10", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 57, stand: "2026-12-14", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -79,6 +79,7 @@ window.WISSEN = {
     { t: "Kolbenkraft (Druck × Fläche)", f: "F = p · A", n: "p in N/mm² · A in mm² → F in N · 1 bar = 0,1 N/mm² · 6 bar, Ø 50 → ≈ 1.178 N", thema: "druck" },
     { t: "Kreisfläche (Kolben)", f: "A = π · d² / 4", n: "doppelter Durchmesser → vierfache Fläche und Kraft · Ringfläche Rückhub: A = π · (D² − d²) / 4", thema: "druck" },
     { t: "Senktiefe Kegelsenker 90°", f: "t = (D − d) / 2", n: "D Kopf-Ø · d Bohrungs-Ø · bei 90° ist Kegelhöhe = Radiusdifferenz · M10: (20 − 11) / 2 = 4,5 mm", thema: "senken" },
+    { t: "Moment am unteren Rücken (vereinfacht)", f: "M = F · r", n: "F = m · g, r = waagrechter Abstand Last ↔ unterer Rücken · Bsp. 20 kg, 0,5 m → ≈ 98 N·m; 0,2 m → ≈ 39 N·m", thema: "heben" },
   ],
   begriffe: [
     { w: "Drehverfahren (DIN 8589)", e: "Nach Fläche: Rund-, Plan-, Schraub-, Profil-, Formdrehen · dann Richtung: längs oder quer (z. B. Quer-Plandrehen, Quer-Abstechdrehen)", thema: "drehverfahren" },
@@ -226,6 +227,8 @@ window.WISSEN = {
     { w: "Vorspannkraft", e: "Kraft, mit der eine angezogene Schraube die Bauteile zusammenpresst – verhindert Rutschen und Losdrehen.", thema: "schraube-loesen" },
     { w: "Wurzel", e: "Unterste Stelle einer Schweißnaht, wo die Bleche zusammenstoßen.", thema: "bindefehler" },
     { w: "Zugfestigkeit (Rm)", e: "Höchste Spannung, die der Werkstoff aushält – danach reißt er.", thema: "schraube" },
+    { w: "Rückengerechtes Heben", e: "Nah an die Last, Füße hüftbreit, in die Knie, Rücken gerade, gleichmäßig aus den Beinen hoch, nicht verdrehen – mit den Füßen drehen", thema: "heben" },
+    { w: "LasthandhabV § 2", e: "Arbeitgeber vermeidet manuelle Handhabung mit Gefährdung der Lendenwirbelsäule – vorrangig durch Organisation und Hilfsmittel (Hubwagen, Kran, Hebehilfe)", thema: "heben" },
   ],
 };
 window.THEMEN = [
@@ -1859,6 +1862,23 @@ window.THEMEN = [
         e: "Positiver oder neutraler λ lenkt den Span vom Werkstück weg – ideal fürs Schlichten." },
       { q: "Für welche Bearbeitung nimmt man bevorzugt einen positiven Neigungswinkel?", a: ["Schruppen von Schmiedeteilen", "Unterbrochener Schnitt", "Innenbearbeitung"], r: 2,
         e: "Bei der Innenbearbeitung muss der Span aus der Bohrung heraus – positiver λ führt ihn vom Werkstück weg." },
+    ],
+  },
+  {
+    id: "heben", titel: "Heben von Lasten: 3 Fehler", icon: "📦", kat: "sicherheit", datum: "2026-12-14", video: "", ap: [1], bild: "img/heben.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    fragen: [
+      { q: "Azubi hebt mit gestreckten Beinen und rundem Rücken. Welcher Bereich ist laut LasthandhabV besonders gefährdet?", a: ["Halswirbelsäule", "Lendenwirbelsäule", "Kniegelenke"], r: 1,
+        e: "LasthandhabV § 2 nennt ausdrücklich die Gefährdung der Lendenwirbelsäule. Richtig: in die Knie, Rücken gerade." },
+      { q: "Vereinfacht nur die Last: 25 kg, 40 cm waagrecht vom unteren Rücken. Moment?", a: ["≈ 10 N·m", "≈ 98 N·m", "≈ 245 N·m"], r: 1,
+        e: "F = 25 kg · 9,81 m/s² ≈ 245 N; M = 245 N · 0,4 m ≈ 98 N·m. (10 = g vergessen, 245 = r vergessen.)" },
+      { q: "Vereinfacht: Bei 15 kg sollen höchstens 40 N·m am unteren Rücken entstehen. Größter Abstand der Last?", a: ["≈ 20 cm", "≈ 27 cm", "≈ 37 cm"], r: 1,
+        e: "r = M / F = 40 N·m / (15 · 9,81 N) = 40 / 147,2 ≈ 0,27 m." },
+      { q: "Der Hebelarm sinkt von 50 cm auf 20 cm. Was passiert mit dem Moment aus der Last?", a: ["Sinkt um 30 %", "Sinkt auf 40 % (Faktor 2,5 kleiner)", "Sinkt auf 30 %"], r: 1,
+        e: "M ~ r: 20 / 50 = 0,4 → 40 % des Werts, z. B. 98 N·m → 39 N·m. 30 % wäre die Differenz in cm, nicht das Verhältnis." },
+      { q: "Du musst die Kiste 90° zur Seite abstellen. Wie richtig?", a: ["Oberkörper drehen, Füße bleiben stehen", "Mit kleinen Schritten die Füße umsetzen", "Last mit Schwung rüberziehen"], r: 1,
+        e: "Wirbelsäule unter Last nicht verdrehen – die Richtung ändert man durch Umsetzen der Füße (DGUV)." },
+      { q: "Was verlangt die LasthandhabV vom Arbeitgeber zuerst?", a: ["Feste Höchstlast von 25 kg pro Person", "Gefährdende manuelle Handhabung vermeiden – z. B. mit Hilfsmitteln", "Nur eine Unterweisung in Hebetechnik"], r: 1,
+        e: "§ 2: Organisation und geeignete Arbeitsmittel (mechanische Ausrüstung) zuerst. Feste kg-Grenzen nennt die Verordnung nicht." },
     ],
   },
 ];
