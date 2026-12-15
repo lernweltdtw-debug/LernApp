@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 59, stand: "2026-12-14", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 60, stand: "2026-12-15", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,8 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Nahtquerschnitt V-Naht (60°, vereinfacht)", f: "A = t² · tan 30°", n: "ohne Spalt/Steg · t = 20 mm → ≈ 231 mm²", thema: "nahtvorbereitung" },
+    { t: "Nahtquerschnitt X-Naht (60°, vereinfacht)", f: "A = 2 · (t/2)² · tan 30°", n: "halb so viel wie V · t = 20 mm → ≈ 115 mm²", thema: "nahtvorbereitung" },
     { t: "Spanungsdicke (Drehen)", f: "h = f · sin κ", n: "κ = Einstellwinkel · Bsp. f = 0,4 mm, κ = 60° → h ≈ 0,35 mm", thema: "einstellwinkel" },
     { t: "Spanungsbreite (Drehen)", f: "b = a_p / sin κ", n: "Bsp. a_p = 5 mm, κ = 60° → b ≈ 5,77 mm", thema: "einstellwinkel" },
     { t: "Spanungsquerschnitt", f: "A = a_p · f = h · b", n: "unabhängig von κ · Bsp. 5 mm · 0,4 mm = 2 mm²", thema: "einstellwinkel" },
@@ -82,6 +84,9 @@ window.WISSEN = {
     { t: "Moment am unteren Rücken (vereinfacht)", f: "M = F · r", n: "F = m · g, r = waagrechter Abstand Last ↔ unterer Rücken · Bsp. 20 kg, 0,5 m → ≈ 98 N·m; 0,2 m → ≈ 39 N·m", thema: "heben" },
   ],
   begriffe: [
+    { w: "I-Naht", e: "Stumpfnaht ohne Anfasen, Kanten gerade mit kleinem Spalt – Faustregel bis etwa 4 mm Blechdicke.", thema: "nahtvorbereitung" },
+    { w: "V-Naht", e: "Beide Kanten angefast (rund 60° Öffnungswinkel), unten Steg + Spalt, damit die Wurzel durchgeschweißt wird.", thema: "nahtvorbereitung" },
+    { w: "X-Naht (DV-Naht)", e: "Beidseitig angefaste Doppel-V-Naht für dicke Bleche: von oben und unten geschweißt, halb so viel Schweißgut, weniger Winkelverzug.", thema: "nahtvorbereitung" },
     { w: "Rückenspiel (Passfeder)", e: "Luft zwischen Passfederrücken und Nutgrund der Nabe – die Passfeder trägt nur über die Seitenflanken (Formschluss)", thema: "maschine-montieren" },
     { w: "Pressverband", e: "Nabe mit Übermaß, warm aufgeschoben, schrumpft beim Abkühlen fest – kraftschlüssig, ohne Nut", thema: "maschine-montieren" },
     { w: "Anziehen über Kreuz", e: "Schrauben im Kreis: 1 → gegenüber → 90° versetzt … in Stufen (≈ 30/60/100 %), dann Kontrollrunde im Kreis mit vollem Drehmoment", thema: "maschine-montieren" },
@@ -1885,6 +1890,24 @@ window.THEMEN = [
         e: "§ 2: Organisation und geeignete Arbeitsmittel (mechanische Ausrüstung) zuerst. Feste kg-Grenzen nennt die Verordnung nicht." },
     ],
   },
+  {
+    id: "nahtvorbereitung", titel: "Nahtvorbereitung: I-, V-, X-Naht", icon: "🔥", kat: "fuegen", datum: "2026-12-15", video: "", ap: [1, 2], bild: "img/nahtvorbereitung.jpg", bereich: "F", berufe: ["KM", "MB", "IM"],
+    fragen: [
+      { q: "Zwei 12-mm-Bleche werden ohne Anfasen einseitig als I-Naht geschweißt. Welcher Fehler ist zu erwarten?", a: ["Zu hohe Wurzelüberhöhung auf der Rückseite", "Die Wurzel ist nicht durchgeschweißt – unten fehlt die Bindung", "Einbrandkerben nur an der Decklage"], r: 1,
+        e: "Der Lichtbogen schmilzt nur wenige Millimeter tief. Unten bleibt ein Spalt ohne Bindung – dort beginnt unter Last der Riss." },
+      { q: "Bis zu welcher Blechdicke reicht als Faustregel die einseitige I-Naht zum Durchschweißen?", a: ["etwa 8 mm", "etwa 12 mm", "etwa 4 mm"], r: 2,
+        e: "Faustregel: bis etwa 4 mm I-Naht mit kleinem Spalt; darüber anfasen (V-Naht)." },
+      { q: "V-Naht, t = 12 mm, Öffnungswinkel 60°, vereinfacht ohne Spalt und Steg. Wie groß ist der Nahtquerschnitt A?", a: ["≈ 83 mm²", "≈ 42 mm²", "≈ 144 mm²"], r: 0,
+        e: "A = t² · tan 30° = 144 mm² · 0,577 ≈ 83 mm². (42 mm² wäre die X-Naht, 144 mm² = tan vergessen.)" },
+      { q: "Dieselbe Platte (12 mm, 60°) als symmetrische X-Naht, vereinfacht. Wie groß ist A jetzt?", a: ["≈ 83 mm²", "≈ 42 mm²", "≈ 21 mm²"], r: 1,
+        e: "A = 2 · (t/2)² · tan 30° = 2 · 36 mm² · 0,577 ≈ 41,6 mm² – halb so viel Schweißgut wie bei der V-Naht." },
+      { q: "Ein 20-mm-Stoß wird als V-Naht nur von oben geschweißt. Welche Folge ist typisch?", a: ["Kein Verzug, weil die Naht symmetrisch ist", "Nur Längsschrumpfung, die Bleche bleiben eben", "Winkelverzug – die Blechenden ziehen sich zur Nahtseite hoch"], r: 2,
+        e: "Oben ist die Naht breiter und schrumpft stärker als unten → Winkelverzug. Die beidseitige X-Naht gleicht die Schrumpfung teilweise aus." },
+      { q: "Wie heißt die X-Naht nach DIN EN ISO 2553?", a: ["DV-Naht (Doppel-V-Naht)", "DHV-Naht (K-Naht)", "DY-Naht"], r: 0,
+        e: "D = beidseitig. DV-Naht = Doppel-V-Naht, Symbol X. Die K-Naht (DHV) hat nur einseitig angefaste Flanken an einem Blech." },
+      { q: "Wozu lässt man bei der V-Naht unten etwa 2 mm Spalt?", a: ["Damit der Lichtbogen bis zur Wurzel kommt und durchschweißt", "Damit Schlacke nach unten abfließen kann", "Damit weniger Schweißgut gebraucht wird"], r: 0,
+        e: "Spalt + Anfasen geben dem Lichtbogen Zugang zur Wurzel – die Naht wird über die ganze Dicke verbunden." },
+    ] },
   {
     id: "maschine-montieren", titel: "Maschine montieren & in Betrieb nehmen", icon: "🏗️", kat: "instandhaltung", datum: "2026-12-14", video: "", ap: [2], bild: "img/maschine-montieren.jpg", bereich: "L", berufe: ["IM", "MT", "KM"],
     fragen: [
