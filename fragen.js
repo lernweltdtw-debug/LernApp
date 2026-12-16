@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 61, stand: "2026-12-16", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 62, stand: "2026-12-16", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -1898,6 +1898,16 @@ window.THEMEN = [
   {
     id: "stahlherstellung", titel: "Wie entsteht Stahl? + Geschichte", icon: "🏭", kat: "werkstoffe", datum: "2026-12-16", video: "", ap: [1], bild: "img/stahlherstellung.jpg", bereich: "B", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
+      { q: "Eine Bramme ist 8 m lang und 240 mm dick. Sie wird auf 3 mm gewalzt, die Breite bleibt gleich. Wie lang wird das Band?", a: ["80 m","640 m","1920 m"], r: 1,
+        e: "Das Volumen bleibt gleich: 240 mm : 3 mm = 80-mal dünner, also 80-mal länger. 8 m · 80 = 640 m." },
+      { q: "Was geschah beim Puddelverfahren (1784)?", a: ["Flüssiges Roheisen wurde gerührt, damit der Kohlenstoff verbrennt","Schrott wurde mit einem Lichtbogen geschmolzen","Luft wurde durch den Boden in die Schmelze geblasen"], r: 0,
+        e: "Arbeiter rührten das flüssige Roheisen mit Stangen. Der Sauerstoff verbrannte den Kohlenstoff, das Eisen wurde schmiedbar. Luft durch den Boden ist das Bessemer-Verfahren." },
+      { q: "Der Strang verlässt beim Strangguss die Kokille. In welchem Zustand ist er?", a: ["Komplett durcherstarrt","Innen fest, außen flüssig","Außen eine feste Schale, innen noch flüssig"], r: 2,
+        e: "Die wassergekühlte Kupferkokille lässt zuerst die Außenschale erstarren. Der Kern wird erst durch die weitere Kühlung fest." },
+      { q: "Ein Elektrolichtbogenofen braucht grob 400 kWh je Tonne Stahl. Wie viel Strom sind das für 150 t?", a: ["6 MWh","60 MWh","600 MWh"], r: 1,
+        e: "400 kWh/t · 150 t = 60 000 kWh = 60 MWh." },
+      { q: "Was entsteht statt CO₂, wenn Wasserstoff den Sauerstoff aus dem Eisenerz holt?", a: ["Wasser(dampf)","Kohlenmonoxid","Schlacke"], r: 0,
+        e: "Fe₂O₃ + 3 H₂ → 2 Fe + 3 H₂O. Das Eisen bleibt dabei fest und heißt Eisenschwamm." },
       { q: "Warum lässt sich Roheisen aus dem Hochofen nicht schmieden?", a: ["Es enthält zu wenig Kohlenstoff", "Es enthält rund 4 % Kohlenstoff und ist dadurch spröde", "Es enthält zu viel Sauerstoff"], r: 1,
         e: "Der hohe Kohlenstoffgehalt (rund 4 %) macht Roheisen spröde. Erst durch Absenken des Kohlenstoffs entsteht schmiedbarer Stahl." },
       { q: "Was passiert im Konverter chemisch mit dem Kohlenstoff?", a: ["Er wird durch Sauerstoff oxidiert und entweicht als Gas", "Er sinkt als Schlacke auf den Boden", "Er wird durch Kohlenmonoxid reduziert"], r: 0,
