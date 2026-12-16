@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 60, stand: "2026-12-15", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 61, stand: "2026-12-16", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,8 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Reduktion im Hochofen", f: "Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂", n: "Kohlenmonoxid holt den Sauerstoff aus dem Erz", thema: "stahlherstellung" },
+    { t: "Kohlenstoffmasse", f: "m_C = m · C-Gehalt / 100 %", n: "100 t Roheisen · 4 % = 4 t Kohlenstoff", thema: "stahlherstellung" },
     { t: "Nahtquerschnitt V-Naht (60°, vereinfacht)", f: "A = t² · tan 30°", n: "ohne Spalt/Steg · t = 20 mm → ≈ 231 mm²", thema: "nahtvorbereitung" },
     { t: "Nahtquerschnitt X-Naht (60°, vereinfacht)", f: "A = 2 · (t/2)² · tan 30°", n: "halb so viel wie V · t = 20 mm → ≈ 115 mm²", thema: "nahtvorbereitung" },
     { t: "Spanungsdicke (Drehen)", f: "h = f · sin κ", n: "κ = Einstellwinkel · Bsp. f = 0,4 mm, κ = 60° → h ≈ 0,35 mm", thema: "einstellwinkel" },
@@ -84,6 +86,9 @@ window.WISSEN = {
     { t: "Moment am unteren Rücken (vereinfacht)", f: "M = F · r", n: "F = m · g, r = waagrechter Abstand Last ↔ unterer Rücken · Bsp. 20 kg, 0,5 m → ≈ 98 N·m; 0,2 m → ≈ 39 N·m", thema: "heben" },
   ],
   begriffe: [
+    { w: "Roheisen", e: "Flüssiges Eisen aus dem Hochofen mit rund 4 % Kohlenstoff – spröde und nicht schmiedbar.", thema: "stahlherstellung" },
+    { w: "Frischen", e: "Verbrennen des überschüssigen Kohlenstoffs im Roheisen mit Sauerstoff – so wird aus Roheisen Stahl.", thema: "stahlherstellung" },
+    { w: "Luppe", e: "Klumpen aus Eisen und Schlacke aus dem Rennofen, der ausgeschmiedet werden musste.", thema: "stahlherstellung" },
     { w: "I-Naht", e: "Stumpfnaht ohne Anfasen, Kanten gerade mit kleinem Spalt – Faustregel bis etwa 4 mm Blechdicke.", thema: "nahtvorbereitung" },
     { w: "V-Naht", e: "Beide Kanten angefast (rund 60° Öffnungswinkel), unten Steg + Spalt, damit die Wurzel durchgeschweißt wird.", thema: "nahtvorbereitung" },
     { w: "X-Naht (DV-Naht)", e: "Beidseitig angefaste Doppel-V-Naht für dicke Bleche: von oben und unten geschweißt, halb so viel Schweißgut, weniger Winkelverzug.", thema: "nahtvorbereitung" },
@@ -1890,6 +1895,24 @@ window.THEMEN = [
         e: "§ 2: Organisation und geeignete Arbeitsmittel (mechanische Ausrüstung) zuerst. Feste kg-Grenzen nennt die Verordnung nicht." },
     ],
   },
+  {
+    id: "stahlherstellung", titel: "Wie entsteht Stahl? + Geschichte", icon: "🏭", kat: "werkstoffe", datum: "2026-12-16", video: "", ap: [1], bild: "img/stahlherstellung.jpg", bereich: "B", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    fragen: [
+      { q: "Warum lässt sich Roheisen aus dem Hochofen nicht schmieden?", a: ["Es enthält zu wenig Kohlenstoff", "Es enthält rund 4 % Kohlenstoff und ist dadurch spröde", "Es enthält zu viel Sauerstoff"], r: 1,
+        e: "Der hohe Kohlenstoffgehalt (rund 4 %) macht Roheisen spröde. Erst durch Absenken des Kohlenstoffs entsteht schmiedbarer Stahl." },
+      { q: "Was passiert im Konverter chemisch mit dem Kohlenstoff?", a: ["Er wird durch Sauerstoff oxidiert und entweicht als Gas", "Er sinkt als Schlacke auf den Boden", "Er wird durch Kohlenmonoxid reduziert"], r: 0,
+        e: "Der eingeblasene Sauerstoff verbrennt (oxidiert) den Kohlenstoff zu CO/CO₂. Dieser Vorgang heißt Frischen." },
+      { q: "Welcher Stoff holt im Hochofen hauptsächlich den Sauerstoff aus dem Eisenerz?", a: ["Stickstoff", "Kalkstein", "Kohlenmonoxid"], r: 2,
+        e: "Kohlenmonoxid (CO) aus dem Koks reduziert das Erz: Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂." },
+      { q: "200 t Roheisen mit 4,2 % Kohlenstoff: Wie viel Kohlenstoff steckt darin?", a: ["8,4 t", "0,84 t", "4,8 t"], r: 0,
+        e: "200 t · 0,042 = 8,4 t. (0,84 t = Kommafehler.)" },
+      { q: "Aus 100 t Roheisen (4 % C) entsteht Stahl mit 0,2 % C, vereinfacht ohne Schrott. Wie viel Kohlenstoff muss etwa verbrennen?", a: ["≈ 0,2 t", "≈ 3,8 t", "≈ 4,2 t"], r: 1,
+        e: "Vorher 4 t, im Stahl bleiben ≈ 96 t · 0,002 ≈ 0,19 t. Es verbrennen also ≈ 3,8 t." },
+      { q: "Was unterscheidet das LD-Verfahren (Linz, 1952) vom Bessemer-Verfahren (1856)?", a: ["LD bläst Luft von unten, Bessemer Sauerstoff von oben", "LD schmilzt nur Schrott mit Strom", "LD bläst reinen Sauerstoff mit einer Lanze von oben, Bessemer Luft durch den Boden"], r: 2,
+        e: "Bessemer: Luft von unten durch die Schmelze. LD: reiner Sauerstoff aus einer wassergekühlten Lanze von oben, Blasdauer etwa 10–20 min." },
+      { q: "Warum musste die Luppe aus dem Rennofen noch ausgeschmiedet werden?", a: ["Um Kohlenstoff einzubringen", "Um die eingeschlossene Schlacke herauszutreiben", "Um sie zu schmelzen"], r: 1,
+        e: "Im Rennofen wurde das Eisen nicht flüssig. Es blieb ein poröser Klumpen mit Schlacke, die der Schmied heraushämmerte." },
+    ] },
   {
     id: "nahtvorbereitung", titel: "Nahtvorbereitung: I-, V-, X-Naht", icon: "🔥", kat: "fuegen", datum: "2026-12-15", video: "", ap: [1, 2], bild: "img/nahtvorbereitung.jpg", bereich: "F", berufe: ["KM", "MB", "IM"],
     fragen: [
