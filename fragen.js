@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 62, stand: "2026-12-16", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 63, stand: "2026-12-17", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Modellmaß beim Gießen", f: "l₁ = l · 100 % / (100 % − S)", n: "l Werkstückmaß, S Schwindmaß · Stahlguss S ≈ 2 %: 200 mm → 204 mm", thema: "giessen" },
     { t: "Reduktion im Hochofen", f: "Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂", n: "Kohlenmonoxid holt den Sauerstoff aus dem Erz", thema: "stahlherstellung" },
     { t: "Kohlenstoffmasse", f: "m_C = m · C-Gehalt / 100 %", n: "100 t Roheisen · 4 % = 4 t Kohlenstoff", thema: "stahlherstellung" },
     { t: "Nahtquerschnitt V-Naht (60°, vereinfacht)", f: "A = t² · tan 30°", n: "ohne Spalt/Steg · t = 20 mm → ≈ 231 mm²", thema: "nahtvorbereitung" },
@@ -86,6 +87,9 @@ window.WISSEN = {
     { t: "Moment am unteren Rücken (vereinfacht)", f: "M = F · r", n: "F = m · g, r = waagrechter Abstand Last ↔ unterer Rücken · Bsp. 20 kg, 0,5 m → ≈ 98 N·m; 0,2 m → ≈ 39 N·m", thema: "heben" },
   ],
   begriffe: [
+    { w: "Lunker", e: "Hohlraum im Gussteil. Entsteht beim Erstarren, wenn sich das Metall zusammenzieht und keine Schmelze nachfließt.", thema: "giessen" },
+    { w: "Speiser", e: "Schmelzevorrat über dem dicken Querschnitt. Erstarrt zuletzt, liefert Schmelze nach und wird danach abgetrennt.", thema: "giessen" },
+    { w: "Kern (Gießen)", e: "Einlegeteil aus gebundenem Sand, das einen Hohlraum im Gussteil freihält.", thema: "giessen" },
     { w: "Roheisen", e: "Flüssiges Eisen aus dem Hochofen mit rund 4 % Kohlenstoff – spröde und nicht schmiedbar.", thema: "stahlherstellung" },
     { w: "Frischen", e: "Verbrennen des überschüssigen Kohlenstoffs im Roheisen mit Sauerstoff – so wird aus Roheisen Stahl.", thema: "stahlherstellung" },
     { w: "Luppe", e: "Klumpen aus Eisen und Schlacke aus dem Rennofen, der ausgeschmiedet werden musste.", thema: "stahlherstellung" },
@@ -1895,6 +1899,22 @@ window.THEMEN = [
         e: "§ 2: Organisation und geeignete Arbeitsmittel (mechanische Ausrüstung) zuerst. Feste kg-Grenzen nennt die Verordnung nicht." },
     ],
   },
+  {
+    id: "giessen", titel: "So entsteht ein Gussteil (Sandguss)", icon: "🫗", kat: "fertigung", datum: "2026-12-17", video: "", ap: [1], bild: "img/giessen.jpg", bereich: "E", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    fragen: [
+      { q: "Ein Stahlgussteil soll 350 mm lang werden, Schwindmaß 2 %. Wie lang muss das Modell sein?", a: ["343,0 mm", "350,7 mm", "357,1 mm"], r: 2,
+        e: "Modellmaß = 350 mm · 100 / (100 − 2) = 357,1 mm. Das Modell muss größer sein, weil der Stahl beim Abkühlen schwindet." },
+      { q: "Wozu dient der Kern beim Sandguss?", a: ["Er hält einen Hohlraum im Gussteil frei", "Er liefert beim Erstarren flüssigen Stahl nach", "Er verdichtet den Formsand"], r: 0,
+        e: "Der Kern besteht aus gebundenem Sand. Wo er steht, kann keine Schmelze hin, dort entsteht z. B. die Bohrung. Nachspeisen ist Aufgabe des Speisers." },
+      { q: "Im dicken Flansch eines Stahlgussteils steckt nach dem Aufsägen ein Hohlraum. Was ist die wahrscheinlichste Ursache?", a: ["Das Modell war 2 % zu groß", "Beim Erstarren konnte keine Schmelze nachfließen", "Der Kern war zu lang"], r: 1,
+        e: "Dicke Querschnitte erstarren zuletzt. Zieht sich der Stahl zusammen und fehlt Nachschub, bleibt ein Lunker. Abhilfe: Speiser über dem dicken Querschnitt." },
+      { q: "Wann muss ein Speiser erstarren, damit er wirkt?", a: ["Vor dem Gussteil", "Gleichzeitig mit den dünnen Wänden", "Nach dem Gussteil"], r: 2,
+        e: "Nur solange der Speiser flüssig ist, kann er Schmelze nachliefern. Der Lunker entsteht dann im Speiser, und der wird abgetrennt." },
+      { q: "Was gilt beim Sandguss mit Holz- oder Kunststoffmodell?", a: ["Modell und Form werden beide nur einmal benutzt", "Die Form ist nach dem Guss verloren, das Modell ist wiederverwendbar", "Die Form ist wiederverwendbar, das Modell schmilzt"], r: 1,
+        e: "Die Sandform wird beim Auspacken zerstört (verlorene Form). Das Modell wird vor dem Gießen herausgenommen und kann wieder eingeformt werden (Dauermodell)." },
+      { q: "Ein Modell für Stahlguss (2 % Schwindung) ist 360 mm lang. Wie lang wird das Gussteil ungefähr?", a: ["352,8 mm", "358,0 mm", "367,3 mm"], r: 0,
+        e: "Umkehraufgabe: 360 mm · (1 − 0,02) = 352,8 mm. Wer 367,3 mm wählt, hat in die falsche Richtung gerechnet." },
+    ] },
   {
     id: "stahlherstellung", titel: "Wie entsteht Stahl? + Geschichte", icon: "🏭", kat: "werkstoffe", datum: "2026-12-16", video: "", ap: [1], bild: "img/stahlherstellung.jpg", bereich: "B", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
