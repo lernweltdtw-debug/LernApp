@@ -81,6 +81,22 @@ nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav .links:
 .cols a b{font:800 18px Barlow,sans-serif;color:#7d8794;min-width:26px}
 .cols a span{font-weight:700}
 .cols a:hover span{color:var(--y)}
+.over h2.klein{font-size:clamp(34px,5vw,60px);margin-top:70px;scroll-margin-top:84px}
+.such{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px;align-items:center}
+.such input{flex:1 1 260px;font:700 16px Inter,sans-serif;color:#fff;background:#20252b;border:2px solid #39414b;border-radius:999px;padding:12px 18px}
+.such input::placeholder{color:#9aa4b1}.such input:focus{outline:none;border-color:var(--y)}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.filt button{all:unset;cursor:pointer;font:800 14px Barlow,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:8px 13px;border-radius:999px;border:1.5px solid #39414b}
+.filt button[aria-pressed=true]{background:var(--y);color:var(--ink);border-color:var(--y)}
+.filt button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mgrp h3{font:800 22px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:30px 0 10px;color:var(--y)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.mk{display:flex;flex-direction:column;gap:3px;text-decoration:none;background:#20252b;border-radius:14px;padding:13px 15px;border:1.5px solid transparent}
+.mk:hover,.mk:focus-visible{border-color:var(--y);outline:none}
+.mk b{font:700 15px/1.3 Inter,sans-serif}.mk small{font-size:12.5px;color:#9aa4b1}.mk p{margin:2px 0 6px;font-size:13.5px;color:#cfd6de}
+.mk em{margin-top:auto;font:800 14px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--y)}
+.leer{color:#cfd6de;margin:22px 0}
+[hidden]{display:none!important}
 .app{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:40px;padding:20px 22px;border-radius:20px;background:var(--y);color:var(--ink);text-decoration:none}
 .app b{display:block;font:800 26px Barlow,sans-serif;text-transform:uppercase}
 .app i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font:800 24px Barlow,sans-serif;flex:none}
@@ -155,6 +171,8 @@ footer a{color:var(--y)}
   }));
   items.sort((a, b) => BEREICHE.indexOf(a.b) - BEREICHE.indexOf(b.b));
   items.forEach((it, i) => { it.nr = String(i + 1).padStart(2, "0"); it.id = "p" + it.nr; });
+  const mehr = (W.mehr || []).map((g) => ({ ...g, produkte: g.produkte.filter((p) => ok(p.link)) })).filter((g) => g.produkte.length);
+  const nMehr = mehr.reduce((a, g) => a + g.produkte.length, 0);
   const N = String(items.length).padStart(2, "0");
   const bs = BEREICHE.filter((b) => items.some((i) => i.b === b));
   const first = (b) => items.find((i) => i.b === b);
@@ -162,8 +180,8 @@ footer a{color:var(--y)}
   // Intro
   let html = `<section class="slide intro on" id="start"><div class="txt"><div class="kick">DieTechnikerWelt · @dietechnikerwelt</div>
     <h1>Werkzeug aus<br><span>den Videos</span></h1>
-    <p class="lead">${items.length} Produkte aus ${W.videos.filter((v) => v.produkte.some((p) => ok(p.link))).length} Videos – jedes mit dem passenden Video. Wähl einen Bereich oder scroll einfach durch.</p>
-    <div class="chips">${bs.map((b) => `<a href="#${first(b).id}" style="--c:${b.bg === "#f3eee4" ? "#141414" : b.bg};${b.bg === "#ffc21a" ? "color:#141414" : ""}">${esc(b.titel)}<span>${items.filter((i) => i.b === b).length}</span></a>`).join("")}</div>
+    <p class="lead">${items.length} Produkte aus ${W.videos.filter((v) => v.produkte.some((p) => ok(p.link))).length} Videos – jedes mit dem passenden Video.${nMehr ? ` Dazu ${nMehr} weitere Werkzeuge, Bücher und Hilfsmittel für die Ausbildung.` : ""}</p>
+    <div class="chips">${bs.map((b) => `<a href="#${first(b).id}" style="--c:${b.bg === "#f3eee4" ? "#141414" : b.bg};${b.bg === "#ffc21a" ? "color:#141414" : ""}">${esc(b.titel)}<span>${items.filter((i) => i.b === b).length}</span></a>`).join("")}${nMehr ? `<a href="#mehr" style="--c:#141414">Alles durchsuchen<span>${items.length + nMehr}</span></a>` : ""}</div>
     <div class="scrollhint">↓ Scrollen</div></div>
     <div class="giant" data-fit>Werkzeug</div>${nut("70%", "22%", 54, "#ffc21a", 0)}${nut("84%", "48%", 36, "#e3342a", 1.5)}${nut("62%", "58%", 28, "#1f5fd6", 3)}</section>`;
   // Produkt-Szenen
@@ -180,13 +198,26 @@ footer a{color:var(--y)}
       <div class="dash">${grp.map((g) => `<i class="${g === it ? "cur" : ""}"></i>`).join("")}</div></section>`;
   });
   // Übersicht
-  html += `<section class="over" id="uebersicht"><h2>Alle <span>${items.length}</span> Produkte<br>auf einen Blick</h2>
+  html += `<section class="over" id="uebersicht"><h2><span>${items.length}</span> Produkte<br>aus den Videos</h2>
     <div class="cols">${bs.map((b) => `<div style="--c:${b.bg === "#f3eee4" ? "#fff" : b.bg}"><h3>${esc(b.titel)}</h3>${items.filter((i) => i.b === b).map((i) => `<a href="#${i.id}"><b>${i.nr}</b><span>${esc(i.name)}</span></a>`).join("")}</div>`).join("")}</div>
+    ${nMehr ? `<h2 class="klein" id="mehr"><span>${nMehr}</span> weitere fürs Fachgebiet</h2>
+    <p class="hinweis" style="margin:10px 0 0">Werbung: Alle Links hier sind Amazon-Affiliate-Links.</p>
+    <div class="such"><input id="q" type="search" placeholder="Suchen, z. B. Messuhr oder Knipex" aria-label="Produkte durchsuchen" autocomplete="off"></div>
+    <div class="filt" id="filt"><button data-g="" aria-pressed="true">Alle</button>${mehr.map((g) => `<button data-g="${esc(g.id)}" aria-pressed="false">${esc(g.titel)}</button>`).join("")}</div>
+    ${mehr.map((g) => `<div class="mgrp" data-g="${esc(g.id)}"><h3>${esc(g.titel)}</h3><div class="mgrid">${g.produkte.map((p) => { const m = p.name.match(/^(.*?)\s*\(([^()]*)\)\s*$/); return `<a class="mk" href="${esc(p.link)}" rel="sponsored noopener" target="_blank" data-t="${esc((p.name + " " + p.warum + " " + g.titel).toLowerCase())}"><b>${esc(m ? m[1] : p.name)}</b>${m ? `<small>${esc(m[2])}</small>` : ""}<p>${esc(p.warum)}</p><em>Bei Amazon ansehen ↗</em></a>`; }).join("")}</div></div>`).join("")}
+    <p class="leer" id="leer" hidden>Dazu ist hier nichts dabei. Probier ein anderes Wort.</p>` : ""}
     <a class="app" href="./"><div><b>Gratis DTW-Lernapp</b>Prüfungsfragen zu jedem Video – für Metall- &amp; Elektroberufe</div><i>→</i></a>
-    <p class="hinweis"><b>Werbung / Affiliate-Links:</b> Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich ändert sich der Preis nicht. Hier steht nur, was in den Videos vorkommt. Preise und Verfügbarkeit laut Amazon zum Zeitpunkt des Kaufs. Abbildungen sind Illustrationen, keine Produktfotos.</p></section>`;
+    <p class="hinweis"><b>Werbung / Affiliate-Links:</b> Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Für dich ändert sich der Preis nicht. Oben stehen Produkte zu den Videos, darunter weitere zum Fachgebiet. Die Auswahl ist kein Test und keine Kaufberatung. Preise und Verfügbarkeit laut Amazon zum Zeitpunkt des Kaufs. Abbildungen sind Illustrationen, keine Produktfotos.</p></section>`;
   const main = document.getElementById("main"); main.innerHTML = html;
   document.getElementById("navlinks").insertAdjacentHTML("afterbegin", bs.map((b) => `<a class="ar" href="#${first(b).id}">${esc(b.titel.split(" ")[0])}</a>`).join(""));
   if (W.stand) document.getElementById("stand").textContent = "Stand " + W.stand.split("-").reverse().join(".");
+  // Suche und Filter
+  const q = document.getElementById("q");
+  if (q) { let g = ""; const filter = () => { const w = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean); let n = 0;
+      document.querySelectorAll(".mgrp").forEach((el) => { let k = 0; el.querySelectorAll(".mk").forEach((a) => { const da = (!g || el.dataset.g === g) && w.every((x) => a.dataset.t.includes(x)); a.hidden = !da; if (da) k++; }); el.hidden = !k; n += k; });
+      document.getElementById("leer").hidden = n > 0; };
+    q.addEventListener("input", filter);
+    document.getElementById("filt").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; g = b.dataset.g; document.querySelectorAll("#filt button").forEach((x) => x.setAttribute("aria-pressed", x === b)); filter(); }); }
   // Riesenwort an die Breite anpassen
   const fit = () => document.querySelectorAll("[data-fit]").forEach((el) => { el.style.fontSize = "100px"; const w = el.parentElement.clientWidth * 0.94; el.style.fontSize = Math.min(100 * w / el.scrollWidth, window.innerHeight * 0.32) + "px"; });
   document.fonts.ready.then(fit); fit(); addEventListener("resize", fit);
