@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 64, stand: "2026-12-17", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 65, stand: "2026-12-18", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 window.WISSEN = {
   formeln: [
     { t: "Modellmaß beim Gießen", f: "l₁ = l · 100 % / (100 % − S)", n: "l Werkstückmaß, S Schwindmaß · Stahlguss S ≈ 2 %: 200 mm → 204 mm", thema: "giessen" },
+    { t: "Volumenkonstanz (Stauchen)", f: "V = A₀ · l₀ = A₁ · l₁", n: "Volumen bleibt gleich · Drahtlänge l = V / (π · r²) · Kopf 1 419 mm³, Ø 9 → 22,3 mm", thema: "schraube-herstellen" },
     { t: "Reduktion im Hochofen", f: "Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂", n: "Kohlenmonoxid holt den Sauerstoff aus dem Erz", thema: "stahlherstellung" },
     { t: "Kohlenstoffmasse", f: "m_C = m · C-Gehalt / 100 %", n: "100 t Roheisen · 4 % = 4 t Kohlenstoff", thema: "stahlherstellung" },
     { t: "Nahtquerschnitt V-Naht (60°, vereinfacht)", f: "A = t² · tan 30°", n: "ohne Spalt/Steg · t = 20 mm → ≈ 231 mm²", thema: "nahtvorbereitung" },
@@ -88,6 +89,9 @@ window.WISSEN = {
   ],
   begriffe: [
     { w: "Lunker", e: "Hohlraum im Gussteil. Entsteht beim Erstarren, wenn sich das Metall zusammenzieht und keine Schmelze nachfließt.", thema: "giessen" },
+    { w: "Gewinderollen", e: "Spanloses Herstellen eines Gewindes durch Kaltumformung: Der Rohling rollt zwischen profilierten Backen, der Stahl wird verdrängt.", thema: "schraube-herstellen" },
+    { w: "Faserverlauf", e: "Ausrichtung des Gefüges im Bauteil. Beim Gewindeschneiden durchtrennt, beim Gewinderollen folgt er der Kontur.", thema: "schraube-herstellen" },
+    { w: "Vergüten", e: "Härten (Erwärmen + Abschrecken) und anschließendes Anlassen: hohe Festigkeit bei guter Zähigkeit.", thema: "schraube-herstellen" },
     { w: "Speiser", e: "Schmelzevorrat über dem dicken Querschnitt. Erstarrt zuletzt, liefert Schmelze nach und wird danach abgetrennt.", thema: "giessen" },
     { w: "Kern (Gießen)", e: "Einlegeteil aus gebundenem Sand, das einen Hohlraum im Gussteil freihält.", thema: "giessen" },
     { w: "Roheisen", e: "Flüssiges Eisen aus dem Hochofen mit rund 4 % Kohlenstoff – spröde und nicht schmiedbar.", thema: "stahlherstellung" },
@@ -1899,6 +1903,22 @@ window.THEMEN = [
         e: "§ 2: Organisation und geeignete Arbeitsmittel (mechanische Ausrüstung) zuerst. Feste kg-Grenzen nennt die Verordnung nicht." },
     ],
   },
+  {
+    id: "schraube-herstellen", titel: "So entsteht eine Schraube (Kaltstauchen, Gewinderollen)", icon: "🔩", kat: "fertigung", datum: "2026-12-18", video: "", ap: [1], bild: "img/schraube-herstellen.jpg", bereich: "E", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    fragen: [
+      { q: "Wie wird das Gewinde einer Serien-Sechskantschraube meist hergestellt?", a: ["Gedreht auf der CNC-Drehmaschine", "Gerollt zwischen zwei Gewindewalzbacken", "Mit dem Schneideisen geschnitten"], r: 1,
+        e: "Serienschrauben werden kalt umgeformt: Draht abscheren, Kopf stauchen, Gewinde rollen. Beim Rollen wird der Stahl verdrängt, es fallen keine Späne." },
+      { q: "Ein M10-Regelgewinde (P = 1,5 mm) soll gerollt werden. Welcher Rohlingsdurchmesser passt ungefähr?", a: ["10,0 mm", "9,0 mm", "8,2 mm"], r: 1,
+        e: "Beim Rollen wird Werkstoff aus den Tälern in die Spitzen verdrängt. Der Rohling liegt etwa beim Flankendurchmesser: d₂ = 10 − 0,6495 · 1,5 ≈ 9,03 mm. 8,2 mm wäre der Kerndurchmesser." },
+      { q: "Der Sechskantkopf einer Schraube braucht 1 419 mm³ Stahl. Wie viel Draht mit Ø 9 mm muss dafür gestaucht werden?", a: ["22,3 mm", "18,1 mm", "5,6 mm"], r: 0,
+        e: "Beim Stauchen bleibt das Volumen gleich: l = V / (π · r²) = 1 419 / (π · 4,5²) ≈ 22,3 mm. 5,6 mm entsteht, wenn man d statt r einsetzt, 18,1 mm mit Ø 10 statt Ø 9." },
+      { q: "Warum ist ein gerolltes Gewinde in der Regel fester als ein geschnittenes?", a: ["Weil es mehr Gewindegänge hat", "Weil der Faserverlauf nicht durchtrennt wird, sondern der Kontur folgt", "Weil beim Rollen der Stahl erhitzt und gehärtet wird"], r: 1,
+        e: "Beim Schneiden werden die Fasern im Gewindegrund durchtrennt. Beim Rollen werden sie verdrängt und laufen um die Gewindegänge herum. Das Rollen ist eine Kaltumformung, ohne Erhitzen." },
+      { q: "Was gehört zum Vergüten einer Schraube der Festigkeitsklasse 8.8?", a: ["Härten mit Abschrecken, danach Anlassen", "Normalglühen, danach Verzinken", "Anlassen, danach Abschrecken in Wasser"], r: 0,
+        e: "Vergüten = Härten (Erwärmen und Abschrecken) plus Anlassen. Erst so erreicht eine 8.8 ihre Mindestzugfestigkeit von 800 N/mm² bei ausreichender Zähigkeit." },
+      { q: "In welcher Reihenfolge wird eine 8.8-Schraube in der Regel gefertigt?", a: ["Gewinde rollen → Kopf stauchen → Vergüten", "Kopf stauchen → Vergüten → Gewinde rollen", "Kopf stauchen → Gewinde rollen → Vergüten"], r: 2,
+        e: "Üblich: Draht abscheren, Kopf stauchen, Gewinde rollen, dann vergüten und beschichten. Wird das Gewinde erst nach dem Vergüten gerollt, heißt es „schlussgerollt“ (Sonderfall)." },
+    ] },
   {
     id: "giessen", titel: "So entsteht ein Gussteil (Sandguss)", icon: "🫗", kat: "fertigung", datum: "2026-12-17", video: "", ap: [1], bild: "img/giessen.jpg", bereich: "E", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
