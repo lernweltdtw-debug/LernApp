@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 65, stand: "2026-12-18", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 66, stand: "2026-12-20", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 window.WISSEN = {
   formeln: [
     { t: "Modellmaß beim Gießen", f: "l₁ = l · 100 % / (100 % − S)", n: "l Werkstückmaß, S Schwindmaß · Stahlguss S ≈ 2 %: 200 mm → 204 mm", thema: "giessen" },
+    { t: "Rundlaufabweichung", f: "Δ = M_max − M_min · bei reinem Versatz: Δ = 2 · e", n: "+0,018 / −0,012 → 0,030 mm > 0,02 → Ausschuss · e 0,015 → 0,030", thema: "rundlauf" },
     { t: "Volumenkonstanz (Stauchen)", f: "V = A₀ · l₀ = A₁ · l₁", n: "Volumen bleibt gleich · Drahtlänge l = V / (π · r²) · Kopf 1 419 mm³, Ø 9 → 22,3 mm", thema: "schraube-herstellen" },
     { t: "Reduktion im Hochofen", f: "Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂", n: "Kohlenmonoxid holt den Sauerstoff aus dem Erz", thema: "stahlherstellung" },
     { t: "Kohlenstoffmasse", f: "m_C = m · C-Gehalt / 100 %", n: "100 t Roheisen · 4 % = 4 t Kohlenstoff", thema: "stahlherstellung" },
@@ -89,6 +90,9 @@ window.WISSEN = {
   ],
   begriffe: [
     { w: "Lunker", e: "Hohlraum im Gussteil. Entsteht beim Erstarren, wenn sich das Metall zusammenzieht und keine Schmelze nachfließt.", thema: "giessen" },
+    { w: "Rundlauf", e: "Lauftoleranz: Bei einer Umdrehung um die Bezugsachse darf die Messuhr höchstens t ausschlagen. Erfasst Form- und Lagefehler zusammen.", thema: "rundlauf" },
+    { w: "Bezug A-B", e: "Gemeinsame Bezugsachse aus zwei Bezugselementen, z. B. den beiden Lagersitzen einer Welle.", thema: "rundlauf" },
+    { w: "Rundheit", e: "Formtoleranz ohne Bezug: Der Querschnitt liegt zwischen zwei konzentrischen Kreisen mit Abstand t.", thema: "rundlauf" },
     { w: "Gewinderollen", e: "Spanloses Herstellen eines Gewindes durch Kaltumformung: Der Rohling rollt zwischen profilierten Backen, der Stahl wird verdrängt.", thema: "schraube-herstellen" },
     { w: "Faserverlauf", e: "Ausrichtung des Gefüges im Bauteil. Beim Gewindeschneiden durchtrennt, beim Gewinderollen folgt er der Kontur.", thema: "schraube-herstellen" },
     { w: "Vergüten", e: "Härten (Erwärmen + Abschrecken) und anschließendes Anlassen: hohe Festigkeit bei guter Zähigkeit.", thema: "schraube-herstellen" },
@@ -1903,6 +1907,22 @@ window.THEMEN = [
         e: "§ 2: Organisation und geeignete Arbeitsmittel (mechanische Ausrüstung) zuerst. Feste kg-Grenzen nennt die Verordnung nicht." },
     ],
   },
+  {
+    id: "rundlauf", titel: "Rundlauf: Maß stimmt – trotzdem Ausschuss", icon: "🎯", kat: "pruefen", datum: "2026-12-20", video: "", ap: [2], bild: "img/rundlauf.jpg", bereich: "N", berufe: ["IM", "ZM", "MT"],
+    fragen: [
+      { q: "Rundlauf 0,02 zu A-B. Die Messuhr zeigt bei einer Umdrehung +0,018 mm und −0,012 mm. Ergebnis?", a: ["0,030 mm – Ausschuss", "0,018 mm – in Ordnung", "0,006 mm – in Ordnung"], r: 0,
+        e: "Rundlaufabweichung = größter − kleinster Wert = 0,018 − (−0,012) = 0,030 mm > 0,02 mm → Ausschuss. 0,006 wäre die Summe mit falschem Vorzeichen." },
+      { q: "Ein sonst runder Sitz liegt 0,012 mm neben der Bezugsachse. Was zeigt die Messuhr als Rundlaufabweichung?", a: ["0,006 mm", "0,012 mm", "0,024 mm"], r: 2,
+        e: "Eine halbe Umdrehung liegen +e und −e auseinander: Rundlauf = 2 · e = 2 · 0,012 = 0,024 mm." },
+      { q: "Rundlauf 0,02 zu A-B. Wie weit darf ein ansonsten perfekt runder Sitz höchstens neben der Achse liegen?", a: ["0,04 mm", "0,01 mm", "0,02 mm"], r: 1,
+        e: "Umkehr: 2 · e ≤ 0,02 mm → e ≤ 0,01 mm. Typischer Fehler: t direkt als zulässigen Versatz nehmen." },
+      { q: "Was bedeutet der Bezug „A-B“ im Toleranzrahmen?", a: ["Die gemeinsame Achse der Bezugselemente A und B (z. B. beide Lagersitze)", "Erst an A messen, dann an B", "Abstand von A nach B"], r: 0,
+        e: "A-B ist ein gemeinsamer Bezug: die Achse, die beide Bezugselemente zusammen bilden. Um sie muss das Teil beim Prüfen drehen – z. B. zwischen Spitzen." },
+      { q: "Welche Toleranz braucht KEINEN Bezug?", a: ["Rundlauf", "Rundheit", "Koaxialität"], r: 1,
+        e: "Rundheit ist eine Formtoleranz und gilt für sich allein. Rundlauf (Lauftoleranz) und Koaxialität (Ortstoleranz) brauchen eine Bezugsachse." },
+      { q: "Wie sieht die Toleranzzone beim Rundlauf aus (je Querschnitt)?", a: ["Kreisring zwischen zwei konzentrischen Kreisen mit Abstand t, Mitte auf der Bezugsachse", "Zylinder mit Durchmesser t um die Achse", "Zwei parallele Ebenen im Abstand t"], r: 0,
+        e: "In jeder Querschnittsebene liegt das Profil zwischen zwei Kreisen um die Bezugsachse mit radialem Abstand t (DIN EN ISO 1101)." },
+    ] },
   {
     id: "schraube-herstellen", titel: "So entsteht eine Schraube (Kaltstauchen, Gewinderollen)", icon: "🔩", kat: "fertigung", datum: "2026-12-18", video: "", ap: [1], bild: "img/schraube-herstellen.jpg", bereich: "E", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
