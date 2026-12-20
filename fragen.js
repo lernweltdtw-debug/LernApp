@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 66, stand: "2026-12-20", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 67, stand: "2026-12-20", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 window.WISSEN = {
   formeln: [
     { t: "Modellmaß beim Gießen", f: "l₁ = l · 100 % / (100 % − S)", n: "l Werkstückmaß, S Schwindmaß · Stahlguss S ≈ 2 %: 200 mm → 204 mm", thema: "giessen" },
+    { t: "Achsabstand Stirnräder", f: "a = m · (z₁ + z₂) / 2  (Nullräder)", n: "m 3, z 20 + 40 → a = 90 mm", thema: "tragbild" },
     { t: "Rundlaufabweichung", f: "Δ = M_max − M_min · bei reinem Versatz: Δ = 2 · e", n: "+0,018 / −0,012 → 0,030 mm > 0,02 → Ausschuss · e 0,015 → 0,030", thema: "rundlauf" },
     { t: "Volumenkonstanz (Stauchen)", f: "V = A₀ · l₀ = A₁ · l₁", n: "Volumen bleibt gleich · Drahtlänge l = V / (π · r²) · Kopf 1 419 mm³, Ø 9 → 22,3 mm", thema: "schraube-herstellen" },
     { t: "Reduktion im Hochofen", f: "Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂", n: "Kohlenmonoxid holt den Sauerstoff aus dem Erz", thema: "stahlherstellung" },
@@ -90,6 +91,8 @@ window.WISSEN = {
   ],
   begriffe: [
     { w: "Lunker", e: "Hohlraum im Gussteil. Entsteht beim Erstarren, wenn sich das Metall zusammenzieht und keine Schmelze nachfließt.", thema: "giessen" },
+    { w: "Tragbild", e: "Abdruck der Berührfläche auf der Zahnflanke (Tuschierpaste). Gut: mittig über fast die ganze Breite. Kopf = a zu groß, Fuß = a zu klein, eine Seite = Wellen nicht parallel.", thema: "tragbild" },
+    { w: "Tuschierpaste", e: "Dünne Farbpaste (meist blau) zum Sichtbarmachen von Berührstellen, z. B. beim Tragbild von Zahnrädern.", thema: "tragbild" },
     { w: "Rundlauf", e: "Lauftoleranz: Bei einer Umdrehung um die Bezugsachse darf die Messuhr höchstens t ausschlagen. Erfasst Form- und Lagefehler zusammen.", thema: "rundlauf" },
     { w: "Bezug A-B", e: "Gemeinsame Bezugsachse aus zwei Bezugselementen, z. B. den beiden Lagersitzen einer Welle.", thema: "rundlauf" },
     { w: "Rundheit", e: "Formtoleranz ohne Bezug: Der Querschnitt liegt zwischen zwei konzentrischen Kreisen mit Abstand t.", thema: "rundlauf" },
@@ -1922,6 +1925,22 @@ window.THEMEN = [
         e: "Rundheit ist eine Formtoleranz und gilt für sich allein. Rundlauf (Lauftoleranz) und Koaxialität (Ortstoleranz) brauchen eine Bezugsachse." },
       { q: "Wie sieht die Toleranzzone beim Rundlauf aus (je Querschnitt)?", a: ["Kreisring zwischen zwei konzentrischen Kreisen mit Abstand t, Mitte auf der Bezugsachse", "Zylinder mit Durchmesser t um die Achse", "Zwei parallele Ebenen im Abstand t"], r: 0,
         e: "In jeder Querschnittsebene liegt das Profil zwischen zwei Kreisen um die Bezugsachse mit radialem Abstand t (DIN EN ISO 1101)." },
+    ] },
+  {
+    id: "tragbild", titel: "Tragbild: blaue Flecken verraten den Montagefehler", icon: "⚙️", kat: "elemente", datum: "2026-12-20", video: "", ap: [2], bild: "img/tragbild.jpg", bereich: "O", berufe: ["IM", "MT"],
+    fragen: [
+      { q: "Nach dem Durchdrehen liegt das Tragbild am Gegenrad nur am Zahnkopf. Was ist die wahrscheinliche Ursache?", a: ["Achsabstand zu klein", "Achsabstand zu groß", "Wellen nicht parallel"], r: 1,
+        e: "Tragbild nur am Kopf: Die Zähne greifen zu flach – der Achsabstand ist zu groß (Bruchgefahr). Zu kleiner Achsabstand zeigt sich am Zahnfuß." },
+      { q: "Das Tragbild liegt mittig in der Höhe, aber nur auf einem Drittel der Zahnbreite an einer Stirnseite. Ursache?", a: ["Achsabstand zu groß", "Tuschierpaste zu dick aufgetragen", "Wellen stehen nicht parallel"], r: 2,
+        e: "Einseitiges Tragbild über die Breite = Achsen verkantet (nicht parallel). Eine Kante trägt allein und verschleißt stark." },
+      { q: "Stirnradpaar (Nullräder): m = 4 mm, z₁ = 18, z₂ = 45. Wie groß ist der Soll-Achsabstand?", a: ["126 mm", "252 mm", "90 mm"], r: 0,
+        e: "a = m · (z₁ + z₂) / 2 = 4 · 63 / 2 = 126 mm. 252 mm: „/2“ vergessen. 90 mm: nur m · z₂ / 2 gerechnet." },
+      { q: "Gehäuse mit a = 105 mm, Ritzel m = 2,5 mm mit z₁ = 22. Welche Zähnezahl braucht das Rad (Nullräder)?", a: ["84", "42", "62"], r: 2,
+        e: "z₁ + z₂ = 2a / m = 210 / 2,5 = 84 → z₂ = 84 − 22 = 62. 84 ist die Summe, 42 = a / m (Faktor 2 vergessen)." },
+      { q: "Das Tragbild sitzt nur am Zahnfuß. Was bedeutet das?", a: ["Achsabstand zu klein – die Zähne greifen zu tief", "Achsabstand zu groß – die Zähne greifen zu flach", "Alles in Ordnung, der Fuß trägt immer"], r: 0,
+        e: "Fuß = zu tief im Eingriff = Achsabstand zu klein. Kopf = zu flach = Achsabstand zu groß. Gut ist mittig über fast die ganze Breite." },
+      { q: "Warum wird die Tuschierpaste nur dünn aufgetragen?", a: ["Damit sie schneller trocknet", "Eine dicke Schicht färbt auch Stellen mit kleinem Spalt – das Tragbild wird verfälscht", "Damit die Zahnflanke nicht anläuft"], r: 1,
+        e: "Die Paste überträgt sich überall, wo der Spalt kleiner als die Schichtdicke ist. Zu dick = Tragbild erscheint größer als die echte Berührfläche." },
     ] },
   {
     id: "schraube-herstellen", titel: "So entsteht eine Schraube (Kaltstauchen, Gewinderollen)", icon: "🔩", kat: "fertigung", datum: "2026-12-18", video: "", ap: [1], bild: "img/schraube-herstellen.jpg", bereich: "E", berufe: ["IM", "ZM", "MT", "KM", "MB"],
