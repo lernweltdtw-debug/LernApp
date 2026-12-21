@@ -2,8 +2,11 @@
 (function () {
   "use strict";
   const META = window.META || { version: 1, stand: "" };
-  const T = window.THEMEN || [];
-  const W = window.WISSEN || { formeln: [], begriffe: [] };
+  const TA = window.THEMEN || [];
+  const WA = window.WISSEN || { formeln: [], begriffe: [] };
+  let T = TA, W = WA;   // T/W = nach Ausbildungsberuf gefiltert (applyBeruf)
+  const BERUFE = [["IM", "Industriemechaniker/in", "🔧"], ["ZM", "Zerspanungsmechaniker/in", "⚙️"], ["MT", "Mechatroniker/in", "🤖"], ["KM", "Konstruktionsmechaniker/in", "🏗️"], ["MB", "Metallbauer/in", "🔩"]];
+  const berufName = (k) => (BERUFE.find((b) => b[0] === k) || [k, "Alle Berufe"])[1];
   const CFG = window.DTW_CONFIG || {};
   const ON = window.Online || { enabled: false, onChange() {}, init: () => Promise.resolve(false), isPro: false };
   const DEV = /[?&]dev=1/.test(location.search);
@@ -68,7 +71,18 @@
   }
 
   // ---------------- Fragen-Pool und Fragetypen ----------------
-  const ALL = T.flatMap((t) => t.fragen.map((_, i) => ({ t, i })));
+  let ALL = [];
+  const ALLF = TA.flatMap((t) => t.fragen.map((_, i) => ({ t, i })));   // Duell: immer alle Fragen (gleiche Fragen für Freunde aus anderen Berufen)
+  function applyBeruf() {
+    T = S.beruf ? TA.filter((t) => (t.berufe || []).includes(S.beruf)) : TA;
+    const ids = new Set(T.map((t) => t.id)), f = (a) => a.filter((x) => !x.thema || ids.has(x.thema));
+    W = S.beruf ? { formeln: f(WA.formeln), begriffe: f(WA.begriffe) } : WA;
+    if (W.formeln.length < 4 || W.begriffe.length < 4) W = WA;
+    ALL = T.flatMap((t) => t.fragen.map((_, i) => ({ t, i })));
+  }
+  applyBeruf();
+  const berufPick = (id) => `<div class="berufs" id="${id}">${BERUFE.map(([k, l, ic]) => `<button data-bf="${k}" class="${S.beruf === k ? "on" : ""}"><span>${ic}</span>${l}<small>${TA.filter((t) => (t.berufe || []).includes(k)).reduce((n, t) => n + t.fragen.length, 0)} Fragen</small></button>`).join("")}<button data-bf="" class="${!S.beruf ? "on" : ""}"><span>📚</span>Anderer Beruf / alle Fragen<small>${TA.reduce((n, t) => n + t.fragen.length, 0)} Fragen</small></button></div>`;
+  function setBeruf(k) { S.beruf = k || ""; save(); applyBeruf(); }
   const kOf = (t, i) => t.id + ":" + i;
   const inAP = (it, ap) => !ap || (it.t.ap || []).includes(ap);
   const pool = (o) => ALL.filter((it) => inAP(it, o.ap) && (!o.ber || it.t.bereich === o.ber) && (!o.topic || it.t.id === o.topic) && (!o.wrong || (S.q[kOf(it.t, it.i)] && S.q[kOf(it.t, it.i)].last === false)));
@@ -128,7 +142,7 @@
         <div class="heroRing">${ring(pct, 112, 10, null, `<b>${L}</b><small>Level</small>`)}</div>
         <div class="heroTxt"><div class="hi">Hallo ${esc(name)} 👋</div><div class="ttl">${esc(titleOf(L))}</div>
           <div class="xpLine">${S.xp - a} / ${b - a} XP bis Level ${L + 1}</div>${bar(pct)}
-          <div class="heroChips"><span class="lg" style="--c:${lg.c}">🏅 Liga ${lg.n} · ${S.week.xp} XP diese Woche</span></div></div>
+          <div class="heroChips"><button class="berufChip" id="hBeruf">🎓 ${esc(berufName(S.beruf))} ›</button><span class="lg" style="--c:${lg.c}">🏅 Liga ${lg.n} · ${S.week.xp} XP diese Woche</span></div></div>
       </div>
       <div class="card goal"><div class="row"><b>Tagesziel</b><span>${Math.min(S.day.ok, goal)} / ${goal} richtig</span></div>${bar((S.day.ok / goal) * 100, "green")}
         ${isPro() ? "" : `<div class="free">${left > 0 ? `Gratis heute noch <b>${left}</b> Fragen` : `Gratis-Limit für heute erreicht`} · <a href="#" id="hPro">Pro: unbegrenzt</a></div>`}</div>
@@ -151,6 +165,7 @@
       <h3 class="sec">Neu aus den Videos</h3>
       <div class="list">${newest.map((t) => `<button class="item" data-topic="${t.id}"><span class="ic">${t.icon}</span><span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${(t.ap || []).map((x) => "AP" + x).join(" / ") || "Wissen"}</small></span><span class="go">›</span></button>`).join("")}</div>
       <p class="foot">Stand ${esc(META.stand)} · ${ALL.length} Fragen · v${META.version}</p>`;
+    $("hBeruf").onclick = () => berufSheet();
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
     $("v-home").querySelectorAll(".mode").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
     $("v-home").querySelectorAll(".ap").forEach((b) => (b.onclick = () => go("exam")));
@@ -177,7 +192,7 @@
         <h3 class="sec">Formeln (${F.length})</h3><div class="list">${F.slice(0, 60).map((x) => `<div class="card fm"><b>${esc(x.t)}</b><code>${esc(x.f)}</code><small>${esc(x.n)}</small></div>`).join("")}</div>
         <h3 class="sec">Begriffe (${Bg.length})</h3><div class="list">${Bg.slice(0, 80).map((x) => `<div class="card fm"><b>${esc(x.w)}</b><small>${esc(x.e)}</small></div>`).join("")}</div>`;
     }
-    v.innerHTML = `<h2 class="pageT">Lernen</h2>${seg}${tabs}<div id="lBody">${body}</div>`;
+    v.innerHTML = `<h2 class="pageT">Lernen</h2><p class="muted small berufLine">🎓 ${esc(berufName(S.beruf))} · ${ALL.length} Fragen</p>${seg}${tabs}<div id="lBody">${body}</div>`;
     v.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { learnAP = +b.dataset.ap; renderLearn(); }));
     v.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { learnTab = b.dataset.t; renderLearn(); }));
     v.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { learnOpen = learnOpen === b.dataset.b ? "" : b.dataset.b; renderLearn(); }));
@@ -248,6 +263,7 @@
       <h3 class="sec">Statistik</h3><div class="card stats"><div><b>${ok}</b><small>richtig</small></div><div><b>${tot ? Math.round((100 * ok) / tot) : 0}%</b><small>Quote</small></div><div><b>${streak()}</b><small>Tage Serie</small></div><div><b>${S.best.blitz}</b><small>Blitz-Rekord</small></div></div>
       <div class="card"><b>Deine Bereiche</b><small class="muted"> – schwächste zuerst</small>${stats.map((g) => `<div class="stRow"><span>${g.k} · ${BER[g.k]}</span>${bar(g.m, g.m >= 80 ? "green" : g.m < 30 ? "red" : "")}<em>${g.m}%</em></div>`).join("")}</div>
       <h3 class="sec">Abzeichen</h3><div class="badges">${BADGES.map((b) => `<div class="bd ${S.badges.includes(b.id) ? "on" : ""}"><span>${b.ic}</span><small>${b.t}</small></div>`).join("")}</div>
+      <h3 class="sec">Ausbildungsberuf</h3><div class="card"><p class="muted small">Du bekommst nur die Prüfungsfragen, die zu deinem Beruf passen (${ALL.length} Fragen).</p>${berufPick("mBeruf")}</div>
       <h3 class="sec">Einstellungen</h3><div class="card set">
         <label>Schwerpunkt<select id="sFocus"><option value="0">AP1 + AP2</option><option value="1">AP1</option><option value="2">AP2</option></select></label>
         <label>Tagesziel<select id="sGoal">${[10, 20, 30, 50].map((n) => `<option ${S.goal === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -257,6 +273,7 @@
       </div>
       <div class="card"><button class="btn ghost" id="mBackup">Fortschritt sichern</button><button class="btn ghost danger" id="mReset">Fortschritt löschen</button></div>
       <p class="foot"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · v${META.version}</p>`;
+    $("mBeruf").querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => { setBeruf(b.dataset.bf); renderMe(); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); }));
     $("sFocus").value = String(S.focus);
     $("sFocus").onchange = (e) => { S.focus = +e.target.value; save(); };
     $("sGoal").onchange = (e) => { S.goal = +e.target.value; save(); };
@@ -323,7 +340,7 @@
     if (mode !== "exam" && freeLeft() <= 0) return limitSheet();
     let items = [];
     if (mode === "exam") items = shuffle(pool({ ap: o.ap })).slice(0, M.n).map((it) => mkMC(it));
-    else if (mode === "duel") { const rnd = mulberry(o.seed); const ap = o.seed % 10; items = shuffle(pool({ ap: ap > 2 ? 0 : ap }), rnd).slice(0, M.n).map((it) => mkMC(it, rnd)); o.ap = ap; }
+    else if (mode === "duel") { const rnd = mulberry(o.seed); const ap = o.seed % 10; items = shuffle(ALLF.filter((it) => inAP(it, ap > 2 ? 0 : ap)), rnd).slice(0, M.n).map((it) => mkMC(it, rnd)); o.ap = ap; }
     else if (mode === "match") items = Array.from({ length: M.n }, mkMatch);
     else if (mode === "formula") items = Array.from({ length: M.n }, mkFormula);
     else if (mode === "tf") items = pickWeighted(pool(o), M.n).map(mkTF);
@@ -439,17 +456,24 @@
       () => ($("dAcc").onclick = () => { closeSheet(); startMode("duel", { seed, opp }); }));
     return true;
   }
+  function berufSheet() {
+    sheet(`<div class="onb"><h3>Dein Ausbildungsberuf</h3><p class="muted small">Du bekommst nur die Prüfungsfragen, die zu deinem Beruf passen. Du kannst das jederzeit im Profil ändern.</p>${berufPick("bBeruf")}</div>`, () => {
+      $("bBeruf").querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => { setBeruf(b.dataset.bf); closeSheet(); go(cur === "quiz" || cur === "result" ? "home" : cur); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); }));
+    });
+  }
   function onboarding() {
-    sheet(`<div class="onb"><img src="dtw-logo.jpg" alt="" /><h3>Willkommen beim DTW Prüfungstrainer</h3><p>${ALL.length} Fragen für AP1 und AP2 – mit Leveln, Ligen, Blitzrunden und Duellen.</p>
+    sheet(`<div class="onb"><img src="dtw-logo.jpg" alt="" /><h3>Willkommen beim DTW Prüfungstrainer</h3><p>Prüfungsfragen für AP1 und AP2 – passend zu deinem Ausbildungsberuf.</p>
+      <p class="muted small">In welchem Beruf machst du deine Ausbildung?</p>${berufPick("oBeruf")}
       <input class="search" id="oName" maxlength="20" placeholder="Dein Spitzname (optional)" value="${esc(S.name)}" />
       <p class="muted small">Worauf bereitest du dich vor?</p><div class="seg">${[[1, "AP1"], [2, "AP2"], [0, "Beides"]].map(([k, l]) => `<button data-of="${k}" class="${S.focus === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <button class="btn" id="oGo">Los geht's</button></div>`, () => {
+      $("oBeruf").querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => { S.beruf = b.dataset.bf; $("oBeruf").querySelectorAll("[data-bf]").forEach((x) => x.classList.toggle("on", x === b)); }));
       $("sheet").querySelectorAll("[data-of]").forEach((b) => (b.onclick = () => { S.focus = +b.dataset.of; $("sheet").querySelectorAll("[data-of]").forEach((x) => x.classList.toggle("on", x === b)); }));
-      $("oGo").onclick = () => { S.name = $("oName").value.trim().slice(0, 20); S.onb = true; save(); closeSheet(); renderHome(); };
+      $("oGo").onclick = () => { S.name = $("oName").value.trim().slice(0, 20); S.onb = true; setBeruf(S.beruf); closeSheet(); renderHome(); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); };
     });
   }
   applyTheme(); renderTop(); renderHome(); show("home");
-  if (!checkDuelHash() && !S.onb) onboarding();
+  if (!checkDuelHash()) { if (!S.onb) onboarding(); else if (S.beruf === undefined) berufSheet(); }
   if (S.migrated) { toast("Dein bisheriger Fortschritt wurde übernommen ✓"); delete S.migrated; save(); }
   ON.onChange(() => { renderTop(); if (cur === "me") renderMe(); if (cur === "home") renderHome(); });
   if (ON.enabled) ON.init().then(() => { if (ON.user) ON.sync(syncData()); renderTop(); });

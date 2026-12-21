@@ -192,3 +192,12 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .qImg { margin: 0 0 14px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line2); background: #0d1218; aspect-ratio: 1080 / 760; box-shadow: var(--sh); }
 .qImg img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-height: 700px) { .qImg { max-height: 34vh; } .qImg img { object-fit: contain; } }
+
+/* Ausbildungsberuf (seit v73) */
+.berufs { display: grid; gap: 8px; margin: 8px 0 14px; }
+.berufs button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--card); color: inherit; font: 700 15px/1.2 "Inter"; cursor: pointer; }
+.berufs button span { font-size: 22px; width: 28px; text-align: center; }
+.berufs button small { margin-left: auto; font-weight: 400; opacity: .65; font-size: 12px; white-space: nowrap; }
+.berufs button.on { border-color: #40d6be; box-shadow: 0 0 0 3px rgba(64, 214, 190, .18); }
+.berufChip { border: 1px solid var(--line2); background: transparent; color: inherit; font: 700 12px/1 "Inter"; padding: 6px 10px; border-radius: 999px; cursor: pointer; margin: 0 6px 6px 0; }
+.berufLine { margin: -6px 0 12px; }
