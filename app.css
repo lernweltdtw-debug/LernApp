@@ -468,3 +468,9 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 .mei.full { width: 84px; height: 145px; } .chEmpty .mei.full, .scBusy .mei.full { width: 104px; height: 180px; } #v-result .mei.full { width: 74px; height: 128px; }
 .meiR.home .mei, .tourP .mei { clip-path: inset(-60px -60px 0 -60px); } .tourP { padding-top: 18px; } .tourP .mei { align-self: end; } .tourB { margin-top: 0; }
 .bubGo { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin: 11px 0 0; padding: 8px 14px; border-radius: 13px; background: #40d6be; color: #04140f; font-size: 17px; text-align: center; } .bubGo:active { transform: scale(.98); }
+/* Fünf Antworten (PAL-Format „1 aus 5“): kompakter, damit Frage und Antworten möglichst auf einen Bildschirm passen */
+#v-quiz .opts { gap: 8px; }
+#v-quiz .opts .opt { min-height: 48px; padding: 10px 13px; }
+#v-quiz .qImg { width: 100%; height: 26vh; max-height: none; aspect-ratio: auto; background: #fff; }
+#v-quiz .qImg img { object-fit: contain; background: #fff; }
+@media (max-width: 360px), (max-height: 700px) { #v-quiz .qText { font-size: 18px; line-height: 1.32; } #v-quiz .opts .opt { font-size: 15px; } }

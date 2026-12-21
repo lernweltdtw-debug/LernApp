@@ -23,7 +23,7 @@
   const CFG = window.DTW_CONFIG || {};
   const ON = window.Online || { enabled: false, onChange() {}, init: () => Promise.resolve(false), isPro: false };
   const DEV = /[?&]dev=1/.test(location.search);
-  const BER = { A: "Prüfen & Messen", B: "Werkstoffe & Wärmebehandlung", C: "Spanende Fertigung & CNC", D: "Manuelle Fertigung", E: "Trennen & Umformen", F: "Fügen", G: "Maschinenelemente", H: "Mechanik & Berechnung", I: "Pneumatik & Hydraulik", J: "Elektrotechnik", K: "Steuerung & SPS", L: "Instandhaltung", M: "Arbeitssicherheit", N: "Technisches Zeichnen", O: "Montage & Inbetriebnahme", P: "Beruf & Ausbildung" };
+  const BER = { A: "Prüfen & Messen", B: "Werkstoffe & Wärmebehandlung", C: "Spanende Fertigung & CNC", D: "Manuelle Fertigung", E: "Trennen & Umformen", F: "Fügen", G: "Maschinenelemente", H: "Mechanik & Berechnung", I: "Pneumatik & Hydraulik", J: "Elektrotechnik", K: "Steuerung & SPS", L: "Instandhaltung", M: "Arbeitssicherheit", N: "Technisches Zeichnen", O: "Montage & Inbetriebnahme", P: "Wirtschafts- & Sozialkunde" };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const shuffle = (a, rnd) => { a = a.slice(); rnd = rnd || Math.random; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
@@ -96,15 +96,15 @@
   applyBeruf();
   const berufPick = (id) => `<div class="bPick" id="${id}"><div class="bGrid">${BERUFE.map(([k, l, ic, d]) => `<button data-bf="${k}" class="bCard${S.beruf === k ? " on" : ""}"><span class="bIc">${ic}</span><b>${l.replace(/(?<=\w)mechaniker/, "&shy;mechaniker")}</b><small>${d}</small><em>${nOf(k)} Fragen</em></button>`).join("")}</div><button data-bf="" class="bAll${S.beruf === "" ? " on" : ""}"><span class="bIc">${ALLICON}</span><span><b>Anderer Beruf</b><small>Alle ${nOf("")} Fragen anzeigen</small></span><i>›</i></button></div>`;
   function setBeruf(k) { S.beruf = k || ""; save(); applyBeruf(); }
-  const kOf = (t, i) => t.id + ":" + i;
+  const kOf = (t, i) => t.id + ":" + (t.fragen[i].k ?? i);   // k = fester Schlüssel, damit der Lernstand beim Ändern der Fragen stimmt
   const inAP = (it, ap) => !ap || (it.t.ap || []).includes(ap);
   const pool = (o) => ALL.filter((it) => inAP(it, o.ap) && (!o.ber || it.t.bereich === o.ber) && (!o.topic || it.t.id === o.topic) && (!o.wrong || (S.q[kOf(it.t, it.i)] && S.q[kOf(it.t, it.i)].last === false)));
   const mastery = (items) => { if (!items.length) return 0; let k = 0; items.forEach((it) => { const r = S.q[kOf(it.t, it.i)]; if (r && r.last && r.c >= 1) k++; }); return Math.round((100 * k) / items.length); };
   // Häufiger falsch / noch nie gesehen bevorzugen
   const weight = (it) => { const r = S.q[kOf(it.t, it.i)]; if (!r) return 3; if (r.last === false) return 5; return Math.max(0.6, 2 - r.c * 0.4); };
   const pickWeighted = (items, n) => { const a = items.map((it) => ({ it, w: Math.random() ** (1 / weight(it)) })); a.sort((x, y) => y.w - x.w); return a.slice(0, n).map((x) => x.it); };
-  function mkMC(it, rnd) { const f = it.t.fragen[it.i], o = shuffle([0, 1, 2], rnd); return { type: "mc", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, opts: o.map((k) => f.a[k]), correct: o.indexOf(f.r), e: f.e, img: f.img }; }
-  function mkTF(it) { const f = it.t.fragen[it.i], truth = Math.random() < 0.5; const k = truth ? f.r : [0, 1, 2].filter((x) => x !== f.r)[Math.random() < 0.5 ? 0 : 1]; return { type: "tf", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, claim: f.a[k], truth, right: f.a[f.r], e: f.e, img: f.img }; }
+  function mkMC(it, rnd) { const f = it.t.fragen[it.i], o = shuffle(f.a.map((_, k) => k), rnd); return { type: "mc", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, opts: o.map((k) => f.a[k]), correct: o.indexOf(f.r), e: f.e, img: f.img }; }
+  function mkTF(it) { const f = it.t.fragen[it.i], truth = Math.random() < 0.5; const k = truth ? f.r : shuffle(f.a.map((_, x) => x).filter((x) => x !== f.r))[0]; return { type: "tf", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, claim: f.a[k], truth, right: f.a[f.r], e: f.e, img: f.img }; }
   const shortDef = (s) => { s = String(s).split(/(?<=\.)\s/)[0]; return s.length > 110 ? s.slice(0, 107) + "…" : s; };
   function mkMatch() { const seen = new Set(), b = shuffle(W.begriffe).filter((x) => (seen.has(x.w) ? false : seen.add(x.w))).slice(0, 4); return { type: "match", pairs: b.map((x, k) => ({ id: k, w: x.w, d: shortDef(x.e) })), right: shuffle(b.map((_, k) => k)) }; }
   function mkFormula() {
@@ -445,12 +445,12 @@
     const M = MODES.exam, order = S.focus === 2 ? [2, 1] : [1, 2];
     const card = (ap) => { const it = pool({ ap }), m = mastery(it), list = S.exams.filter((x) => x.ap === ap), last = list.slice(-1)[0], best = list.reduce((b, x) => Math.max(b, x.p), -1);
       return `<div class="card examC" style="--c:var(--ap${ap})"><div class="exHead"><span class="exTag">AP${ap}</span><div><b>Abschlussprüfung Teil ${ap}</b><small>${ap === 1 ? "Grundlagen: Fertigen, Prüfen, Werkstoffe, Sicherheit" : "Instandhaltung, Steuerung, Berechnung, Fachthemen"}</small></div></div>
-        <div class="exFacts"><span><b>${M.n}</b> Aufgaben</span><span><b>25</b> Minuten</span><span><b>${it.length}</b> im Pool</span></div>
+        <div class="exFacts"><span><b>${M.n}</b> Aufgaben</span><span><b>${M.min}</b> Minuten</span><span><b>${it.length}</b> im Pool</span></div>
         <div class="exReady"><span>Prüfungsreife</span>${bar(m, "a" + ap)}<em>${m}%</em></div>
         ${last ? `<p class="exLast">Letzte Simulation: <b>${last.p} Punkte · Note ${gradeOf(last.p)[1]}</b>${list.length > 1 ? ` · Bestwert ${best} Punkte` : ""}</p>` : ""}
         <button class="btn" data-exam="${ap}">${ICON.play} Simulation starten</button></div>`; };
     const left = isPro() ? "" : `<p class="note">${ICON.lock} Gratis: ${CFG.freeExamsPerWeek || 1} Simulation pro Woche (diese Woche ${examsThisWeek()} genutzt). Mit Pro unbegrenzt.</p>`;
-    const how = [["Zeitlimit", "25 Minuten für 20 Aufgaben – die Uhr läuft oben mit."], ["Keine Lösungen zwischendurch", "Wie in der echten Prüfung siehst du die Auflösung erst am Ende."], ["Note nach IHK-Schlüssel", "100 Punkte, ab 50 Punkten bestanden. Danach alle Fehler mit Erklärung."]];
+    const how = [["Zeitlimit", `${M.min} Minuten für ${M.n} Aufgaben, die Uhr läuft oben mit.`], ["Keine Lösungen zwischendurch", "Wie in der echten Prüfung siehst du die Auflösung erst am Ende."], ["Note nach IHK-Schlüssel", "100 Punkte, ab 50 Punkten bestanden. Danach alle Fehler mit Erklärung."]];
     $("v-exam").innerHTML = `<h2 class="pageT">Prüfung</h2><p class="lead">Simuliere deine Abschlussprüfung als ${esc(berufName(S.beruf))}.</p>
       ${order.map(card).join("")}${left}
       <h3 class="sec">So läuft die Simulation</h3><div class="card how">${how.map(([t, d], k) => `<div><span class="hn">${k + 1}</span><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>
@@ -575,7 +575,7 @@
   const stopTimer = () => { clearInterval(timerI); timerI = null; };
   const MODES = {
     train: { t: "Training", n: 10 }, mix: { t: "Mix", n: 12 }, tf: { t: "Richtig oder falsch", n: 12 }, match: { t: "Zuordnen", n: 4, pro: true }, formula: { t: "Formel-Check", n: 8, pro: true },
-    wrong: { t: "Fehlertrainer", n: 10, pro: true }, blitz: { t: "Blitzrunde", n: 60 }, exam: { t: "Prüfungssimulation", n: 20 }, duel: { t: "Duell", n: 10 }, zettel: { t: "Mein Lernzettel", n: 14 },
+    wrong: { t: "Fehlertrainer", n: 10, pro: true }, blitz: { t: "Blitzrunde", n: 60 }, exam: { t: "Prüfungssimulation", n: 23, min: 35 }, duel: { t: "Duell", n: 10 }, zettel: { t: "Mein Lernzettel", n: 14 },
   };
   function startMode(mode, o) {
     o = o || {}; const M = MODES[mode];
@@ -585,7 +585,7 @@
     let items = [];
     if (mode === "exam") items = shuffle(pool({ ap: o.ap })).slice(0, M.n).map((it) => mkMC(it));
     else if (mode === "duel") { const rnd = mulberry(o.seed); const ap = o.seed % 10; items = shuffle(ALLF.filter((it) => inAP(it, ap > 2 ? 0 : ap)), rnd).slice(0, M.n).map((it) => mkMC(it, rnd)); o.ap = ap; }
-    else if (mode === "zettel") items = shuffle((o.qs || []).map((q) => { const k = shuffle([0, 1, 2]); return { ...q, opts: k.map((i) => q.opts[i]), correct: k.indexOf(q.correct), src: o.name || "Mein Lernzettel" }; }));
+    else if (mode === "zettel") items = shuffle((o.qs || []).map((q) => { const k = shuffle(q.opts.map((_, i) => i)); return { ...q, opts: k.map((i) => q.opts[i]), correct: k.indexOf(q.correct), src: o.name || "Mein Lernzettel" }; }));
     else if (mode === "match") items = Array.from({ length: M.n }, mkMatch);
     else if (mode === "formula") items = Array.from({ length: M.n }, mkFormula);
     else if (mode === "tf") items = pickWeighted(pool(o), M.n).map(mkTF);
@@ -594,7 +594,7 @@
     else if (mode === "mix") { const base = pickWeighted(pool(o), M.n); items = base.map((it, k) => (k % 4 === 1 ? mkTF(it) : mkMC(it))); if (W.formeln.length) items.splice(4, 0, mkFormula()); if (W.begriffe.length > 4) items.splice(8, 0, mkMatch()); }
     else items = pickWeighted(pool(o), M.n).map((it) => mkMC(it));
     if (!items.length) return toast("Keine Fragen gefunden");
-    run = { mode, o, items, pos: 0, ok: 0, xp: 0, combo: 0, maxCombo: 0, wrong: [], answered: false, t0: Date.now(), end: mode === "blitz" ? Date.now() + 60000 : mode === "exam" ? Date.now() + 25 * 60000 : 0 };
+    run = { mode, o, items, pos: 0, ok: 0, xp: 0, combo: 0, maxCombo: 0, wrong: [], answered: false, t0: Date.now(), end: mode === "blitz" ? Date.now() + 60000 : mode === "exam" ? Date.now() + M.min * 60000 : 0 };
     show("quiz"); renderQ();
     if (run.end) { stopTimer(); timerI = setInterval(tick, 250); }
   }
@@ -612,9 +612,9 @@
     if (run.mode !== "exam" && run.mode !== "blitz" && run.mode !== "zettel" && freeLeft() <= 0) { finish(); limitSheet(); return; }
     let body = "";
     const qimg = it.img ? `<figure class="qImg"><img src="${esc(it.img)}" alt="Bild zur Aufgabe" /></figure>` : "";
-    const topic = it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
+    const topic = it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${run.mode === "exam" ? "Prüfungsaufgabe" : esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
     if (it.type === "mc" || it.type === "formula") body = `${topic}${qimg}${it.type === "formula" ? `<div class="qKind">Formel-Check</div>` : ""}<h2 class="qText">${esc(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q)}</h2>
-      <div class="opts">${it.opts.map((x, k) => `<button class="opt${it.type === "formula" ? " mono" : ""}" data-k="${k}"><span class="ol">${"ABC"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div>`;
+      <div class="opts">${it.opts.map((x, k) => `<button class="opt${it.type === "formula" ? " mono" : ""}" data-k="${k}"><span class="ol">${"ABCDE"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div>`;
     else if (it.type === "tf") body = `${topic}${qimg}<div class="qKind">Richtig oder falsch?</div><p class="qSmall">${esc(it.q)}</p><div class="claim">${esc(it.claim)}</div>
       <div class="tfBtns"><button class="opt tfN" data-tf="0">${ICON.x}<span>Falsch</span></button><button class="opt tfY" data-tf="1">${ICON.check}<span>Richtig</span></button></div>`;
     else if (it.type === "match") body = `<div class="qKind">Zuordnen</div><h2 class="qText">Tippe einen Begriff und dann die passende Erklärung.</h2>
@@ -661,7 +661,7 @@
     if (run.mode === "blitz") { setTimeout(next, ok ? 350 : 900); return; }
     if (exam) { setTimeout(next, 250); return; }
     const exp = it.type === "tf" ? `${it.truth ? "Stimmt." : "Stimmt nicht."} Richtig ist: <b>${esc(it.right)}</b>. ${esc(it.e)}` : it.type === "match" ? (ok ? "Alles fehlerfrei zugeordnet!" : "Geschafft – mit kleinen Umwegen.") : esc(it.e);
-    const rightTxt = !ok && (it.type === "mc" || it.type === "formula") ? `<span class="expR">Richtig: <b>${"ABC"[it.correct]}</b></span>` : "";
+    const rightTxt = !ok && (it.type === "mc" || it.type === "formula") ? `<span class="expR">Richtig: <b>${"ABCDE"[it.correct]}</b></span>` : "";
     $("qFoot").innerHTML = `<div class="expP ${ok ? "ok" : "no"}"><div class="expH"><span class="expI">${ok ? ICON.check : ICON.x}</span><b>${ok ? "Richtig" : "Leider falsch"}</b>${rightTxt}</div><p>${exp}</p><button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Zum Ergebnis"}</button></div>`;
     $("qFoot").classList.add("on");
     $("qNext").onclick = next; $("qNext").focus();
