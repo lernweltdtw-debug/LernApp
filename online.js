@@ -50,7 +50,8 @@ window.Online = (function () {
   async function sync(local) {
     if (!sb || !user) return null;
     const row = { id: user.id, name: (profile && profile.name) || local.name || (user.user_metadata && user.user_metadata.name) || "Azubi", xp: Math.max(local.xp, (profile && profile.xp) || 0), week: local.week, weekly_xp: local.weeklyXp, level: local.level, updated_at: new Date().toISOString() };
-    const q = profile ? sb.from("profiles").update(row).eq("id", user.id) : sb.from("profiles").insert(row);
+    const { id, ...upd } = row; // id ist laut Rechten nicht änderbar → beim Update weglassen
+    const q = profile ? sb.from("profiles").update(upd).eq("id", user.id) : sb.from("profiles").insert(row);
     const { error } = await q; if (error) { console.warn(error); return null; }
     await loadProfile(); emit(); return profile;
   }
