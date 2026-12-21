@@ -149,45 +149,23 @@
 
   // ---------------- START ----------------
   function renderHome() {
-    renderTop(); const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1), pct = Math.round(((S.xp - a) / (b - a)) * 100), lg = leagueOf(S.week.xp), goal = S.goal || 20;
-    const r1 = mastery(pool({ ap: 1 })), r2 = mastery(pool({ ap: 2 })), wrongN = pool({ wrong: true }).length;
-    const name = (ON.profile && ON.profile.name) || S.name || "Azubi";
-    const newest = (() => { const d = T.map((t) => t.datum || "").sort().pop(); return T.filter((t) => t.datum === d).slice(0, 3); })();
-    const left = freeLeft();
-    const n1 = pool({ ap: 1 }).length, n2 = pool({ ap: 2 }).length, dayPct = Math.min(100, (S.day.ok / goal) * 100);
-    const seen = (it) => it.some((x) => S.q[kOf(x.t, x.i)]);
-    const bers = Object.keys(BER).map((k) => ({ k, it: pool({ ber: k, ap: S.focus }) })).filter((g) => g.it.length).map((g) => ({ ...g, m: mastery(g.it), s: seen(g.it) }));
-    const tried = bers.filter((g) => g.s).sort((a, b) => a.m - b.m), next = (tried.length ? tried : bers).slice(0, 3);
-    const apRow = (ap, m, n) => `<button class="apRow" data-ap="${ap}"><span class="apL"><b>AP${ap}</b><small>Teil ${ap}</small></span><span class="apB">${bar(m, ap === 1 ? "a1" : "a2")}<small>${Math.round((m * n) / 100)} von ${n} Fragen sicher</small></span><em>${m}%</em></button>`;
+    renderTop(); const goal = S.goal || 20, left = freeLeft(), dayPct = Math.min(100, (S.day.ok / goal) * 100);
+    const name = (ON.profile && ON.profile.name) || S.name || "", wrongN = pool({ wrong: true }).length;
+    const ready = (ap) => { const m = mastery(pool({ ap })); return `<button class="rdy" data-ap="${ap}" aria-label="Prüfungsreife AP${ap}: ${m} Prozent">${ring(m, 92, 8, `var(--ap${ap})`, `<b>${m}<i>%</i></b>`)}<span>AP${ap}</span></button>`; };
+    const quick = (m, ic, t, col, pro) => `<button class="qk" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b>${pro && !isPro() ? `<i class="qkL">${ICON.lock}</i>` : ""}</button>`;
     $("v-home").innerHTML = `
-      <div class="hello"><div><small>${esc(titleOf(L))} · Level ${L}</small><h2>Hallo ${esc(name)}</h2></div></div>
-      <button class="cta" id="hGo"><span class="ctaTx"><small>${S.focus ? "AP" + S.focus + " · " : ""}${ALL.length} Fragen</small><b>Weiter lernen</b><span class="ctaGoal"><span class="ctaBar"><i style="width:${dayPct}%"></i></span>Tagesziel ${Math.min(S.day.ok, goal)}/${goal}</span></span>${ICON.play}</button>
-      ${isPro() ? "" : `<p class="freeNote">${left > 0 ? `Heute noch <b>${left}</b> Gratis-Fragen` : "Gratis-Limit für heute erreicht"} · <a href="#" id="hPro">Pro: unbegrenzt</a></p>`}
-      <button class="item scanRow" id="hScan"><span class="kiO">${ICON.spark}</span><span class="tx"><b>DTW KI</b><small>Aufgabe fotografieren und Lösungsweg bekommen</small></span><span class="go">›</span></button>
-      <h3 class="sec">Prüfungsreife<button class="secLink" id="hExam">Simulation ›</button></h3>
-      <div class="card ready">${S.focus !== 2 ? apRow(1, r1, n1) : ""}${S.focus !== 1 ? apRow(2, r2, n2) : ""}</div>
-      <h3 class="sec">${tried.length ? "Deine schwächsten Bereiche" : "Empfohlen zum Start"}</h3>
-      <div class="list">${next.map((g) => `<button class="item" data-ber="${g.k}">${badge(g.k)}<span class="tx"><b>${BER[g.k]}</b><small>${g.it.length} Fragen · ${g.m}% sicher</small></span><span class="go">›</span></button>`).join("")}</div>
-      <h3 class="sec">Trainingsmodi</h3>
-      <div class="modes">
-        ${tile("mix", ICON.mix, "Mix", "4 Fragetypen", "#2bb3ff")}
-        ${tile("blitz", ICON.bolt, "Blitzrunde", S.best.blitz ? "Rekord " + S.best.blitz : "60 Sekunden", "#ffc21a")}
-        ${tile("tf", ICON.tf, "Richtig/\u200bFalsch", "Schnell entscheiden", "#40d6be")}
-        ${tile("wrong", ICON.redo, "Fehlertrainer", wrongN ? wrongN + " offen" : "Keine Fehler offen", "#ff4a6e", "", true)}
-        ${tile("match", ICON.link, "Zuordnen", "Begriffe", "#a78bfa", "", true)}
-        ${tile("formula", ICON.fx, "Formel-Check", "Formeln", "#ff8a3d", "", true)}
-      </div>
-      <button class="item duelRow" id="hDuel"><span class="mi" style="--c:#ff4a6e">${ICON.sword}</span><span class="tx"><b>Duell</b><small>Gleiche 10 Fragen – wer schafft mehr?</small></span><span class="go">›</span></button>
-      <h3 class="sec">Neu in der App</h3>
-      <div class="list">${newest.map((t) => `<button class="item" data-topic="${t.id}">${badge(t.bereich)}<span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${(t.ap || []).map((x) => "AP" + x).join(" / ") || "Wissen"}</small></span><span class="go">›</span></button>`).join("")}</div>
-      <p class="foot">Stand ${esc(META.stand)} · v${META.version}</p>`;
-    $("hExam").onclick = () => go("exam");
-    $("v-home").querySelectorAll("[data-ber]").forEach((b) => (b.onclick = () => startMode("train", { ber: b.dataset.ber, ap: S.focus })));
+      <h2 class="hi">Hallo${name ? " " + esc(name) : ""}</h2>
+      <button class="cta" id="hGo"><span class="ctaTx"><b>Weiter lernen</b><span class="ctaGoal"><span class="ctaBar"><i style="width:${dayPct}%"></i></span>${Math.min(S.day.ok, goal)} / ${goal} heute</span></span>${ICON.play}</button>
+      ${!isPro() && left <= 5 ? `<p class="freeNote">${left > 0 ? `Noch <b>${left}</b> Gratis-Fragen heute` : "Gratis-Limit für heute erreicht"} · <a href="#" id="hPro">Pro</a></p>` : ""}
+      <h3 class="sec">Prüfungsreife</h3>
+      <div class="card rdyC${S.focus ? " one" : ""}">${S.focus !== 2 ? ready(1) : ""}${S.focus !== 1 ? ready(2) : ""}</div>
+      <h3 class="sec">Schnelltraining<button class="secLink" id="hAll">Alle</button></h3>
+      <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}</div>`;
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
-    $("v-home").querySelectorAll(".mode").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
-    $("v-home").querySelectorAll(".apRow").forEach((b) => (b.onclick = () => go("exam")));
-    $("v-home").querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.topic })));
-    $("hDuel").onclick = duelSheet; $("hScan").onclick = () => go("scan"); const hp = $("hPro"); if (hp) hp.onclick = (e) => { e.preventDefault(); proSheet(); };
+    $("hAll").onclick = () => { learnTab = "train"; go("learn"); };
+    $("v-home").querySelectorAll(".qk").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
+    $("v-home").querySelectorAll(".rdy").forEach((b) => (b.onclick = () => go("exam")));
+    const hp = $("hPro"); if (hp) hp.onclick = (e) => { e.preventDefault(); proSheet(); };
   }
   function tile(m, ic, t, s, col, extra, pro) { const locked = pro && !isPro(); return `<button class="mode${locked ? " locked" : ""}" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b><small>${s}</small>${locked ? proTag() : ""}</button>`; }
 
@@ -380,25 +358,31 @@
   function renderLearn() {
     const v = $("v-learn");
     const seg = `<div class="seg">${[[0, "Alle"], [1, "AP1"], [2, "AP2"]].map(([k, l]) => `<button data-ap="${k}" class="${learnAP === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    const tabs = `<div class="seg small">${[["ber", "Themen"], ["wissen", "Formeln & Begriffe"]].map(([k, l]) => `<button data-t="${k}" class="${learnTab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    const tabs = `<div class="seg small">${[["ber", "Themen"], ["train", "Training"], ["wissen", "Formeln & Begriffe"]].map(([k, l]) => `<button data-t="${k}" class="${learnTab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
     let body = "";
     if (learnTab === "ber") {
       const groups = Object.keys(BER).map((k) => ({ k, items: pool({ ap: learnAP, ber: k }) })).filter((g) => g.items.length);
       body = groups.map((g) => { const m = mastery(g.items), topics = T.filter((t) => t.bereich === g.k && (!learnAP || (t.ap || []).includes(learnAP)));
         return `<div class="card ber${learnOpen === g.k ? " open" : ""}"><button class="berHead" data-b="${g.k}">${badge(g.k)}<span class="tx"><b>${BER[g.k]}</b><small>${g.items.length} Fragen · ${topics.length} Themen</small>${bar(m, m >= 80 ? "green" : "")}</span><span class="pc">${m}%</span></button>
           ${learnOpen === g.k ? `<div class="berBody"><button class="btn sm" data-trainber="${g.k}">${ICON.play} Ganzen Bereich üben</button>${topics.map((t) => { const it = t.fragen.map((_, i) => ({ t, i })); return `<button class="item" data-topic="${t.id}"><span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${mastery(it)}% sicher${(t.ap || []).map((x) => ` · AP${x}`).join("")}</small>${bar(mastery(it), "thin")}</span><span class="go">›</span></button>`; }).join("")}</div>` : ""}</div>`; }).join("");
+    } else if (learnTab === "train") {
+      const wn = pool({ ap: learnAP, wrong: true }).length;
+      body = `<div class="modes two2">${tile("mix", ICON.mix, "Mix", "Alle Fragetypen", "#2bb3ff")}${tile("blitz", ICON.bolt, "Blitzrunde", S.best.blitz ? "Rekord " + S.best.blitz : "60 Sekunden", "#ffc21a")}${tile("tf", ICON.tf, "Richtig/\u200bFalsch", "Schnell entscheiden", "#40d6be")}${tile("wrong", ICON.redo, "Fehlertrainer", wn ? wn + " offen" : "Nichts offen", "#ff4a6e", "", true)}${tile("match", ICON.link, "Zuordnen", "Begriffe", "#a78bfa", "", true)}${tile("formula", ICON.fx, "Formel-Check", "Formeln", "#ff8a3d", "", true)}</div>
+        <button class="item duelRow" id="lDuel"><span class="mi" style="--c:#ff4a6e">${ICON.sword}</span><span class="tx"><b>Duell</b><small>Gegen Freunde</small></span><span class="go">›</span></button>`;
     } else {
       const q = learnQ.toLowerCase(), F = W.formeln.filter((x) => !q || (x.t + x.f + x.n).toLowerCase().includes(q)), Bg = W.begriffe.filter((x) => !q || (x.w + x.e).toLowerCase().includes(q));
       body = `<input class="search" id="lSearch" placeholder="Suchen: z. B. Drehmoment, Passung …" value="${esc(learnQ)}" />
         <h3 class="sec">Formeln (${F.length})</h3><div class="list">${F.slice(0, 60).map((x) => `<div class="card fm"><b>${esc(x.t)}</b><code>${esc(x.f)}</code><small>${esc(x.n)}</small></div>`).join("")}</div>
         <h3 class="sec">Begriffe (${Bg.length})</h3><div class="list">${Bg.slice(0, 80).map((x) => `<div class="card fm"><b>${esc(x.w)}</b><small>${esc(x.e)}</small></div>`).join("")}</div>`;
     }
-    v.innerHTML = `<h2 class="pageT">Lernen</h2><p class="lead">${esc(berufName(S.beruf))} · ${ALL.length} Fragen in ${new Set(T.map((t) => t.bereich)).size} Bereichen</p>${tabs}${learnTab === "ber" ? seg : ""}<div id="lBody">${body}</div>`;
+    v.innerHTML = `<h2 class="pageT">Lernen</h2>${tabs}${learnTab !== "wissen" ? seg : ""}<div id="lBody">${body}</div>`;
     v.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { learnAP = +b.dataset.ap; renderLearn(); }));
     v.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { learnTab = b.dataset.t; renderLearn(); }));
     v.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { learnOpen = learnOpen === b.dataset.b ? "" : b.dataset.b; renderLearn(); }));
     v.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.topic })));
     v.querySelectorAll("[data-trainber]").forEach((b) => (b.onclick = () => startMode("train", { ber: b.dataset.trainber, ap: learnAP })));
+    v.querySelectorAll(".mode").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: learnAP })));
+    if ($("lDuel")) $("lDuel").onclick = duelSheet;
     const s = $("lSearch"); if (s) s.oninput = () => { learnQ = s.value; const p = s.selectionStart; renderLearn(); const n = $("lSearch"); n.focus(); n.setSelectionRange(p, p); };
   }
 

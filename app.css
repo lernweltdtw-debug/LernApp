@@ -429,3 +429,16 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 .app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 :root.light { --acc: #0b8a78; } :root.light .scIc, :root.light .askBar i, :root.light .chatIn .send { background: #40d6be; } :root.light .msg.user { background: #40d6be; }
 .list .zRow { padding: 0; }
+
+/* ================= Startseite reduziert (v86) ================= */
+.hi { font: 700 28px/1.15 "Inter"; letter-spacing: -.02em; margin: 10px 2px 18px; }
+#v-home .cta { padding: 22px 20px; } #v-home .cta b { font-size: 23px; margin: 0 0 14px; }
+#v-home .sec { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--tx); margin: 30px 2px 12px; }
+.rdyC { display: grid; grid-template-columns: 1fr 1fr; padding: 20px 0; margin: 0; } .rdyC.one { grid-template-columns: 1fr; }
+.rdy { display: flex; flex-direction: column; align-items: center; gap: 10px; } .rdy + .rdy { border-left: 1px solid var(--line2); }
+.rdy .ringIn b { font-size: 23px; } .rdy .ringIn i { font-style: normal; font-size: 13px; color: var(--mut); margin-left: 1px; } .rdy > span { font-weight: 700; font-size: 14px; }
+.qks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.qk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 16px 6px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-align: center; } .qk b { font-size: 13.5px; line-height: 1.25; }
+.qk .mi { width: 42px; height: 42px; border-radius: 13px; } .qk .mi svg { width: 22px; height: 22px; }
+.qkL { position: absolute; top: 9px; right: 9px; color: var(--gold); } .qkL svg { display: block; width: 13px; height: 13px; }
+.modes.two2 { grid-template-columns: 1fr 1fr; } .two2 .mode { padding: 14px; }
