@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 75, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 76, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -23,6 +23,12 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Abschaltbedingung TN-System", f: "Zs ≤ U₀ / Ia", n: "B16: Ia = 5 · 16 A = 80 A → Zs ≤ 230 V / 80 A ≈ 2,88 Ω", thema: "leitungsschutz" },
+    { t: "Spannungsfall Wechselstrom", f: "ΔU = 2 · l · I · cos φ / (κ · A)", n: "Cu κ = 56 m/(Ω·mm²) · 25 m, 16 A, 1,5 mm² → 9,52 V", thema: "spannungsfall" },
+    { t: "Spannungsfall Drehstrom", f: "ΔU = √3 · l · I · cos φ / (κ · A)", n: "40 m, 20 A, cos φ 0,85, 4 mm² → 5,26 V", thema: "spannungsfall" },
+    { t: "Drehstrom-Wirkleistung", f: "P = √3 · U · I · cos φ", n: "400 V, 10 A, 0,85 → 5,89 kW · Motor: P_ab = P_zu · η", thema: "drehstrom" },
+    { t: "Strangspannung Stern", f: "U_Str = U / √3", n: "400 V / √3 ≈ 230 V", thema: "drehstrom" },
+    { t: "TT-System mit RCD", f: "R_A · IΔn ≤ 50 V", n: "30 mA → R_A ≤ 1667 Ω", thema: "netzsysteme" },
     { t: "Modellmaß beim Gießen", f: "l₁ = l · 100 % / (100 % − S)", n: "l Werkstückmaß, S Schwindmaß · Stahlguss S ≈ 2 %: 200 mm → 204 mm", thema: "giessen" },
     { t: "Spitzenlänge Spiralbohrer (118°)", f: "l = (d/2) / tan 59° ≈ 0,3 · d", n: "Ø10 → 3 mm · Ø16 → 4,8 mm", thema: "bohrer-anschliff" },
     { t: "Achsabstand Stirnräder", f: "a = m · (z₁ + z₂) / 2  (Nullräder)", n: "m 3, z 20 + 40 → a = 90 mm", thema: "tragbild" },
@@ -91,6 +97,10 @@ window.WISSEN = {
     { t: "Moment am unteren Rücken (vereinfacht)", f: "M = F · r", n: "F = m · g, r = waagrechter Abstand Last ↔ unterer Rücken · Bsp. 20 kg, 0,5 m → ≈ 98 N·m; 0,2 m → ≈ 39 N·m", thema: "heben" },
   ],
   begriffe: [
+    { w: "RCD (FI-Schutzschalter)", e: "Fehlerstrom-Schutzeinrichtung: vergleicht die Ströme aller aktiven Leiter und schaltet bei Differenzstrom (z. B. 30 mA) ab.", thema: "rcd" },
+    { w: "PEN-Leiter", e: "Leiter mit gleichzeitiger Funktion von Schutzleiter (PE) und Neutralleiter (N) im TN-C-System.", thema: "netzsysteme" },
+    { w: "Schleifenimpedanz Zs", e: "Widerstand der Fehlerschleife (Außenleiter bis Fehlerstelle und über PE zurück). Bestimmt, wie hoch der Kurzschlussstrom wird.", thema: "leitungsschutz" },
+    { w: "Isolationswiderstand", e: "Widerstand zwischen aktiven Leitern und gegen PE; bei Stromkreisen bis 500 V mindestens 1 MΩ (Messung mit 500 V DC).", thema: "erstpruefung" },
     { w: "Lunker", e: "Hohlraum im Gussteil. Entsteht beim Erstarren, wenn sich das Metall zusammenzieht und keine Schmelze nachfließt.", thema: "giessen" },
     { w: "Spitzenwinkel", e: "Winkel zwischen den beiden Hauptschneiden eines Spiralbohrers, Standard für Stahl 118°. Beide Schneiden müssen gleich lang und gleich steil sein.", thema: "bohrer-anschliff" },
     { w: "Freiwinkel (Bohrer)", e: "Winkel, um den die Freifläche hinter der Schneide abfällt. Zu klein: Bohrer drückt/reibt. Zu groß: Schneide bricht aus oder hakt.", thema: "bohrer-anschliff" },
@@ -2038,4 +2048,65 @@ window.THEMEN = [
         e: "Erst Tippbetrieb: Drehrichtung prüfen. Eine falsch herum laufende Pumpe fördert nicht richtig und kann beschädigt werden." },
     ],
   },
+  {
+    id: "rcd", titel: "Fehlerstrom-Schutzschalter (RCD)", icon: "🛑", kat: "elektro", datum: "2026-12-21", video: "", ap: [ 1, 2 ], bereich: "J", berufe: [ "EB", "MT" ],
+    fragen: [
+      { q: "Was wertet ein RCD (FI-Schutzschalter) aus?", a: [ "Den Strom im Schutzleiter im Vergleich zum Nennstrom", "Die Summe der Ströme in allen aktiven Leitern – ist sie nicht null, fließt ein Fehlerstrom", "Die Spannung zwischen Außenleiter und Neutralleiter" ], r: 1, e: "Im Summenstromwandler laufen alle aktiven Leiter (L und N) durch. Fließt ein Teil des Stroms über Erde/PE ab, ist die Summe nicht mehr null → Auslösung." },
+      { q: "Welchen Bemessungsdifferenzstrom verlangt DIN VDE 0100-410 für allgemein zugängliche Steckdosen bis 32 A?", a: [ "10 mA", "30 mA", "300 mA" ], r: 1, e: "Steckdosen bis 32 A für die allgemeine Benutzung müssen zusätzlich durch einen RCD mit IΔn ≤ 30 mA geschützt sein. 300 mA ist typisch für den Brandschutz." },
+      { q: "Ein Frequenzumrichter mit dreiphasigem Gleichrichter (B6) wird angeschlossen. Welcher RCD-Typ ist nötig?", a: [ "Typ AC", "Typ A", "Typ B" ], r: 2, e: "Der B6-Gleichrichter kann im Fehlerfall glatte Gleichfehlerströme erzeugen. Typ A erfasst nur Wechsel- und pulsierende Gleichfehlerströme – erst Typ B erfasst auch glatte." },
+      { q: "Prüfung eines Standard-RCD 30 mA: Bei IΔn = 30 mA löst er nach 180 ms aus. Ergebnis?", a: [ "In Ordnung – bei 1 × IΔn sind höchstens 300 ms zulässig", "Mangel – zulässig sind höchstens 40 ms", "Mangel – zulässig sind höchstens 100 ms" ], r: 0, e: "Für Standard-RCDs gilt (Gerätenorm): 1 × IΔn ≤ 300 ms, 2 × IΔn ≤ 150 ms, 5 × IΔn ≤ 40 ms. Die 40 ms gelten also erst beim Fünffachen." },
+      { q: "Eine isoliert stehende Person fasst gleichzeitig L und N an. Löst der RCD aus?", a: [ "Ja, sofort", "Nein – der Strom fließt über L hin und über N zurück, es entsteht kein Differenzstrom", "Nur ein RCD vom Typ B" ], r: 1, e: "Der Körper wirkt wie ein Verbraucher zwischen L und N. Ohne Ableitstrom gegen Erde sieht der RCD keine Differenz – er schützt nicht gegen jede Durchströmung." },
+      { q: "Wozu dient die Prüftaste am RCD?", a: [ "Sie prüft die Auslösemechanik – nicht die Schutzmaßnahme der Anlage", "Sie misst den Isolationswiderstand", "Sie misst die Schleifenimpedanz" ], r: 0, e: "Die Prüftaste erzeugt intern einen Differenzstrom. So erkennt man festsitzende Mechanik. Ob die Anlage richtig geschützt ist, zeigt nur die Messung (Auslösestrom, Auslösezeit)." },
+    ] },
+  {
+    id: "netzsysteme", titel: "Netzsysteme TN-C, TN-S, TT", icon: "🏘️", kat: "elektro", datum: "2026-12-21", video: "", ap: [ 2 ], bereich: "J", berufe: [ "EB", "MT" ],
+    fragen: [
+      { q: "Wofür steht der erste Buchstabe „T“ in TN-S oder TT?", a: [ "Trenntransformator", "Ein Punkt der Stromquelle (meist der Sternpunkt) ist direkt geerdet", "Die Körper sind über den Neutralleiter verbunden" ], r: 1, e: "1. Buchstabe = Erdung der Stromquelle (T = direkt geerdet, I = isoliert). 2. Buchstabe = Erdung der Körper (N = über den Schutzleiter mit dem Netz-Erdpunkt, T = eigener Erder)." },
+      { q: "Was ist der PEN-Leiter im TN-C-System?", a: [ "Ein Leiter, der Neutralleiter und Schutzleiter vereint", "Ein zusätzlicher Erdungsleiter neben PE", "Der Außenleiter L1" ], r: 0, e: "PEN = PE + N in einem Leiter. Im TN-S-System sind PE und N getrennt geführt." },
+      { q: "Warum funktioniert ein RCD nicht, wenn der PEN durch den Summenstromwandler geführt wird?", a: [ "Weil der Fehlerstrom über den PEN wieder durch den Wandler zurückfließt – die Summe bleibt null", "Weil der PEN zu dünn ist", "Weil der RCD dann zu früh auslöst" ], r: 0, e: "Der Fehlerstrom muss am Wandler vorbeifließen. Darum wird vor dem RCD in PE und N aufgeteilt (TN-C-S), PE geht nicht durch den RCD." },
+      { q: "Welche Abschaltzeit gilt nach DIN VDE 0100-410 im TN-System für Endstromkreise bis 32 A bei U₀ = 230 V?", a: [ "0,2 s", "0,4 s", "5 s" ], r: 1, e: "Tabelle 41.1: TN 230 V → 0,4 s, TT 230 V → 0,2 s. 5 s (TN) gilt für Verteilerstromkreise." },
+      { q: "TT-System mit RCD 30 mA. Bedingung R_A · IΔn ≤ 50 V. Wie groß darf der Erdungswiderstand R_A höchstens sein?", a: [ "166,7 Ω", "1667 Ω", "16,7 Ω" ], r: 1, e: "R_A ≤ 50 V / 0,03 A ≈ 1667 Ω. Deshalb funktioniert im TT-System der Schutz mit RCD auch bei mäßigen Erdern." },
+      { q: "Im TN-C-Netz bricht der PEN-Leiter. Welche Gefahr entsteht?", a: [ "Keine, PE ist ja noch da", "Leitfähige Gehäuse können über eingeschaltete Verbraucher Spannung gegen Erde annehmen", "Die Sicherung löst sofort aus" ], r: 1, e: "Hinter der Unterbrechung hängt das Gehäuse (am PEN) über den Verbraucher am Außenleiter. Kein Kurzschluss → keine Abschaltung. Darum Mindestquerschnitte für PEN (Cu ≥ 10 mm²)." },
+    ] },
+  {
+    id: "leitungsschutz", titel: "Leitungsschutzschalter & Schleifenimpedanz", icon: "⚡", kat: "elektro", datum: "2026-12-21", video: "", ap: [ 2 ], bereich: "J", berufe: [ "EB", "MT" ],
+    fragen: [
+      { q: "In welchem Strombereich löst ein Leitungsschutzschalter B16 unverzögert (magnetisch) aus?", a: [ "16 … 32 A", "48 … 80 A", "80 … 160 A" ], r: 1, e: "Charakteristik B: 3 … 5 × In → 48 … 80 A. C: 5 … 10 × In (80 … 160 A beim C16)." },
+      { q: "B16 an U₀ = 230 V, Ia = 5 · In. Wie groß darf die Schleifenimpedanz Zs höchstens sein?", a: [ "2,88 Ω", "14,4 Ω", "0,35 Ω" ], r: 0, e: "Zs ≤ U₀ / Ia = 230 V / 80 A ≈ 2,88 Ω. 14,4 Ω wäre 230 V / 16 A – mit dem Nennstrom statt dem Abschaltstrom gerechnet." },
+      { q: "Am Steckdosenkreis (B16) misst du Zs = 3,4 Ω. Was ist richtig?", a: [ "In Ordnung, unter 14 Ω", "Abschaltbedingung nicht erfüllt – z. B. B10 (Zs ≤ 4,6 Ω) oder Zs senken; der RCD 30 mA übernimmt den Fehlerschutz", "Abschaltbedingung nicht erfüllt – C16 einsetzen" ], r: 1, e: "3,4 Ω > 2,88 Ω. B10: 230 / 50 A = 4,6 Ω → erfüllt. Ein C16 bräuchte Zs ≤ 230 / 160 A ≈ 1,44 Ω – wäre noch schlechter." },
+      { q: "Warum sichert man einen Motorabgang eher mit Charakteristik C als mit B ab?", a: [ "C ist billiger", "C löst magnetisch erst bei 5–10 × In aus – der hohe Einschaltstrom führt nicht zur Fehlauslösung", "C schützt besser gegen Überlast" ], r: 1, e: "Motoren ziehen beim Einschalten ein Vielfaches des Nennstroms. Die Überlastkennlinie (thermisch) ist bei B und C gleich." },
+      { q: "Wen schützt der Leitungsschutzschalter in erster Linie?", a: [ "Die Leitung vor Überlast und Kurzschluss", "Den Menschen bei kleinen Fehlerströmen", "Den Verbraucher vor Überspannung" ], r: 0, e: "Leitungsschutz = Schutz der Leitung vor zu hoher Erwärmung. Bei Körperschluss sorgt er im TN-System zusätzlich für die Abschaltung – kleine Fehlerströme erkennt nur der RCD." },
+      { q: "Betriebsstrom Ib = 14 A, Strombelastbarkeit der Leitung Iz = 20 A. Welcher Nennstrom In passt (Ib ≤ In ≤ Iz)?", a: [ "10 A", "16 A", "25 A" ], r: 1, e: "14 A ≤ 16 A ≤ 20 A. 10 A löst im Betrieb aus, 25 A schützt die Leitung nicht mehr." },
+    ] },
+  {
+    id: "spannungsfall", titel: "Spannungsfall auf Leitungen berechnen", icon: "📉", kat: "elektro", datum: "2026-12-21", video: "", ap: [ 2 ], bereich: "J", berufe: [ "EB", "MT" ],
+    fragen: [
+      { q: "Welche Formel gilt für den Spannungsfall bei Wechselstrom (einfache Leitungslänge l)?", a: [ "ΔU = l · I · cos φ / (κ · A)", "ΔU = 2 · l · I · cos φ / (κ · A)", "ΔU = √3 · l · I · cos φ / (κ · A)" ], r: 1, e: "Faktor 2: Der Strom fließt über Hin- und Rückleiter. √3 gilt für Drehstrom (symmetrische Last)." },
+      { q: "Wechselstrom, l = 25 m, I = 16 A, cos φ = 1, 1,5 mm² Cu (κ = 56 m/(Ω·mm²)). Wie groß ist ΔU?", a: [ "4,76 V", "9,52 V", "14,3 V" ], r: 1, e: "ΔU = 2 · 25 · 16 / (56 · 1,5) ≈ 9,52 V. 4,76 V: Faktor 2 vergessen." },
+      { q: "Die 9,52 V aus der Aufgabe bei 230 V – sind 3 % eingehalten?", a: [ "Ja, es sind 2,1 %", "Nein, es sind 4,1 % – z. B. größerer Querschnitt (2,5 mm²)", "Ja, es sind 0,4 %" ], r: 1, e: "9,52 / 230 · 100 % ≈ 4,14 % > 3 %. Mit 2,5 mm² wären es 5,71 V ≈ 2,5 %." },
+      { q: "Drehstrom, l = 40 m, I = 20 A, cos φ = 0,85, 4 mm² Cu (κ = 56). Spannungsfall ΔU?", a: [ "5,26 V", "6,07 V", "3,04 V" ], r: 0, e: "ΔU = √3 · 40 · 20 · 0,85 / (56 · 4) ≈ 5,26 V (≈ 1,3 % von 400 V). 6,07 V: Faktor 2 statt √3." },
+      { q: "Der Leiterquerschnitt wird verdoppelt, alles andere bleibt. Was passiert mit ΔU?", a: [ "Halbiert sich", "Verdoppelt sich", "Viertelt sich" ], r: 0, e: "A steht im Nenner: doppelter Querschnitt → halber Widerstand → halber Spannungsfall." },
+      { q: "Die Leitung wird doppelt so lang und der Strom halb so groß. Wie ändert sich ΔU?", a: [ "Bleibt gleich", "Verdoppelt sich", "Halbiert sich" ], r: 0, e: "ΔU ~ l · I: 2 · 0,5 = 1 → unverändert." },
+    ] },
+  {
+    id: "drehstrom", titel: "Drehstrommotor: Stern & Dreieck", icon: "🔺", kat: "elektro", datum: "2026-12-21", video: "", ap: [ 1, 2 ], bereich: "J", berufe: [ "EB", "MT", "IM" ],
+    fragen: [
+      { q: "Netz 400 V (Außenleiterspannung). Welche Spannung liegt in Sternschaltung an einem Strang?", a: [ "400 V", "≈ 230 V", "≈ 690 V" ], r: 1, e: "U_Strang = U / √3 = 400 V / 1,732 ≈ 231 V. In Dreieck liegt die volle Außenleiterspannung am Strang." },
+      { q: "Typenschild „Δ/Y 230/400 V“, Netz 400 V. Wie schließt du an?", a: [ "Dreieck", "Stern", "Stern-Dreieck-Anlauf" ], r: 1, e: "Jeder Strang verträgt 230 V. Am 400-V-Netz also Stern (230 V je Strang). In Dreieck läge 400 V an – Wicklung wird zerstört." },
+      { q: "Welcher Motor eignet sich am 400-V-Netz für den Stern-Dreieck-Anlauf?", a: [ "230/400 V", "400/690 V (Δ 400 V)", "Jeder Drehstrommotor" ], r: 1, e: "Im Betrieb muss er in Dreieck an 400 V laufen – das geht nur, wenn ein Strang 400 V verträgt (400/690 V)." },
+      { q: "Ein Motor zieht direkt in Dreieck eingeschaltet 90 A Anlaufstrom. Etwa wie viel beim Anlauf in Stern?", a: [ "≈ 30 A", "≈ 52 A", "≈ 90 A" ], r: 0, e: "Stern-Dreieck senkt Anlaufstrom und Anlaufmoment auf etwa ein Drittel. 52 A wäre 90 / √3 – falsch." },
+      { q: "Drehstrom 400 V, I = 10 A, cos φ = 0,85. Wirkleistung P?", a: [ "3,40 kW", "5,89 kW", "10,2 kW" ], r: 1, e: "P = √3 · U · I · cos φ = 1,732 · 400 · 10 · 0,85 ≈ 5 889 W. 3,40 kW: √3 vergessen." },
+      { q: "Motor 7,5 kW (abgegebene Leistung), 400 V, cos φ = 0,84, η = 0,89. Nennstrom etwa?", a: [ "12,9 A", "14,5 A", "25,1 A" ], r: 1, e: "I = P / (√3 · U · cos φ · η) = 7 500 / (1,732 · 400 · 0,84 · 0,89) ≈ 14,5 A. 12,9 A: η vergessen. 25,1 A: √3 vergessen." },
+      { q: "Wie änderst du die Drehrichtung eines Drehstrommotors?", a: [ "N und PE tauschen", "Zwei Außenleiter tauschen", "Von Stern auf Dreieck umklemmen" ], r: 1, e: "Tausch von zwei Außenleitern kehrt die Phasenfolge und damit das Drehfeld um." },
+    ] },
+  {
+    id: "erstpruefung", titel: "Erstprüfung nach DIN VDE 0100-600", icon: "🔍", kat: "pruefen", datum: "2026-12-21", video: "", ap: [ 2 ], bereich: "J", berufe: [ "EB", "MT" ],
+    fragen: [
+      { q: "Womit beginnt die Erstprüfung einer neuen Anlage?", a: [ "Mit dem Besichtigen – vor dem Erproben und Messen", "Mit der RCD-Auslöseprüfung unter Spannung", "Mit dem Messen der Schleifenimpedanz" ], r: 0, e: "Erst besichtigen (spannungsfrei: richtige Betriebsmittel, Beschädigungen, Kennzeichnung), dann erproben und messen." },
+      { q: "Isolationsmessung in einem 230/400-V-Stromkreis: Messspannung und Mindestwert?", a: [ "250 V DC, ≥ 0,5 MΩ", "500 V DC, ≥ 1 MΩ", "1 000 V DC, ≥ 0,5 MΩ" ], r: 1, e: "DIN VDE 0100-600 Tab. 6.1: bis 500 V (und FELV) → 500 V DC, ≥ 1 MΩ. SELV/PELV → 250 V DC, ≥ 0,5 MΩ." },
+      { q: "Welche Werte gelten für einen SELV-Stromkreis?", a: [ "250 V DC, ≥ 0,5 MΩ", "500 V DC, ≥ 1 MΩ", "50 V AC, ≥ 1 kΩ" ], r: 0, e: "Kleinspannungsstromkreise (SELV/PELV) werden mit 250 V DC gemessen, Mindestwert 0,5 MΩ." },
+      { q: "Ein 230-V-Stromkreis hat 0,8 MΩ Isolationswiderstand. Ergebnis?", a: [ "In Ordnung", "Mangel – mindestens 1 MΩ gefordert", "In Ordnung, weil über 0,5 MΩ" ], r: 1, e: "Für Stromkreise bis 500 V gilt ≥ 1 MΩ. 0,5 MΩ ist der Wert für SELV/PELV – typische Verwechslung." },
+      { q: "Warum klemmt man vor der Isolationsmessung empfindliche Verbraucher und Elektronik ab?", a: [ "Die Messgleichspannung kann sie beschädigen und angeschlossene Verbraucher verfälschen das Ergebnis", "Damit der RCD nicht auslöst", "Weil sonst die Schleifenimpedanz zu klein wird" ], r: 0, e: "500 V DC liegen zwischen den Leitern und gegen PE. Verbraucher zwischen L und N wirken wie ein niedriger Widerstand." },
+      { q: "Was zeigt die Messung „Durchgängigkeit des Schutzleiters“?", a: [ "Dass alle Körper niederohmig mit der Haupterdungsschiene verbunden sind", "Dass zwischen L und N keine Verbindung besteht", "Dass der RCD richtig auslöst" ], r: 0, e: "Nur eine niederohmige PE-Verbindung sorgt im Fehlerfall für einen hohen Fehlerstrom und damit für die Abschaltung." },
+    ] },
 ];
