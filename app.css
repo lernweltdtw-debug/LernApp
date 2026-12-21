@@ -467,3 +467,4 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 .tourB .btn { margin: 0; width: auto; justify-self: end; } .tourB .link { justify-self: start; color: var(--mut); }
 .mei.full { width: 84px; height: 145px; } .chEmpty .mei.full, .scBusy .mei.full { width: 104px; height: 180px; } #v-result .mei.full { width: 74px; height: 128px; }
 .meiR.home .mei, .tourP .mei { clip-path: inset(-60px -60px 0 -60px); } .tourP { padding-top: 18px; } .tourP .mei { align-self: end; } .tourB { margin-top: 0; }
+.bubGo { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin: 11px 0 0; padding: 8px 14px; border-radius: 13px; background: #40d6be; color: #04140f; font-size: 17px; text-align: center; } .bubGo:active { transform: scale(.98); }
