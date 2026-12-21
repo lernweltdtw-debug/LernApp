@@ -69,7 +69,7 @@ window.Online = (function () {
     get isPro() { return !!(profile && profile.is_pro && (!profile.pro_until || new Date(profile.pro_until) > new Date())); },
     get kiUsed() { return kiUsed; },
     // KI-Lernhilfe (Edge Function "ki"); wirft Error mit deutscher Meldung
-    async ki(body) { if (!sb) throw new Error("KI ist noch nicht eingerichtet."); if (!user) throw new Error("Bitte melde dich an, um die KI zu nutzen."); const { data, error } = await sb.functions.invoke("ki", { body }); if (error) { let m = "KI nicht erreichbar.", pro = false; try { const j = await error.context.json(); m = j.error || m; pro = !!j.pro; } catch (e) {} const er = new Error(m); er.pro = pro; throw er; } if (body.mode === "scan") kiUsed += 1; return data; },
+    async ki(body) { if (!sb) throw new Error("KI ist noch nicht eingerichtet."); if (!user) throw new Error("Bitte melde dich an, um die KI zu nutzen."); let { data, error } = await sb.functions.invoke("ki", { body }); if (error && error.context && error.context.status === 502) ({ data, error } = await sb.functions.invoke("ki", { body })); /* kurzer Aussetzer: einmal neu versuchen */ if (error) { let m = "KI nicht erreichbar.", pro = false; try { const j = await error.context.json(); m = j.error || m; pro = !!j.pro; } catch (e) {} const er = new Error(m); er.pro = pro; throw er; } if (body.mode === "scan") kiUsed += 1; return data; },
     checkoutUrl: () => (C.proCheckoutUrl ? C.proCheckoutUrl + (user ? (C.proCheckoutUrl.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email || "") : "") : ""),
   };
 })();
