@@ -398,3 +398,34 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 .simQ { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px; padding: 9px 12px; border-radius: 10px; background: var(--card2); font-size: 14px; line-height: 1.45; }
 .simQ i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
 #v-scan .item .go { font-size: 13.5px; white-space: nowrap; }
+
+/* ================= DTW KI in der Leiste + KI-Bereich (v85) ================= */
+.kiO { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex: none; background: var(--grad); color: #04131a; } .kiO svg { width: 22px; height: 22px; }
+.kiO.big { width: 52px; height: 52px; border-radius: 16px; } .kiO.big svg { width: 28px; height: 28px; }
+.tabs { align-items: end; } .tabs .tKi { position: relative; padding-top: 0; color: var(--tx); }
+.tabs .tKi .kiO { width: 50px; height: 50px; border-radius: 50%; margin-top: -22px; border: 4px solid var(--bg); box-sizing: content-box; transition: transform .15s; } .tabs .tKi .kiO svg { width: 25px; height: 25px; }
+.tabs .tKi.on .kiO svg, .tabs button.on .kiO svg { color: #04131a; } .tabs .tKi:active .kiO { transform: scale(.94); } .tabs .tKi { gap: 0; }
+.tabs button:focus-visible, .tAv:focus-visible, .kiAct:focus-visible, .askBar:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+.topStats { align-items: center; gap: 10px; }
+.tAv { position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); border: 1.5px solid var(--line2); } .tAv i { font: 700 15px "Inter"; }
+.tAv.on { border-color: var(--acc); } .tAv.isPro { border-color: var(--gold); }
+.tAv em { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); font: 700 8.5px/1 "Inter"; letter-spacing: .04em; padding: 2.5px 5px; border-radius: 9px; background: linear-gradient(120deg, #ffc21a, #ff8a3d); color: #1a1000; }
+.scanRow { margin-top: 10px; }
+.kiTop { display: flex; align-items: center; gap: 14px; margin: 6px 2px 18px; } .kiTop h2 { font: 700 26px/1.1 "Inter"; letter-spacing: -.02em; margin: 0 0 3px; } .kiTop p { margin: 0; color: var(--mut); font-size: 14px; }
+.scanDrop { flex-direction: row; text-align: left; gap: 16px; padding: 22px 18px; border-style: solid; border-width: 1px; }
+.scanDrop .scIc { flex: none; width: 60px; height: 60px; margin: 0; box-shadow: none; } .scTx { min-width: 0; } .scTx b, .scTx small { display: block; } .scTx small { margin-top: 3px; line-height: 1.4; }
+.scTx em { display: inline-block; margin-top: 10px; font: 700 11.5px "Inter"; color: var(--acc); background: color-mix(in srgb, var(--acc) 13%, transparent); padding: 4px 9px; border-radius: 8px; }
+.kiTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.kiAct { display: flex; align-items: center; gap: 10px; padding: 13px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font: 700 14px "Inter"; cursor: pointer; } .kiAct svg { width: 20px; height: 20px; color: var(--acc); }
+#v-scan .sec .lock { position: static; display: inline-flex; align-items: center; }
+.askBar { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 7px 7px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line2); color: var(--mut); font-size: 14.5px; } .askBar span { flex: 1; min-width: 0; }
+.askBar i { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--acc); color: #04140f; }
+.askEx { display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px 2px; scrollbar-width: none; } .askEx::-webkit-scrollbar { display: none; }
+.askEx button { flex: none; padding: 9px 13px; border-radius: 12px; border: 1px solid var(--line2); font-size: 13px; }
+.kiNote { align-items: flex-start; margin-top: 24px; font-size: 12px; line-height: 1.5; } .kiNote svg { margin-top: 1px; }
+.hT { flex: 1; min-width: 0; } .kiFree { display: flex; flex-direction: column; min-height: calc(100dvh - 240px); } .kiFree .chat { flex: 1; }
+.chEmpty { margin: auto; text-align: center; display: grid; justify-items: center; gap: 4px; } .chEmpty b { margin-top: 10px; font-size: 18px; } .chEmpty small { color: var(--mut); }
+.chatIn { bottom: calc(88px + env(safe-area-inset-bottom)); } .chatIn .send { width: 46px; height: 46px; display: grid; place-items: center; }
+.app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+:root.light { --acc: #0b8a78; } :root.light .scIc, :root.light .askBar i, :root.light .chatIn .send { background: #40d6be; } :root.light .msg.user { background: #40d6be; }
+.list .zRow { padding: 0; }
