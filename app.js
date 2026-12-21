@@ -263,12 +263,16 @@
       karten: [...R.forms.map((f) => ({ vorne: f.t, hinten: f.f + (f.n ? " – " + f.n : "") })), ...R.terms.map((b) => ({ vorne: b.w, hinten: b.e }))],
       quiz: R.qs.map((q) => ({ frage: q.q, antworten: q.opts, richtig: q.correct, erklaerung: q.e })), topics: R.topics.map((x) => x.t.id) };
   }
-  const kiOn = () => ON.enabled;
+  const kiOn = () => ON.enabled, FREE_KI = CFG.kiFree || 1;
+  const kiLocked = () => !!(kiOn() && ON.user && !isPro() && ON.kiUsed >= FREE_KI);
+  const kiProSheet = (local) => sheet(`<h3>Dein Gratis-Scan ist verbraucht</h3><p>Weitere KI-Scans und „Frag die KI“ gehören zu DTW Pro.</p><button class="btn gold" id="kPro">Pro ansehen</button>${local ? `<button class="btn ghost" id="kLoc">Ohne KI auswerten</button>` : ""}<button class="btn ghost" data-close>Schließen</button>`, () => { $("kPro").onclick = proSheet; if (local) $("kLoc").onclick = () => { closeSheet(); local(); }; });
   let scan = { step: "start" }, scTab = "loes", card = { i: 0, flip: false };
   function scanFile(f) {
-    if (kiOn() && !ON.user) return sheet(`<h3>KI-Auswertung</h3><p>Für Lösungswege, Karteikarten und Quiz per KI brauchst du ein kostenloses Konto (${esc(String((window.DTW_CONFIG || {}).kiFree || 3))} KI-Scans pro Tag gratis).</p><button class="btn" id="kLog">Anmelden</button><button class="btn ghost" id="kLoc">Ohne KI auswerten</button>`, () => { $("kLog").onclick = () => { closeSheet(); authSheet(); }; $("kLoc").onclick = () => { closeSheet(); runOCR(f); }; });
+    if (kiOn() && !ON.user) return sheet(`<h3>KI-Auswertung</h3><p>Für Lösungswege, Karteikarten und Quiz per KI brauchst du ein kostenloses Konto (${FREE_KI === 1 ? "1 KI-Scan" : FREE_KI + " KI-Scans"} gratis, danach mit Pro).</p><button class="btn" id="kLog">Anmelden</button><button class="btn ghost" id="kLoc">Ohne KI auswerten</button>`, () => { $("kLog").onclick = () => { closeSheet(); authSheet(); }; $("kLoc").onclick = () => { closeSheet(); runOCR(f); }; });
+    if (kiLocked()) return kiProSheet(() => runOCR(f));
     if (kiOn()) runKI(f); else runOCR(f);
   }
+  const showLocal = (t) => { scan = { step: "doc", doc: localDoc(t) }; scTab = scan.doc.aufgaben.length ? "loes" : "cards"; card = { i: 0, flip: false }; renderScan(); };
   async function runKI(file, text) {
     scan = { step: "busy", st: "Foto wird vorbereitet…", p: 5 }; renderScan();
     let tick;
@@ -282,7 +286,7 @@
       const d = { ...r.result, ki: true }; d.topics = analyze(d.text || "").topics.map((x) => x.t.id);
       scan = { step: "doc", doc: d, img: scan.img, used: r.used, limit: r.limit }; scTab = d.aufgaben.length ? "loes" : "sum"; card = { i: 0, flip: false };
       if (cur === "scan") renderScan();
-    } catch (e) { clearInterval(tick); scan = { step: "start" }; renderScan(); sheet(`<h3>KI-Auswertung nicht möglich</h3><p>${esc(e.message)}</p>${file ? `<button class="btn" id="kLoc">Ohne KI auswerten</button>` : ""}<button class="btn ghost" data-close>Schließen</button>`, () => { if ($("kLoc")) $("kLoc").onclick = () => { closeSheet(); runOCR(file); }; }); }
+    } catch (e) { clearInterval(tick); scan = { step: "start" }; renderScan(); if (e.pro) return kiProSheet(file ? () => runOCR(file) : () => showLocal(text)); sheet(`<h3>KI-Auswertung nicht möglich</h3><p>${esc(e.message)}</p>${file ? `<button class="btn" id="kLoc">Ohne KI auswerten</button>` : ""}<button class="btn ghost" data-close>Schließen</button>`, () => { if ($("kLoc")) $("kLoc").onclick = () => { closeSheet(); runOCR(file); }; }); }
   }
   function renderScan() {
     const v = $("v-scan"), Z = (S.zettel || []).filter((z) => z.doc);
@@ -292,7 +296,7 @@
         <label class="scanDrop"><input type="file" accept="image/*" capture="environment" id="scCam" hidden /><span class="scIc">${ICON.cam}</span><b>Foto aufnehmen</b><small>Gerade von oben, gutes Licht, ganze Seite</small></label>
         <div class="two"><label class="btn ghost"><input type="file" accept="image/*" id="scGal" hidden />Aus Galerie</label><button class="btn ghost" id="scType">Text einfügen</button></div></div>
         <div class="feat">${[["loes", "Lösungswege", "Schritt für Schritt mit Formel und Einheit"], ["sum", "Zusammenfassung", "Das Wichtigste in Kernsätzen"], ["cards", "Karteikarten", "Umdrehen und abfragen"], ["quiz", "Quiz", "Prüfungsfragen zu deinem Zettel"]].map(([k, t, d]) => `<div><span class="fI">${ICON[{ loes: "fx", sum: "doc", cards: "link", quiz: "tf" }[k]]}</span><b>${t}</b><small>${d}</small></div>`).join("")}</div>
-        <p class="note">${ICON.lock} ${kiOn() ? `Das Foto wird zur Auswertung an unseren KI-Dienst (Anthropic Claude) gesendet und nicht gespeichert. Keine Fotos mit Namen oder privaten Daten. Gratis: ${esc(String((window.DTW_CONFIG || {}).kiFree || 3))} KI-Scans pro Tag.` : "Ohne KI-Dienst: Der Text wird direkt auf deinem Gerät erkannt, nichts wird hochgeladen. Lösungen kommen aus den geprüften App-Fragen."}</p>${saved}`;
+        <p class="note">${ICON.lock} ${kiOn() ? `Das Foto wird zur Auswertung an unseren KI-Dienst (Anthropic Claude) gesendet und nicht gespeichert. Keine Fotos mit Namen oder privaten Daten. ${isPro() ? "Mit Pro: bis zu 40 KI-Scans pro Tag." : kiLocked() ? "Dein Gratis-Scan ist verbraucht – weitere KI-Scans mit DTW Pro." : `Gratis: ${FREE_KI} KI-Scan pro Konto, danach mit DTW Pro.`}` : "Ohne KI-Dienst: Der Text wird direkt auf deinem Gerät erkannt, nichts wird hochgeladen. Lösungen kommen aus den geprüften App-Fragen."}</p>${saved}`;
       const pick = (inp) => (inp.onchange = () => { const f = inp.files && inp.files[0]; inp.value = ""; if (f) scanFile(f); });
       pick($("scCam")); pick($("scGal")); $("scType").onclick = () => { scan = { step: "edit", text: "" }; renderScan(); };
     } else if (scan.step === "busy") {
@@ -300,7 +304,7 @@
     } else if (scan.step === "edit") {
       v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.x}</button><h2 class="pageT">${scan.ocr ? "Erkannter Text" : "Text einfügen"}</h2></div><div class="card"><label class="fl" for="scTx">${scan.ocr ? "Prüfe und korrigiere den erkannten Text" : "Lernzettel-Text eintippen oder einfügen"}</label><textarea id="scTx" rows="12">${esc(scan.text || "")}</textarea><button class="btn" id="scGo">Auswerten</button></div>`;
       $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); };
-      $("scGo").onclick = () => { const t = $("scTx").value.trim(); if (t.length < 20) return toast("Bitte mehr Text eingeben"); if (kiOn() && ON.user && !scan.ocr) return runKI(null, t); scan = { step: "doc", doc: localDoc(t) }; scTab = scan.doc.aufgaben.length ? "loes" : "cards"; card = { i: 0, flip: false }; renderScan(); };
+      $("scGo").onclick = () => { const t = $("scTx").value.trim(); if (t.length < 20) return toast("Bitte mehr Text eingeben"); if (kiOn() && ON.user && !scan.ocr) return kiLocked() ? kiProSheet(() => showLocal(t)) : runKI(null, t); showLocal(t); };
     } else {
       const D = scan.doc, tabs = [["loes", "Lösungen", D.aufgaben.length], ["sum", "Zusammenfassung", D.zusammenfassung.length], ["cards", "Karteikarten", D.karten.length], ["quiz", "Quiz", D.quiz.length], ["chat", "Frag die KI", kiOn() ? 1 : 0]].filter((x) => x[2]);
       if (!tabs.some((x) => x[0] === scTab)) scTab = (tabs[0] || ["loes"])[0];
@@ -309,6 +313,7 @@
       else if (scTab === "sum") body = `<div class="card sum"><ul>${D.zusammenfassung.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
       else if (scTab === "cards") { const c = D.karten[card.i] || D.karten[0]; body = `<button class="flip${card.flip ? " on" : ""}" id="fc"><span class="fcS">${card.flip ? "Antwort" : "Begriff / Frage"}</span><b>${esc(card.flip ? c.hinten : c.vorne)}</b><small>${card.flip ? "" : "Tippen zum Umdrehen"}</small></button><div class="fcNav"><button class="iconBtn" id="fcP" aria-label="Zurück">‹</button><span>${card.i + 1} / ${D.karten.length}</span><button class="iconBtn" id="fcN" aria-label="Weiter">›</button></div>`; }
       else if (scTab === "quiz") body = `<div class="card"><b>${D.quiz.length} Fragen zu deinem Zettel</b><p class="muted small">${D.ki ? "Von der KI auf Prüfungsniveau erstellt." : "Aus deinen Sätzen gebaut (Lückentext und Begriffe)."}</p><button class="btn" id="scQuiz">${ICON.play} Quiz starten</button></div>${D.quiz.slice(0, 3).map((q) => `<div class="card rev"><b>${esc(q.frage)}</b><p class="ans ok"><i>Lösung</i>${esc(q.antworten[q.richtig])}</p></div>`).join("")}`;
+      else if (scTab === "chat" && !isPro()) body = `<div class="card"><b>⭐ Frag die KI – mit DTW Pro</b><p class="muted small">Stell Fragen zu deinem Zettel und lass dir jeden Schritt einfacher erklären.</p><button class="btn gold" id="chPro">Pro ansehen</button></div>`;
       else if (scTab === "chat") body = `<div class="chat" id="chat">${(scan.chat || []).map((m) => `<div class="msg ${m.role}">${esc(m.content).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</div>`).join("") || `<p class="muted small">Frag alles zu diesem Zettel, z. B. „Warum teilt man durch 2?“ oder „Erklär mir das einfacher“.</p>`}${scan.wait ? `<div class="msg assistant dots"><i></i><i></i><i></i></div>` : ""}</div><div class="chatIn"><input id="chIn" maxlength="500" placeholder="Deine Frage …" /><button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.play}</button></div>`;
       const topics = (D.topics || []).map((id) => TA.find((t) => t.id === id)).filter(Boolean).slice(0, 4);
       v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.x}</button><div><small class="kicker">${esc(D.fach || "Lernzettel")}${D.ki ? " · KI" : ""}</small><h2 class="pageT">${esc(D.titel)}</h2></div></div>
@@ -324,6 +329,7 @@
       if ($("fc")) { $("fc").onclick = () => { card.flip = !card.flip; renderScan(); }; $("fcP").onclick = () => { card = { i: (card.i - 1 + D.karten.length) % D.karten.length, flip: false }; renderScan(); }; $("fcN").onclick = () => { card = { i: (card.i + 1) % D.karten.length, flip: false }; renderScan(); }; }
       if ($("scQuiz")) $("scQuiz").onclick = () => startMode("zettel", { qs: D.quiz.map((q) => ({ type: "mc", q: q.frage, opts: q.antworten, correct: q.richtig, e: q.erklaerung })), name: D.titel });
       if ($("scSave")) $("scSave").onclick = () => { S.zettel = S.zettel || []; if (S.zettel.length >= 30) S.zettel.shift(); const id = Date.now().toString(36); S.zettel.push({ id, d: today(), doc: D }); try { save(); } catch (e) { S.zettel.pop(); return toast("Speicher voll – lösche alte Zettel"); } scan.zid = id; toast("Lernzettel gespeichert"); renderScan(); };
+      if ($("chPro")) $("chPro").onclick = proSheet;
       if ($("chGo")) { const send = async () => { const q = $("chIn").value.trim(); if (!q || scan.wait) return; scan.chat = scan.chat || []; scan.chat.push({ role: "user", content: q }); scan.wait = true; renderScan(); try { const r = await ON.ki({ mode: "chat", context: (D.titel + "\n" + D.text).slice(0, 8000), messages: scan.chat }); scan.chat.push({ role: "assistant", content: r.result.antwort }); } catch (e) { scan.chat.push({ role: "assistant", content: e.message }); } scan.wait = false; if (cur === "scan") { renderScan(); const c = $("chat"); if (c) c.scrollIntoView({ block: "end" }); } }; $("chGo").onclick = send; $("chIn").onkeydown = (e) => { if (e.key === "Enter") send(); }; }
     }
     v.querySelectorAll("[data-zo]").forEach((b) => (b.onclick = () => { const z = (S.zettel || []).find((x) => x.id === b.dataset.zo); if (z) { scan = { step: "doc", doc: z.doc, zid: z.id }; scTab = "loes"; card = { i: 0, flip: false }; renderScan(); } }));
@@ -433,7 +439,7 @@
     v.innerHTML = `<h2 class="pageT">Profil</h2>
       <div class="card me"><div class="av">${esc((name || "A")[0].toUpperCase())}</div><div class="tx"><b>${esc(name || "Ohne Namen")}</b><small>Level ${L} · ${esc(titleOf(L))} · ${S.xp} XP</small></div><button class="btn sm ghost" id="mName">Name</button></div>
       <div class="card proCard ${isPro() ? "active" : ""}"><div class="row"><b>${isPro() ? "✅ DTW Pro aktiv" : "DTW Pro"}</b>${isPro() ? "" : `<span class="pill">Mehr lernen</span>`}</div>
-        <ul class="feat"><li>Unbegrenzt Fragen statt ${CFG.freeDailyLimit || 25} pro Tag</li><li>Unbegrenzt Prüfungssimulationen AP1 + AP2</li><li>Fehlertrainer, Zuordnen, Formel-Check</li><li>Pro-Abzeichen in der Rangliste</li></ul>
+        <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + „Frag die KI“</li>" : ""}<li>Unbegrenzt Fragen statt ${CFG.freeDailyLimit || 25} pro Tag</li><li>Unbegrenzt Prüfungssimulationen AP1 + AP2</li><li>Fehlertrainer, Zuordnen, Formel-Check</li><li>Pro-Abzeichen in der Rangliste</li></ul>
         ${isPro() ? "" : `<button class="btn gold" id="mPro">Pro ansehen</button>`}</div>
       ${acct}
       <h3 class="sec">Statistik</h3><div class="card stats"><div><b>${ok}</b><small>richtig</small></div><div><b>${tot ? Math.round((100 * ok) / tot) : 0}%</b><small>Quote</small></div><div><b>${streak()}</b><small>Tage Serie</small></div><div><b>${S.best.blitz}</b><small>Blitz-Rekord</small></div></div>
@@ -474,7 +480,7 @@
   function proSheet() {
     const url = ON.enabled ? ON.checkoutUrl() : "";
     sheet(`<div class="proHead">⭐ DTW Pro</div><p>Alles freischalten und ohne Limit für AP1 und AP2 lernen.</p>
-      <ul class="feat"><li>Unbegrenzt Fragen pro Tag</li><li>Unbegrenzt Prüfungssimulationen mit Note</li><li>Fehlertrainer, Zuordnen und Formel-Check</li><li>PRO-Abzeichen in der Rangliste</li></ul>
+      <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + „Frag die KI“</li>" : ""}<li>Unbegrenzt Fragen pro Tag</li><li>Unbegrenzt Prüfungssimulationen mit Note</li><li>Fehlertrainer, Zuordnen und Formel-Check</li><li>PRO-Abzeichen in der Rangliste</li></ul>
       ${url ? (ON.user ? `<a class="btn gold" href="${esc(url)}" target="_blank" rel="noopener">Pro holen · ${esc(CFG.proPrice || "")}</a><p class="muted small">Nach der Zahlung wird Pro deinem Konto automatisch zugeordnet.</p>` : `<button class="btn gold" id="pAuth">Erst anmelden, dann Pro holen</button>`)
         : `<div class="card soon"><b>Pro startet bald</b><p>Die Bezahlversion wird gerade eingerichtet. Bis dahin kannst du die Gratis-Version nutzen.</p></div>`}
       <button class="btn ghost" data-close>Schließen</button>`, () => { if ($("pAuth")) $("pAuth").onclick = authSheet; });

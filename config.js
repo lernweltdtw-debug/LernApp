@@ -8,5 +8,5 @@ window.DTW_CONFIG = {
   proPrice: "2,99 € / Monat", // Anzeige-Text, erst setzen, wenn der Bezahl-Link steht
   freeDailyLimit: 25,     // Fragen pro Tag in der Gratis-Version
   freeExamsPerWeek: 1,    // Prüfungssimulationen pro Woche in der Gratis-Version
-  kiFree: 3,              // KI-Scans pro Tag gratis (Anzeige; das echte Limit steht in der Edge Function: KI_LIMIT_FREE)
+  kiFree: 1,              // KI-Scans pro Konto insgesamt gratis, danach Pro (Anzeige; das echte Limit steht in der Edge Function: KI_LIMIT_FREE)
 };

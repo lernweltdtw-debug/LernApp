@@ -4,7 +4,7 @@ window.Online = (function () {
   const C = window.DTW_CONFIG || {};
   const enabled = !!(C.supabaseUrl && C.supabaseAnonKey);
   const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
-  let sb = null, user = null, profile = null, ready = null;
+  let sb = null, user = null, profile = null, ready = null, kiUsed = 0;
   const listeners = [];
   const emit = () => listeners.forEach((f) => { try { f(); } catch (e) {} });
   const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("Supabase konnte nicht geladen werden")); document.head.appendChild(s); });
@@ -25,6 +25,8 @@ window.Online = (function () {
   async function loadProfile() {
     const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     if (!error) profile = data || null;
+    const u = await sb.from("ki_usage").select("n").eq("user_id", user.id); // Gratis-Scans insgesamt (nur Anzeige, der Server prüft selbst)
+    if (!u.error) kiUsed = (u.data || []).reduce((a, r) => a + Number(r.n), 0);
     return profile;
   }
   const errText = (e) => {
@@ -63,9 +65,10 @@ window.Online = (function () {
     enabled, init, signUp, signIn, signOut, resetPassword, sync, rename, leaderboard,
     onChange: (f) => listeners.push(f),
     get user() { return user; }, get profile() { return profile; },
-    get isPro() { return !!(profile && profile.is_pro); },
+    get isPro() { return !!(profile && profile.is_pro && (!profile.pro_until || new Date(profile.pro_until) > new Date())); },
+    get kiUsed() { return kiUsed; },
     // KI-Lernhilfe (Edge Function "ki"); wirft Error mit deutscher Meldung
-    async ki(body) { if (!sb) throw new Error("KI ist noch nicht eingerichtet."); if (!user) throw new Error("Bitte melde dich an, um die KI zu nutzen."); const { data, error } = await sb.functions.invoke("ki", { body }); if (error) { let m = "KI nicht erreichbar."; try { const j = await error.context.json(); m = j.error || m; } catch (e) {} throw new Error(m); } return data; },
+    async ki(body) { if (!sb) throw new Error("KI ist noch nicht eingerichtet."); if (!user) throw new Error("Bitte melde dich an, um die KI zu nutzen."); const { data, error } = await sb.functions.invoke("ki", { body }); if (error) { let m = "KI nicht erreichbar.", pro = false; try { const j = await error.context.json(); m = j.error || m; pro = !!j.pro; } catch (e) {} const er = new Error(m); er.pro = pro; throw er; } if (body.mode === "scan") kiUsed += 1; return data; },
     checkoutUrl: () => (C.proCheckoutUrl ? C.proCheckoutUrl + (user ? (C.proCheckoutUrl.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email || "") : "") : ""),
   };
 })();
