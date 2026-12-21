@@ -193,11 +193,99 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .qImg img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-height: 700px) { .qImg { max-height: 34vh; } .qImg img { object-fit: contain; } }
 
-/* Ausbildungsberuf (seit v73) */
-.berufs { display: grid; gap: 8px; margin: 8px 0 14px; }
-.berufs button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--card); color: inherit; font: 700 15px/1.2 "Inter"; cursor: pointer; }
-.berufs button span { font-size: 22px; width: 28px; text-align: center; }
-.berufs button small { margin-left: auto; font-weight: 400; opacity: .65; font-size: 12px; white-space: nowrap; }
-.berufs button.on { border-color: #40d6be; box-shadow: 0 0 0 3px rgba(64, 214, 190, .18); }
-.berufChip { border: 1px solid var(--line2); background: transparent; color: inherit; font: 700 12px/1 "Inter"; padding: 6px 10px; border-radius: 999px; cursor: pointer; margin: 0 6px 6px 0; }
-.berufLine { margin: -6px 0 12px; }
+/* ================= Design 3.0 (v77): ruhiger, klarer, Beruf zuerst ================= */
+:root { --bg: #0b1016; --bg2: #10171f; --card: #131b24; --card2: #1a2430; --line: rgba(255,255,255,.06); --line2: rgba(255,255,255,.11); --mut: #8d9aa8; --r: 16px; --sh: none; }
+:root.light { --bg: #f4f6f9; --bg2: #eaeef3; --card: #fff; --card2: #f1f4f8; }
+body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.10), transparent 70%), var(--bg); }
+.card { border-radius: var(--r); box-shadow: none; }
+.sec { display: flex; align-items: center; justify-content: space-between; font: 700 12px "Inter"; letter-spacing: .09em; margin: 26px 2px 10px; }
+.secLink { font: 700 13px "Inter"; letter-spacing: 0; text-transform: none; color: var(--acc); }
+.lead { margin: -4px 2px 16px; font-size: 14.5px; }
+.pageT { font-size: 26px; margin: 6px 2px 8px; }
+.foot { margin-top: 30px; }
+
+/* Kopf */
+.top { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; background: linear-gradient(var(--bg) 75%, transparent); }
+.brand img { width: 34px; height: 34px; box-shadow: none; border: 1px solid var(--line2); }
+.brand span { display: flex; flex-direction: column; letter-spacing: 0; color: var(--tx); }
+.brand b { font-size: 15px; } .brand small { font: 400 12px "Inter"; color: var(--mut); max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { font-size: 12.5px; padding: 6px 10px; background: var(--card); border-color: var(--line); }
+
+/* Start */
+.hello { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 4px 2px 16px; }
+.hello small { color: var(--mut); font-size: 13px; } .hello h2 { margin: 2px 0 0; font: 700 26px/1.15 "Inter"; letter-spacing: -.02em; }
+.bTag { display: inline-flex; align-items: center; gap: 6px; max-width: 52%; padding: 7px 10px 7px 7px; border-radius: 12px; background: var(--card); border: 1px solid var(--line2); font: 700 12.5px/1.2 "Inter"; }
+.bTag .bIc { width: 24px; height: 24px; border-radius: 7px; } .bTag .bIc svg { width: 15px; height: 15px; } .bTag i { font-style: normal; color: var(--mut); }
+.cta { justify-content: space-between; padding: 18px 18px 16px; border-radius: 18px; box-shadow: 0 8px 28px rgba(43,179,255,.22); }
+.ctaTx { display: flex; flex-direction: column; flex: 1; min-width: 0; } .ctaTx small { opacity: .7; font-size: 12.5px; font-weight: 700; } .cta b { font-size: 21px; margin: 1px 0 10px; }
+.ctaGoal { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; }
+.ctaBar { flex: 1; max-width: 160px; height: 6px; border-radius: 9px; background: rgba(4,19,26,.18); overflow: hidden; } .ctaBar i { display: block; height: 100%; background: #04131a; border-radius: 9px; }
+.cta svg { width: 46px; height: 46px; padding: 13px; margin-left: 10px; }
+.freeNote { text-align: center; color: var(--mut); font-size: 12.5px; margin: 10px 0 0; }
+.ready { padding: 6px 14px; }
+.apRow { display: grid; grid-template-columns: 56px 1fr 44px; align-items: center; gap: 12px; width: 100%; padding: 12px 0; }
+.apRow + .apRow { border-top: 1px solid var(--line); }
+.apL b { display: block; font-size: 17px; } .apL small, .apB small { color: var(--mut); font-size: 12px; }
+.apB .bar { margin: 0 0 5px; height: 7px; } .apRow em { font-style: normal; font-weight: 700; text-align: right; }
+.bar { border: 0; } .bar.a1 i { background: var(--ap1); } .bar.a2 i { background: var(--ap2); } .bar.thin { height: 4px; margin-top: 7px; }
+.bk { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; font: 700 15px "Inter"; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); }
+.item { border-radius: 14px; padding: 12px 14px; } .item .go { font-size: 20px; }
+.modes { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mode { min-height: 0; padding: 12px 10px; border-radius: 14px; box-shadow: none; align-items: flex-start; }
+.mode::after { display: none; }
+.mode .mi, .mi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); }
+.mode .mi { margin-bottom: 8px; } .mi svg { width: 19px; height: 19px; }
+.mode b { font-size: 14px; line-height: 1.2; } .mode small { font-size: 11.5px; line-height: 1.25; }
+.lock { top: 8px; right: 8px; padding: 2px 6px; font-size: 9px; }
+.duelRow { margin-top: 8px; }
+
+/* Lernen */
+.ber { margin-bottom: 8px; } .berHead { padding: 12px 14px; } .berHead .tx .bar { height: 5px; }
+.berBody .item { background: var(--card2); padding: 10px 12px; }
+
+/* Ranking */
+.lgBadge { color: var(--c); } .lgBadge svg { width: 28px; height: 28px; }
+
+/* Tab-Leiste: feste Leiste unten */
+.app { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.tabs { left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-width: none; border-radius: 0; padding: 6px max(8px, calc(50% - 280px)) calc(6px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line2); box-shadow: none; background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.tabs button { border-radius: 12px; padding: 7px 0 5px; font-size: 10.5px; }
+.tabs button.on { background: transparent; color: var(--acc); } .tabs button.on svg { color: var(--acc); }
+
+/* Erster Start: Beruf wählen */
+#v-start { padding: calc(16px + env(safe-area-inset-top)) 2px 30px; }
+.obTop { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+.obTop img { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line2); }
+.obTop div { flex: 1; } .obTop b { display: block; font-size: 16px; } .obTop small { color: var(--mut); font-size: 12.5px; }
+.kicker { display: inline-block; font: 700 12px "Inter"; letter-spacing: .09em; text-transform: uppercase; color: var(--acc); margin-bottom: 6px; }
+.obH { font: 700 28px/1.15 "Inter"; letter-spacing: -.02em; margin: 0 0 10px; }
+.bGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bCard { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line2); text-align: left; transition: border-color .15s, transform .1s; }
+.bCard:active, .bAll:active { transform: scale(.98); }
+.bCard b { font-size: 14.5px; line-height: 1.2; margin-top: 8px; hyphens: manual; } .bCard small { color: var(--mut); font-size: 12px; line-height: 1.3; }
+.bCard em { font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--acc); margin-top: auto; padding-top: 8px; }
+.bCard.on, .bAll.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 8%, var(--card)); }
+.bIc { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); }
+.bIc svg { width: 22px; height: 22px; }
+.bAll { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: transparent; border: 1.5px dashed var(--line2); }
+.bAll span:not(.bIc) { flex: 1; } .bAll b { display: block; font-size: 14.5px; } .bAll small { color: var(--mut); font-size: 12px; } .bAll i { font-style: normal; color: var(--mut); font-size: 20px; }
+.bAll .bIc { background: var(--card2); color: var(--mut); }
+.obSel { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line2); margin: 6px 0 18px; }
+.obSel span:not(.bIc) { flex: 1; } .obSel small { display: block; color: var(--mut); font-size: 12px; } .obSel b { font-size: 15px; }
+.link { color: var(--acc); font-weight: 700; font-size: 14px; }
+.apPick { display: grid; gap: 8px; margin-bottom: 18px; }
+.apOpt { padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line2); }
+.apOpt b { display: block; font-size: 16px; } .apOpt small { color: var(--mut); font-size: 12.5px; }
+.apOpt.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 8%, var(--card)); }
+.fl { display: block; font-weight: 700; font-size: 14px; } .fl span { color: var(--mut); font-weight: 400; } .fl .search { margin-top: 6px; }
+@media (min-width: 720px) { .bGrid { grid-template-columns: repeat(3, 1fr); } }
+.brand > button { display: flex; } .bSwitch { font: 400 12px "Inter"; color: var(--mut); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.bSwitch::after { content: " ▾"; color: var(--acc); }
+.mode b { overflow-wrap: break-word; }
+/* Lernen: Reiter als Unterstreichung, AP-Filter als Chips */
+#v-learn .seg.small { background: transparent; border: 0; border-bottom: 1px solid var(--line2); border-radius: 0; padding: 0; gap: 18px; margin-bottom: 14px; }
+#v-learn .seg.small button { flex: none; padding: 10px 2px; border-radius: 0; font-size: 14px; }
+#v-learn .seg.small button.on { background: transparent; box-shadow: inset 0 -2px 0 var(--acc); color: var(--tx); }
+#v-learn .seg:not(.small) { background: transparent; border: 0; padding: 0; gap: 8px; }
+#v-learn .seg:not(.small) button { flex: none; padding: 7px 16px; border-radius: 99px; border: 1px solid var(--line2); font-size: 13.5px; }
+#v-learn .seg:not(.small) button.on { background: var(--tx); color: var(--bg); box-shadow: none; }

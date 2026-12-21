@@ -5,8 +5,21 @@
   const TA = window.THEMEN || [];
   const WA = window.WISSEN || { formeln: [], begriffe: [] };
   let T = TA, W = WA;   // T/W = nach Ausbildungsberuf gefiltert (applyBeruf)
-  const BERUFE = [["IM", "Industriemechaniker/in", "🔧"], ["ZM", "Zerspanungsmechaniker/in", "⚙️"], ["MT", "Mechatroniker/in", "🤖"], ["KM", "Konstruktionsmechaniker/in", "🏗️"], ["MB", "Metallbauer/in", "🔩"], ["EB", "Elektroniker/in für Betriebstechnik", "⚡"]];
+  const BI = (d) => '<svg viewBox="0 0 24 24">' + d + "</svg>";
+  const BERUFE = [
+    ["IM", "Industriemechaniker/in", BI('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.4-.6-.6-2.4z"/>'), "Montage, Instandhaltung, Hydraulik"],
+    ["ZM", "Zerspanungsmechaniker/in", BI('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'), "Drehen, Fräsen, CNC"],
+    ["MT", "Mechatroniker/in", BI('<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M10 2.5v4M14 2.5v4M10 17.5v4M14 17.5v4M2.5 10h4M2.5 14h4M17.5 10h4M17.5 14h4"/>'), "Mechanik, Elektro, SPS"],
+    ["KM", "Konstruktionsmechaniker/in", BI('<path d="M3 20.5h18M4.5 20.5 12 5l7.5 15.5M8.2 20.5 12 13l3.8 7.5M6.4 16.7h11.2"/>'), "Stahlbau, Schweißen, Montage"],
+    ["MB", "Metallbauer/in", BI('<path d="m13.5 3.5 7 7-3 3-7-7z"/><path d="M10.5 6.5 3 14l3 3 7.5-7.5M5 19.5l1-1"/>'), "Schweißen, Biegen, Schneiden"],
+    ["EB", "Elektroniker/in für Betriebstechnik", BI('<path d="M13 2.5 4.5 13.5h6.5l-1 8 8.5-11h-6.5z"/>'), "Schutzmaßnahmen, Antriebe, Steuerung"],
+  ];
+  const ALLICON = BI('<path d="M12 3.5 2.5 8.5l9.5 5 9.5-5z"/><path d="m2.5 13 9.5 5 9.5-5"/>');
+  const BCOL = { A: "#2bb3ff", B: "#ff8a3d", C: "#40d6be", D: "#a78bfa", E: "#ff6b8b", F: "#ffb020", G: "#5ad1ff", H: "#8bd450", I: "#4fa3ff", J: "#ffd23f", K: "#c084fc", L: "#34d399", M: "#ff5d5d", N: "#94a3b8", O: "#2dd4bf", P: "#9aa6b2" };
+  const badge = (k) => `<span class="bk" style="--c:${BCOL[k] || "#8b99a8"}">${k || "·"}</span>`;
   const berufName = (k) => (BERUFE.find((b) => b[0] === k) || [k, "Alle Berufe"])[1];
+  const berufIcon = (k) => (BERUFE.find((b) => b[0] === k) || [0, 0, ALLICON])[2];
+  const nOf = (k) => TA.filter((t) => !k || (t.berufe || []).includes(k)).reduce((n, t) => n + t.fragen.length, 0);
   const CFG = window.DTW_CONFIG || {};
   const ON = window.Online || { enabled: false, onChange() {}, init: () => Promise.resolve(false), isPro: false };
   const DEV = /[?&]dev=1/.test(location.search);
@@ -81,7 +94,7 @@
     ALL = T.flatMap((t) => t.fragen.map((_, i) => ({ t, i })));
   }
   applyBeruf();
-  const berufPick = (id) => `<div class="berufs" id="${id}">${BERUFE.map(([k, l, ic]) => `<button data-bf="${k}" class="${S.beruf === k ? "on" : ""}"><span>${ic}</span>${l}<small>${TA.filter((t) => (t.berufe || []).includes(k)).reduce((n, t) => n + t.fragen.length, 0)} Fragen</small></button>`).join("")}<button data-bf="" class="${!S.beruf ? "on" : ""}"><span>📚</span>Anderer Beruf / alle Fragen<small>${TA.reduce((n, t) => n + t.fragen.length, 0)} Fragen</small></button></div>`;
+  const berufPick = (id) => `<div class="bPick" id="${id}"><div class="bGrid">${BERUFE.map(([k, l, ic, d]) => `<button data-bf="${k}" class="bCard${S.beruf === k ? " on" : ""}"><span class="bIc">${ic}</span><b>${l.replace(/(?<=\w)mechaniker/, "&shy;mechaniker")}</b><small>${d}</small><em>${nOf(k)} Fragen</em></button>`).join("")}</div><button data-bf="" class="bAll${S.beruf === "" ? " on" : ""}"><span class="bIc">${ALLICON}</span><span><b>Anderer Beruf</b><small>Alle ${nOf("")} Fragen anzeigen</small></span><i>›</i></button></div>`;
   function setBeruf(k) { S.beruf = k || ""; save(); applyBeruf(); }
   const kOf = (t, i) => t.id + ":" + i;
   const inAP = (it, ap) => !ap || (it.t.ap || []).includes(ap);
@@ -101,17 +114,18 @@
   }
 
   // ---------------- Navigation ----------------
-  const VIEWS = ["home", "learn", "exam", "rank", "me", "quiz", "result"];
+  const VIEWS = ["start", "home", "learn", "exam", "rank", "me", "quiz", "result"];
   let cur = "home";
   function show(v) {
     VIEWS.forEach((x) => $("v-" + x).classList.toggle("hidden", x !== v)); cur = v;
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-    $("tabs").classList.toggle("hidden", v === "quiz"); document.querySelector(".top").classList.toggle("hidden", v === "quiz");
+    const full = v === "quiz" || v === "start"; $("tabs").classList.toggle("hidden", full); document.querySelector(".top").classList.toggle("hidden", full);
     window.scrollTo(0, 0);
   }
   function go(v) { stopTimer(); ({ home: renderHome, learn: renderLearn, exam: renderExam, rank: renderRank, me: renderMe }[v] || renderHome)(); show(v); }
   document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => go(b.dataset.v)));
   $("brandBtn").onclick = () => go("home");
+  $("tBeruf").onclick = (e) => { e.stopPropagation(); berufSheet(); };
 
   const ICON = {
     bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>', mix: '<svg viewBox="0 0 24 24"><path d="M4 7h4l8 10h4M4 17h4l2.5-3M14 10l2-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
@@ -127,7 +141,7 @@
   function renderTop() {
     rollDay(); const s = streak();
     $("tStreak").innerHTML = `🔥 ${s}`; $("tStreak").classList.toggle("dim", !S.days.includes(today()));
-    $("tXP").innerHTML = `Lv ${levelOf(S.xp)}`; $("tPro").classList.toggle("hidden", !isPro());
+    $("tXP").innerHTML = `Lv ${levelOf(S.xp)}`; $("tBeruf").textContent = berufName(S.beruf); $("tPro").classList.toggle("hidden", !isPro());
   }
 
   // ---------------- START ----------------
@@ -137,62 +151,61 @@
     const name = (ON.profile && ON.profile.name) || S.name || "Azubi";
     const newest = (() => { const d = T.map((t) => t.datum || "").sort().pop(); return T.filter((t) => t.datum === d).slice(0, 3); })();
     const left = freeLeft();
+    const n1 = pool({ ap: 1 }).length, n2 = pool({ ap: 2 }).length, dayPct = Math.min(100, (S.day.ok / goal) * 100);
+    const seen = (it) => it.some((x) => S.q[kOf(x.t, x.i)]);
+    const bers = Object.keys(BER).map((k) => ({ k, it: pool({ ber: k, ap: S.focus }) })).filter((g) => g.it.length).map((g) => ({ ...g, m: mastery(g.it), s: seen(g.it) }));
+    const tried = bers.filter((g) => g.s).sort((a, b) => a.m - b.m), next = (tried.length ? tried : bers).slice(0, 3);
+    const apRow = (ap, m, n) => `<button class="apRow" data-ap="${ap}"><span class="apL"><b>AP${ap}</b><small>Teil ${ap}</small></span><span class="apB">${bar(m, ap === 1 ? "a1" : "a2")}<small>${Math.round((m * n) / 100)} von ${n} Fragen sicher</small></span><em>${m}%</em></button>`;
     $("v-home").innerHTML = `
-      <div class="card hero">
-        <div class="heroRing">${ring(pct, 112, 10, null, `<b>${L}</b><small>Level</small>`)}</div>
-        <div class="heroTxt"><div class="hi">Hallo ${esc(name)} 👋</div><div class="ttl">${esc(titleOf(L))}</div>
-          <div class="xpLine">${S.xp - a} / ${b - a} XP bis Level ${L + 1}</div>${bar(pct)}
-          <div class="heroChips"><button class="berufChip" id="hBeruf">🎓 ${esc(berufName(S.beruf))} ›</button><span class="lg" style="--c:${lg.c}">🏅 Liga ${lg.n} · ${S.week.xp} XP diese Woche</span></div></div>
-      </div>
-      <div class="card goal"><div class="row"><b>Tagesziel</b><span>${Math.min(S.day.ok, goal)} / ${goal} richtig</span></div>${bar((S.day.ok / goal) * 100, "green")}
-        ${isPro() ? "" : `<div class="free">${left > 0 ? `Gratis heute noch <b>${left}</b> Fragen` : `Gratis-Limit für heute erreicht`} · <a href="#" id="hPro">Pro: unbegrenzt</a></div>`}</div>
-      <button class="cta" id="hGo">${ICON.play}<span><b>Weiter lernen</b><small>${S.focus ? "AP" + S.focus + " · " : ""}gemischte Fragetypen</small></span></button>
-      <h3 class="sec">Spielmodi</h3>
+      <div class="hello"><div><small>${esc(titleOf(L))} · Level ${L}</small><h2>Hallo ${esc(name)}</h2></div></div>
+      <button class="cta" id="hGo"><span class="ctaTx"><small>${S.focus ? "AP" + S.focus + " · " : ""}${ALL.length} Fragen</small><b>Weiter lernen</b><span class="ctaGoal"><span class="ctaBar"><i style="width:${dayPct}%"></i></span>Tagesziel ${Math.min(S.day.ok, goal)}/${goal}</span></span>${ICON.play}</button>
+      ${isPro() ? "" : `<p class="freeNote">${left > 0 ? `Heute noch <b>${left}</b> Gratis-Fragen` : "Gratis-Limit für heute erreicht"} · <a href="#" id="hPro">Pro: unbegrenzt</a></p>`}
+      <h3 class="sec">Prüfungsreife<button class="secLink" id="hExam">Simulation ›</button></h3>
+      <div class="card ready">${S.focus !== 2 ? apRow(1, r1, n1) : ""}${S.focus !== 1 ? apRow(2, r2, n2) : ""}</div>
+      <h3 class="sec">${tried.length ? "Deine schwächsten Bereiche" : "Empfohlen zum Start"}</h3>
+      <div class="list">${next.map((g) => `<button class="item" data-ber="${g.k}">${badge(g.k)}<span class="tx"><b>${BER[g.k]}</b><small>${g.it.length} Fragen · ${g.m}% sicher</small></span><span class="go">›</span></button>`).join("")}</div>
+      <h3 class="sec">Trainingsmodi</h3>
       <div class="modes">
-        ${tile("mix", ICON.mix, "Mix", "4 Fragetypen gemischt", "#2bb3ff")}
-        ${tile("blitz", ICON.bolt, "Blitzrunde", "60 Sekunden · Kombo", "#ffc21a", `Rekord ${S.best.blitz}`)}
-        ${tile("tf", ICON.tf, "Richtig/Falsch", "Schnell entscheiden", "#40d6be")}
-        ${tile("match", ICON.link, "Zuordnen", "Begriffe ↔ Erklärung", "#a78bfa", "", true)}
-        ${tile("formula", ICON.fx, "Formel-Check", "Welche Formel passt?", "#ff8a3d", "", true)}
-        ${tile("wrong", ICON.redo, "Fehlertrainer", wrongN ? wrongN + " offene Fehler" : "Keine offenen Fehler", "#ff4a6e", "", true)}
+        ${tile("mix", ICON.mix, "Mix", "4 Fragetypen", "#2bb3ff")}
+        ${tile("blitz", ICON.bolt, "Blitzrunde", S.best.blitz ? "Rekord " + S.best.blitz : "60 Sekunden", "#ffc21a")}
+        ${tile("tf", ICON.tf, "Richtig/\u200bFalsch", "Schnell entscheiden", "#40d6be")}
+        ${tile("wrong", ICON.redo, "Fehlertrainer", wrongN ? wrongN + " offen" : "Keine Fehler offen", "#ff4a6e", "", true)}
+        ${tile("match", ICON.link, "Zuordnen", "Begriffe", "#a78bfa", "", true)}
+        ${tile("formula", ICON.fx, "Formel-Check", "Formeln", "#ff8a3d", "", true)}
       </div>
-      <h3 class="sec">Prüfungsreife</h3>
-      <div class="two">
-        <button class="card ap" data-ap="1">${ring(r1, 70, 7, "#2bb3ff", `<b>${r1}%</b>`)}<div><b>AP1</b><small>Teil 1 · ${pool({ ap: 1 }).length} Fragen</small></div></button>
-        <button class="card ap" data-ap="2">${ring(r2, 70, 7, "#ff8a3d", `<b>${r2}%</b>`)}<div><b>AP2</b><small>Teil 2 · ${pool({ ap: 2 }).length} Fragen</small></div></button>
-      </div>
-      <button class="card duelCard" id="hDuel">${ICON.sword}<div><b>Duell</b><small>Fordere Freunde heraus – gleiche 10 Fragen, wer schafft mehr?</small></div></button>
-      <h3 class="sec">Neu aus den Videos</h3>
-      <div class="list">${newest.map((t) => `<button class="item" data-topic="${t.id}"><span class="ic">${t.icon}</span><span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${(t.ap || []).map((x) => "AP" + x).join(" / ") || "Wissen"}</small></span><span class="go">›</span></button>`).join("")}</div>
-      <p class="foot">Stand ${esc(META.stand)} · ${ALL.length} Fragen · v${META.version}</p>`;
-    $("hBeruf").onclick = () => berufSheet();
+      <button class="item duelRow" id="hDuel"><span class="mi" style="--c:#ff4a6e">${ICON.sword}</span><span class="tx"><b>Duell</b><small>Gleiche 10 Fragen – wer schafft mehr?</small></span><span class="go">›</span></button>
+      <h3 class="sec">Neu in der App</h3>
+      <div class="list">${newest.map((t) => `<button class="item" data-topic="${t.id}">${badge(t.bereich)}<span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${(t.ap || []).map((x) => "AP" + x).join(" / ") || "Wissen"}</small></span><span class="go">›</span></button>`).join("")}</div>
+      <p class="foot">Stand ${esc(META.stand)} · v${META.version}</p>`;
+    $("hExam").onclick = () => go("exam");
+    $("v-home").querySelectorAll("[data-ber]").forEach((b) => (b.onclick = () => startMode("train", { ber: b.dataset.ber, ap: S.focus })));
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
     $("v-home").querySelectorAll(".mode").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
-    $("v-home").querySelectorAll(".ap").forEach((b) => (b.onclick = () => go("exam")));
+    $("v-home").querySelectorAll(".apRow").forEach((b) => (b.onclick = () => go("exam")));
     $("v-home").querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.topic })));
     $("hDuel").onclick = duelSheet; const hp = $("hPro"); if (hp) hp.onclick = (e) => { e.preventDefault(); proSheet(); };
   }
-  function tile(m, ic, t, s, col, extra, pro) { const locked = pro && !isPro(); return `<button class="mode${locked ? " locked" : ""}" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b><small>${s}</small>${extra ? `<em>${extra}</em>` : ""}${locked ? proTag() : ""}</button>`; }
+  function tile(m, ic, t, s, col, extra, pro) { const locked = pro && !isPro(); return `<button class="mode${locked ? " locked" : ""}" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b><small>${s}</small>${locked ? proTag() : ""}</button>`; }
 
   // ---------------- LERNEN ----------------
   let learnAP = 0, learnOpen = "", learnQ = "", learnTab = "ber";
   function renderLearn() {
     const v = $("v-learn");
     const seg = `<div class="seg">${[[0, "Alle"], [1, "AP1"], [2, "AP2"]].map(([k, l]) => `<button data-ap="${k}" class="${learnAP === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    const tabs = `<div class="seg small">${[["ber", "Bereiche"], ["wissen", "Formeln & Begriffe"]].map(([k, l]) => `<button data-t="${k}" class="${learnTab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    const tabs = `<div class="seg small">${[["ber", "Themen"], ["wissen", "Formeln & Begriffe"]].map(([k, l]) => `<button data-t="${k}" class="${learnTab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
     let body = "";
     if (learnTab === "ber") {
       const groups = Object.keys(BER).map((k) => ({ k, items: pool({ ap: learnAP, ber: k }) })).filter((g) => g.items.length);
       body = groups.map((g) => { const m = mastery(g.items), topics = T.filter((t) => t.bereich === g.k && (!learnAP || (t.ap || []).includes(learnAP)));
-        return `<div class="card ber${learnOpen === g.k ? " open" : ""}"><button class="berHead" data-b="${g.k}"><span class="bk">${g.k}</span><span class="tx"><b>${BER[g.k]}</b><small>${g.items.length} Fragen · ${topics.length} Themen</small>${bar(m, m >= 80 ? "green" : "")}</span><span class="pc">${m}%</span></button>
-          ${learnOpen === g.k ? `<div class="berBody"><button class="btn sm" data-trainber="${g.k}">${ICON.play} Ganzen Bereich üben</button>${topics.map((t) => { const it = t.fragen.map((_, i) => ({ t, i })); return `<button class="item" data-topic="${t.id}"><span class="ic">${t.icon}</span><span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${mastery(it)}% sicher</small></span><span class="go">›</span></button>`; }).join("")}</div>` : ""}</div>`; }).join("");
+        return `<div class="card ber${learnOpen === g.k ? " open" : ""}"><button class="berHead" data-b="${g.k}">${badge(g.k)}<span class="tx"><b>${BER[g.k]}</b><small>${g.items.length} Fragen · ${topics.length} Themen</small>${bar(m, m >= 80 ? "green" : "")}</span><span class="pc">${m}%</span></button>
+          ${learnOpen === g.k ? `<div class="berBody"><button class="btn sm" data-trainber="${g.k}">${ICON.play} Ganzen Bereich üben</button>${topics.map((t) => { const it = t.fragen.map((_, i) => ({ t, i })); return `<button class="item" data-topic="${t.id}"><span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Fragen · ${mastery(it)}% sicher${(t.ap || []).map((x) => ` · AP${x}`).join("")}</small>${bar(mastery(it), "thin")}</span><span class="go">›</span></button>`; }).join("")}</div>` : ""}</div>`; }).join("");
     } else {
       const q = learnQ.toLowerCase(), F = W.formeln.filter((x) => !q || (x.t + x.f + x.n).toLowerCase().includes(q)), Bg = W.begriffe.filter((x) => !q || (x.w + x.e).toLowerCase().includes(q));
       body = `<input class="search" id="lSearch" placeholder="Suchen: z. B. Drehmoment, Passung …" value="${esc(learnQ)}" />
         <h3 class="sec">Formeln (${F.length})</h3><div class="list">${F.slice(0, 60).map((x) => `<div class="card fm"><b>${esc(x.t)}</b><code>${esc(x.f)}</code><small>${esc(x.n)}</small></div>`).join("")}</div>
         <h3 class="sec">Begriffe (${Bg.length})</h3><div class="list">${Bg.slice(0, 80).map((x) => `<div class="card fm"><b>${esc(x.w)}</b><small>${esc(x.e)}</small></div>`).join("")}</div>`;
     }
-    v.innerHTML = `<h2 class="pageT">Lernen</h2><p class="muted small berufLine">🎓 ${esc(berufName(S.beruf))} · ${ALL.length} Fragen</p>${seg}${tabs}<div id="lBody">${body}</div>`;
+    v.innerHTML = `<h2 class="pageT">Lernen</h2><p class="lead">${esc(berufName(S.beruf))} · ${ALL.length} Fragen in ${new Set(T.map((t) => t.bereich)).size} Bereichen</p>${tabs}${learnTab === "ber" ? seg : ""}<div id="lBody">${body}</div>`;
     v.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { learnAP = +b.dataset.ap; renderLearn(); }));
     v.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { learnTab = b.dataset.t; renderLearn(); }));
     v.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { learnOpen = learnOpen === b.dataset.b ? "" : b.dataset.b; renderLearn(); }));
@@ -221,10 +234,10 @@
   let rankKind = "week";
   async function renderRank() {
     const v = $("v-rank"), lg = leagueOf(S.week.xp), nx = LEAGUES[LEAGUES.indexOf(lg) + 1];
-    const leagueCard = `<div class="card league" style="--c:${lg.c}"><div class="lgBadge">🏅</div><div class="tx"><b>Liga ${lg.n}</b><small>${S.week.xp} XP diese Woche${nx ? ` · noch ${nx.x - S.week.xp} XP bis ${nx.n}` : " · höchste Liga!"}</small>${bar(nx ? ((S.week.xp - lg.x) / (nx.x - lg.x)) * 100 : 100)}</div></div>`;
+    const leagueCard = `<div class="card league" style="--c:${lg.c}"><div class="lgBadge"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div><div class="tx"><b>Liga ${lg.n}</b><small>${S.week.xp} XP diese Woche${nx ? ` · noch ${nx.x - S.week.xp} XP bis ${nx.n}` : " · höchste Liga!"}</small>${bar(nx ? ((S.week.xp - lg.x) / (nx.x - lg.x)) * 100 : 100)}</div></div>`;
     const duel = `<h3 class="sec">Duell</h3><button class="card duelCard" id="rDuel">${ICON.sword}<div><b>Freunde herausfordern</b><small>Link teilen – gleiche 10 Fragen, Ergebnis wird verglichen.</small></div></button>`;
     if (!ON.enabled) {
-      v.innerHTML = `<h2 class="pageT">Rangliste</h2>${leagueCard}<div class="card soon"><b>🌍 Online-Rangliste</b><p>Bald kannst du dich mit deiner E-Mail registrieren und dich mit allen Azubis messen – Wochen- und Gesamtrangliste.</p></div>${duel}`;
+      v.innerHTML = `<h2 class="pageT">Rangliste</h2>${leagueCard}<div class="card soon"><b>Online-Rangliste</b><p>Bald kannst du dich mit deiner E-Mail registrieren und dich mit allen Azubis messen – Wochen- und Gesamtrangliste.</p></div>${duel}`;
       $("rDuel").onclick = duelSheet; return;
     }
     v.innerHTML = `<h2 class="pageT">Rangliste</h2>${leagueCard}<div class="seg">${[["week", "Diese Woche"], ["all", "Gesamt"]].map(([k, l]) => `<button data-k="${k}" class="${rankKind === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="rList" class="list"><div class="card muted">Lade Rangliste …</div></div>${duel}`;
@@ -263,7 +276,7 @@
       <h3 class="sec">Statistik</h3><div class="card stats"><div><b>${ok}</b><small>richtig</small></div><div><b>${tot ? Math.round((100 * ok) / tot) : 0}%</b><small>Quote</small></div><div><b>${streak()}</b><small>Tage Serie</small></div><div><b>${S.best.blitz}</b><small>Blitz-Rekord</small></div></div>
       <div class="card"><b>Deine Bereiche</b><small class="muted"> – schwächste zuerst</small>${stats.map((g) => `<div class="stRow"><span>${g.k} · ${BER[g.k]}</span>${bar(g.m, g.m >= 80 ? "green" : g.m < 30 ? "red" : "")}<em>${g.m}%</em></div>`).join("")}</div>
       <h3 class="sec">Abzeichen</h3><div class="badges">${BADGES.map((b) => `<div class="bd ${S.badges.includes(b.id) ? "on" : ""}"><span>${b.ic}</span><small>${b.t}</small></div>`).join("")}</div>
-      <h3 class="sec">Ausbildungsberuf</h3><div class="card"><p class="muted small">Du bekommst nur die Prüfungsfragen, die zu deinem Beruf passen (${ALL.length} Fragen).</p>${berufPick("mBeruf")}</div>
+      <h3 class="sec">Ausbildungsberuf</h3><button class="item" id="mBeruf"><span class="mi" style="--c:#40d6be">${berufIcon(S.beruf)}</span><span class="tx"><b>${esc(berufName(S.beruf))}</b><small>${ALL.length} Prüfungsfragen · tippen zum Ändern</small></span><span class="go">›</span></button>
       <h3 class="sec">Einstellungen</h3><div class="card set">
         <label>Schwerpunkt<select id="sFocus"><option value="0">AP1 + AP2</option><option value="1">AP1</option><option value="2">AP2</option></select></label>
         <label>Tagesziel<select id="sGoal">${[10, 20, 30, 50].map((n) => `<option ${S.goal === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -273,7 +286,7 @@
       </div>
       <div class="card"><button class="btn ghost" id="mBackup">Fortschritt sichern</button><button class="btn ghost danger" id="mReset">Fortschritt löschen</button></div>
       <p class="foot"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · v${META.version}</p>`;
-    $("mBeruf").querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => { setBeruf(b.dataset.bf); renderMe(); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); }));
+    $("mBeruf").onclick = berufSheet;
     $("sFocus").value = String(S.focus);
     $("sFocus").onchange = (e) => { S.focus = +e.target.value; save(); };
     $("sGoal").onchange = (e) => { S.goal = +e.target.value; save(); };
@@ -365,7 +378,7 @@
     if (run.mode !== "exam" && run.mode !== "blitz" && freeLeft() <= 0) { finish(); limitSheet(); return; }
     let body = "";
     const qimg = it.img ? `<figure class="qImg"><img src="${esc(it.img)}" alt="Bild zur Aufgabe" /></figure>` : "";
-    const topic = it.t ? `<div class="qMeta"><span>${it.t.icon} ${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
+    const topic = it.t ? `<div class="qMeta"><span>${esc(BER[it.t.bereich] || "")} · ${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
     if (it.type === "mc" || it.type === "formula") body = `${topic}${qimg}${it.type === "formula" ? `<div class="qKind">Formel-Check</div>` : ""}<h2 class="qText">${esc(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q)}</h2>
       <div class="opts">${it.opts.map((x, k) => `<button class="opt${it.type === "formula" ? " mono" : ""}" data-k="${k}"><span class="ol">${"ABC"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div>`;
     else if (it.type === "tf") body = `${topic}${qimg}<div class="qKind">Richtig oder falsch?</div><p class="qSmall">${esc(it.q)}</p><div class="claim">${esc(it.claim)}</div>
@@ -456,24 +469,35 @@
       () => ($("dAcc").onclick = () => { closeSheet(); startMode("duel", { seed, opp }); }));
     return true;
   }
-  function berufSheet() {
-    sheet(`<div class="onb"><h3>Dein Ausbildungsberuf</h3><p class="muted small">Du bekommst nur die Prüfungsfragen, die zu deinem Beruf passen. Du kannst das jederzeit im Profil ändern.</p>${berufPick("bBeruf")}</div>`, () => {
-      $("bBeruf").querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => { setBeruf(b.dataset.bf); closeSheet(); go(cur === "quiz" || cur === "result" ? "home" : cur); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); }));
-    });
+  // ---------------- START-BILDSCHIRM: Beruf zuerst ----------------
+  let obStep = 1, obMode = "onb";
+  function berufSheet() { obMode = "change"; obStep = 1; renderStart(); show("start"); }
+  function onboarding() { obMode = "onb"; obStep = 1; renderStart(); show("start"); }
+  function renderStart() {
+    const v = $("v-start"), change = obMode === "change";
+    const head = `<div class="obTop"><img src="dtw-logo.jpg" alt="" /><div><b>DTW Prüfungstrainer</b><small>Abschlussprüfung Teil 1 und Teil 2</small></div>${change ? `<button class="iconBtn" id="obX" aria-label="Schließen">${ICON.x}</button>` : ""}</div>`;
+    if (obStep === 1) {
+      v.innerHTML = `${head}<div class="obBody">${change ? "" : '<span class="kicker">Schritt 1 von 2</span>'}<h1 class="obH">${change ? "Ausbildungsberuf ändern" : "Welchen Beruf lernst du?"}</h1>
+        <p class="lead">Du bekommst nur die Prüfungsfragen, die zu deinem Ausbildungsberuf passen. Dein Fortschritt bleibt beim Wechsel erhalten.</p>${berufPick("obB")}</div>`;
+      v.querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => {
+        setBeruf(b.dataset.bf);
+        if (change) { renderTop(); go("home"); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); } else { obStep = 2; renderStart(); window.scrollTo(0, 0); }
+      }));
+      if ($("obX")) $("obX").onclick = () => go("home");
+      return;
+    }
+    v.innerHTML = `${head}<div class="obBody"><span class="kicker">Schritt 2 von 2</span><h1 class="obH">Welche Prüfung steht an?</h1>
+      <div class="obSel"><span class="bIc">${berufIcon(S.beruf)}</span><span><small>Dein Beruf</small><b>${esc(berufName(S.beruf))}</b></span><button class="link" id="obBack">Ändern</button></div>
+      <div class="apPick">${[[1, "Teil 1", "AP1 · Grundlagen: Fertigen, Prüfen, Werkstoffe, Sicherheit"], [2, "Teil 2", "AP2 · Instandhaltung, Steuerung, Berechnung, Fachthemen"], [0, "Beide Teile", "Alles üben, was zu deinem Beruf gehört"]].map(([k, t, d]) => `<button data-of="${k}" class="apOpt${S.focus === k ? " on" : ""}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
+      <label class="fl">Spitzname <span>(optional, für Duelle)</span><input class="search" id="oName" maxlength="20" value="${esc(S.name)}" /></label>
+      <button class="btn" id="oGo">Training starten</button><p class="foot">${ALL.length} Fragen für ${esc(berufName(S.beruf))}</p></div>`;
+    v.querySelectorAll("[data-of]").forEach((b) => (b.onclick = () => { S.focus = +b.dataset.of; v.querySelectorAll("[data-of]").forEach((x) => x.classList.toggle("on", x === b)); }));
+    $("obBack").onclick = () => { obStep = 1; renderStart(); };
+    $("oGo").onclick = () => { S.name = $("oName").value.trim().slice(0, 20); S.onb = true; save(); go("home"); };
   }
-  function onboarding() {
-    sheet(`<div class="onb"><img src="dtw-logo.jpg" alt="" /><h3>Willkommen beim DTW Prüfungstrainer</h3><p>Prüfungsfragen für AP1 und AP2 – passend zu deinem Ausbildungsberuf.</p>
-      <p class="muted small">In welchem Beruf machst du deine Ausbildung?</p>${berufPick("oBeruf")}
-      <input class="search" id="oName" maxlength="20" placeholder="Dein Spitzname (optional)" value="${esc(S.name)}" />
-      <p class="muted small">Worauf bereitest du dich vor?</p><div class="seg">${[[1, "AP1"], [2, "AP2"], [0, "Beides"]].map(([k, l]) => `<button data-of="${k}" class="${S.focus === k ? "on" : ""}">${l}</button>`).join("")}</div>
-      <button class="btn" id="oGo">Los geht's</button></div>`, () => {
-      $("oBeruf").querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => { S.beruf = b.dataset.bf; $("oBeruf").querySelectorAll("[data-bf]").forEach((x) => x.classList.toggle("on", x === b)); }));
-      $("sheet").querySelectorAll("[data-of]").forEach((b) => (b.onclick = () => { S.focus = +b.dataset.of; $("sheet").querySelectorAll("[data-of]").forEach((x) => x.classList.toggle("on", x === b)); }));
-      $("oGo").onclick = () => { S.name = $("oName").value.trim().slice(0, 20); S.onb = true; setBeruf(S.beruf); closeSheet(); renderHome(); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); };
-    });
-  }
-  applyTheme(); renderTop(); renderHome(); show("home");
-  if (!checkDuelHash()) { if (!S.onb) onboarding(); else if (S.beruf === undefined) berufSheet(); }
+  applyTheme(); renderTop();
+  if (!S.onb || S.beruf === undefined) { if (S.onb) S.focus = S.focus || 0; onboarding(); if (S.onb) obStep = 1; } else { renderHome(); show("home"); }
+  checkDuelHash();
   if (S.migrated) { toast("Dein bisheriger Fortschritt wurde übernommen ✓"); delete S.migrated; save(); }
   ON.onChange(() => { renderTop(); if (cur === "me") renderMe(); if (cur === "home") renderHome(); });
   if (ON.enabled) ON.init().then(() => { if (ON.user) ON.sync(syncData()); renderTop(); });
