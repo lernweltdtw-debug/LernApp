@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 67, stand: "2026-12-20", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 68, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 window.WISSEN = {
   formeln: [
     { t: "Modellmaß beim Gießen", f: "l₁ = l · 100 % / (100 % − S)", n: "l Werkstückmaß, S Schwindmaß · Stahlguss S ≈ 2 %: 200 mm → 204 mm", thema: "giessen" },
+    { t: "Spitzenlänge Spiralbohrer (118°)", f: "l = (d/2) / tan 59° ≈ 0,3 · d", n: "Ø10 → 3 mm · Ø16 → 4,8 mm", thema: "bohrer-anschliff" },
     { t: "Achsabstand Stirnräder", f: "a = m · (z₁ + z₂) / 2  (Nullräder)", n: "m 3, z 20 + 40 → a = 90 mm", thema: "tragbild" },
     { t: "Rundlaufabweichung", f: "Δ = M_max − M_min · bei reinem Versatz: Δ = 2 · e", n: "+0,018 / −0,012 → 0,030 mm > 0,02 → Ausschuss · e 0,015 → 0,030", thema: "rundlauf" },
     { t: "Volumenkonstanz (Stauchen)", f: "V = A₀ · l₀ = A₁ · l₁", n: "Volumen bleibt gleich · Drahtlänge l = V / (π · r²) · Kopf 1 419 mm³, Ø 9 → 22,3 mm", thema: "schraube-herstellen" },
@@ -91,6 +92,8 @@ window.WISSEN = {
   ],
   begriffe: [
     { w: "Lunker", e: "Hohlraum im Gussteil. Entsteht beim Erstarren, wenn sich das Metall zusammenzieht und keine Schmelze nachfließt.", thema: "giessen" },
+    { w: "Spitzenwinkel", e: "Winkel zwischen den beiden Hauptschneiden eines Spiralbohrers, Standard für Stahl 118°. Beide Schneiden müssen gleich lang und gleich steil sein.", thema: "bohrer-anschliff" },
+    { w: "Freiwinkel (Bohrer)", e: "Winkel, um den die Freifläche hinter der Schneide abfällt. Zu klein: Bohrer drückt/reibt. Zu groß: Schneide bricht aus oder hakt.", thema: "bohrer-anschliff" },
     { w: "Tragbild", e: "Abdruck der Berührfläche auf der Zahnflanke (Tuschierpaste). Gut: mittig über fast die ganze Breite. Kopf = a zu groß, Fuß = a zu klein, eine Seite = Wellen nicht parallel.", thema: "tragbild" },
     { w: "Tuschierpaste", e: "Dünne Farbpaste (meist blau) zum Sichtbarmachen von Berührstellen, z. B. beim Tragbild von Zahnrädern.", thema: "tragbild" },
     { w: "Rundlauf", e: "Lauftoleranz: Bei einer Umdrehung um die Bezugsachse darf die Messuhr höchstens t ausschlagen. Erfasst Form- und Lagefehler zusammen.", thema: "rundlauf" },
@@ -1941,6 +1944,22 @@ window.THEMEN = [
         e: "Fuß = zu tief im Eingriff = Achsabstand zu klein. Kopf = zu flach = Achsabstand zu groß. Gut ist mittig über fast die ganze Breite." },
       { q: "Warum wird die Tuschierpaste nur dünn aufgetragen?", a: ["Damit sie schneller trocknet", "Eine dicke Schicht färbt auch Stellen mit kleinem Spalt – das Tragbild wird verfälscht", "Damit die Zahnflanke nicht anläuft"], r: 1,
         e: "Die Paste überträgt sich überall, wo der Spalt kleiner als die Schichtdicke ist. Zu dick = Tragbild erscheint größer als die echte Berührfläche." },
+    ] },
+  {
+    id: "bohrer-anschliff", titel: "Bohrer falsch angeschliffen: Bohrung zu groß", icon: "🌀", kat: "fertigung", datum: "2026-12-21", video: "", ap: [1], bild: "img/bohrer-anschliff.jpg", bereich: "D", berufe: ["IM", "ZM", "KM", "MB", "MT"],
+    fragen: [
+      { q: "Ein frisch nachgeschliffener Ø10-Bohrer bohrt deutlich zu groß. Beide Schneiden haben 59° zur Achse. Wahrscheinliche Ursache?", a: ["Spitzenwinkel zu groß (130°)", "Hauptschneiden ungleich lang – Spitze liegt neben der Achse", "Freiwinkel zu klein"], r: 1,
+        e: "Gleiche Winkel, aber ungleich lange Schneiden: Die Spitze sitzt außermittig, der Bohrer läuft unrund und bohrt größer als sein Durchmesser." },
+      { q: "Nach dem Bohren ist nur EINE Hauptschneide verschlissen, aus einer Spannut kommt kaum ein Span. Was ist falsch angeschliffen?", a: ["Die Winkel der beiden Schneiden sind ungleich", "Der Spitzenwinkel ist mit 118° zu klein", "Die Querschneide ist zu kurz"], r: 0,
+        e: "Ungleiche Winkel: Nur eine Schneide schneidet, sie trägt die ganze Last und wird schnell stumpf." },
+      { q: "Der Bohrer „drückt“ nur, braucht sehr viel Vorschubkraft und bricht leicht. Welcher Anschliff-Fehler passt?", a: ["Freiwinkel zu groß", "Freiwinkel zu klein", "Schneiden ungleich lang"], r: 1,
+        e: "Zu kleiner Freiwinkel: Die Freifläche reibt am Werkstück, der Bohrer drückt statt zu schneiden. Zu großer Freiwinkel schwächt die Schneide – sie bricht aus oder hakt." },
+      { q: "Sackloch mit Bohrer Ø12 (118°): Die Bohrerspitze erreicht 30 mm Tiefe. Bis zu welcher Tiefe hat die Bohrung den vollen Durchmesser (gerundet)?", a: ["30,0 mm", "24,0 mm", "26,4 mm"], r: 2,
+        e: "Spitzenlänge l = (d/2) / tan 59° ≈ 0,3 · d = 3,6 mm → 30 − 3,6 = 26,4 mm. 24 mm: fälschlich den Radius 6 mm abgezogen." },
+      { q: "Durchgangsbohrung Ø16 (118°) in einer 25-mm-Platte: Wie tief muss die Bohrerspitze mindestens fahren, damit das Loch auf ganzer Länge den vollen Ø hat?", a: ["≈ 29,8 mm", "25,0 mm", "≈ 33,0 mm"], r: 0,
+        e: "Spitzenlänge ≈ 0,3 · 16 = 4,8 mm (genau 8 / tan 59° = 4,81 mm) → 25 + 4,8 ≈ 29,8 mm. 33 mm: d/2 statt 0,3 · d addiert." },
+      { q: "Wie prüfst du einen nachgeschliffenen Bohrer mit der Schleiflehre (118°) richtig?", a: ["Nur die längere Schneide anlegen", "Eine Schneide anlegen, Bohrer um 180° drehen, zweite Schneide anlegen – Winkel und Länge vergleichen", "Probebohrung machen, die Lehre ist nur für Holzbohrer"], r: 1,
+        e: "Beide Hauptschneiden müssen gleichen Winkel und gleiche Länge haben – deshalb jede Schneide an der Lehre prüfen (180° drehen)." },
     ] },
   {
     id: "schraube-herstellen", titel: "So entsteht eine Schraube (Kaltstauchen, Gewinderollen)", icon: "🔩", kat: "fertigung", datum: "2026-12-18", video: "", ap: [1], bild: "img/schraube-herstellen.jpg", bereich: "E", berufe: ["IM", "ZM", "MT", "KM", "MB"],
