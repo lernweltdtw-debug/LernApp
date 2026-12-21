@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 70, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 71, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -344,15 +344,15 @@ window.THEMEN = [
   {
     id: "uebersetzung", titel: "Zahnrad-Übersetzung", icon: "⚙️", kat: "elemente", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707270666684288289", ap: [1, 2], bild: "img/uebersetzung.jpg", bereich: "G", berufe: ["IM", "MT"],
     fragen: [
-      { q: "z₁ = 12 Zähne treibt z₂ = 36 Zähne an. Übersetzung i?", a: ["i = 0,33", "i = 3", "i = 48"], r: 1,
+      { img: "img/q/uebersetzung-0.jpg", q: "z₁ = 12 Zähne treibt z₂ = 36 Zähne an. Übersetzung i?", a: ["i = 0,33", "i = 3", "i = 48"], r: 1,
         e: "i = z₂ / z₁ = 36 / 12 = 3. Das große Rad dreht 3-mal langsamer." },
-      { q: "Was passiert bei i = 3 mit dem Drehmoment am Abtrieb?", a: ["Es wird durch 3 geteilt", "Es wird etwa mal 3 genommen", "Es bleibt gleich"], r: 1,
+      { img: "img/q/uebersetzung-1.jpg", q: "Was passiert bei i = 3 mit dem Drehmoment am Abtrieb?", a: ["Es wird durch 3 geteilt", "Es wird etwa mal 3 genommen", "Es bleibt gleich"], r: 1,
         e: "Langsamer heißt stärker: Drehmoment ×3, abzüglich kleiner Verluste." },
       { q: "Fahrrad am Berg: Wie schaltest du?", a: ["Vorne groß, hinten klein", "Vorne klein, hinten groß", "Egal"], r: 1,
         e: "Kleines Kettenblatt vorne, großes Ritzel hinten → große Übersetzung ins Langsame, viel Drehmoment am Hinterrad." },
       { q: "Wie berechnest du die Übersetzung aus den Zähnezahlen?", a: ["i = z₂ / z₁ (getriebenes durch treibendes Rad)", "i = z₁ · z₂", "i = z₁ − z₂"], r: 0,
         e: "Beispiel aus dem Video: i = 36 / 12 = 3." },
-      { q: "Antrieb mit 900 1/min, Übersetzung i = 3. Wie schnell dreht der Abtrieb?", a: ["2.700 1/min", "300 1/min", "900 1/min"], r: 1,
+      { img: "img/q/uebersetzung-4.jpg", q: "Antrieb mit 900 1/min, Übersetzung i = 3. Wie schnell dreht der Abtrieb?", a: ["2.700 1/min", "300 1/min", "900 1/min"], r: 1,
         e: "n₂ = n₁ / i = 900 / 3 = 300 1/min – langsamer, dafür etwa dreifaches Drehmoment." },
     ],
   },
@@ -705,13 +705,13 @@ window.THEMEN = [
   {
     id: "gewindebohren", titel: "Kernloch & Gewinde schneiden", icon: "🔩", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/gewindebohren.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
-      { q: "Mit welchem Durchmesser bohrst du das Kernloch für ein M10-Gewinde (Steigung 1,5 mm)?", a: ["10 mm", "8,5 mm", "7,5 mm"], r: 1,
+      { img: "img/q/gewindebohren-0.jpg", q: "Mit welchem Durchmesser bohrst du das Kernloch für ein M10-Gewinde (Steigung 1,5 mm)?", a: ["10 mm", "8,5 mm", "7,5 mm"], r: 1,
         e: "Kernloch ≈ Nenndurchmesser − Steigung = 10 − 1,5 = 8,5 mm." },
       { q: "Welche Faustformel gilt für den Kernlochdurchmesser bei metrischem Regelgewinde?", a: ["D + P", "D − P", "D · P"], r: 1,
         e: "Kernloch = D − P (Nenndurchmesser minus Steigung). M8: 8 − 1,25 = 6,8 mm." },
       { q: "Wie hoch ist die Drehzahl für einen 8,5-mm-HSS-Bohrer bei vc = 25 m/min (gerundet)?", a: ["≈ 290 1/min", "≈ 940 1/min", "≈ 2.900 1/min"], r: 1,
         e: "n = vc · 1000 / (π · d) = 25 · 1000 / (π · 8,5) ≈ 936 1/min." },
-      { q: "Warum senkt man das Kernloch vor dem Gewindeschneiden 90° an?", a: ["Damit der Gewindebohrer sauber anschneidet und kein Grat aufgeworfen wird", "Damit das Gewinde tiefer wird", "Damit die Schraube fester sitzt"], r: 0,
+      { img: "img/q/gewindebohren-3.jpg", q: "Warum senkt man das Kernloch vor dem Gewindeschneiden 90° an?", a: ["Damit der Gewindebohrer sauber anschneidet und kein Grat aufgeworfen wird", "Damit das Gewinde tiefer wird", "Damit die Schraube fester sitzt"], r: 0,
         e: "Die Senkung führt den Gewindebohrer und verhindert, dass der erste Gang ausbricht und einen Grat aufwirft." },
       { q: "In welcher Reihenfolge benutzt man einen dreiteiligen Handgewindebohrer-Satz?", a: ["Fertig-, Mittel-, Vorschneider", "Vor-, Mittel-, Fertigschneider", "Egal – alle schneiden gleich"], r: 1,
         e: "Vorschneider (1 Ring) → Mittelschneider (2 Ringe) → Fertigschneider (ohne Ring). Jeder nimmt einen Teil des Profils." },
@@ -1578,15 +1578,15 @@ window.THEMEN = [
     fragen: [
       { q: "Worüber überträgt eine Passfeder das Drehmoment?", a: ["Über den Rücken (Oberseite) an die Nabe","Über die Seitenflächen (Flanken) – formschlüssig","Durch Verspannen und Reibung wie ein Keil"], r: 1,
         e: "Passfeder = Formschluss über die Seitenflächen. Zwischen Rücken und Nabennutgrund bleibt Spiel (Rückenspiel). Verspannen mit Anzug ist das Prinzip des Keils." },
-      { q: "Welle d = 40 mm, Drehmoment M = 250 N·m. Wie groß ist die Umfangskraft an der Passfeder?", a: ["6 250 N","12 500 N","12,5 N"], r: 1,
+      { img: "img/q/passfeder-1.jpg", q: "Welle d = 40 mm, Drehmoment M = 250 N·m. Wie groß ist die Umfangskraft an der Passfeder?", a: ["6 250 N","12 500 N","12,5 N"], r: 1,
         e: "F = 2 · M / d = 2 · 250 N·m / 0,04 m = 12 500 N. Typische Fehler: Faktor 2 vergessen (6 250 N) oder d nicht in Meter umgerechnet (12,5 N)." },
-      { q: "An einer Passfeder (Welle d = 30 mm) dürfen höchstens 9 kN Umfangskraft wirken. Welches Drehmoment ist maximal übertragbar?", a: ["135 N·m","270 N·m","13,5 N·m"], r: 0,
+      { img: "img/q/passfeder-2.jpg", q: "An einer Passfeder (Welle d = 30 mm) dürfen höchstens 9 kN Umfangskraft wirken. Welches Drehmoment ist maximal übertragbar?", a: ["135 N·m","270 N·m","13,5 N·m"], r: 0,
         e: "Umgestellt: M = F · d / 2 = 9 000 N · 0,03 m / 2 = 135 N·m. 270 N·m entsteht, wenn man das /2 vergisst." },
-      { q: "Ein schrägverzahntes Zahnrad sitzt mit Passfeder auf der Welle, wandert im Betrieb aber axial. Was fehlt?", a: ["Eine längere Passfeder","Eine axiale Sicherung, z. B. Wellenschulter + Sicherungsring DIN 471","Mehr Rückenspiel an der Passfeder"], r: 1,
+      { img: "img/q/passfeder-3.jpg", q: "Ein schrägverzahntes Zahnrad sitzt mit Passfeder auf der Welle, wandert im Betrieb aber axial. Was fehlt?", a: ["Eine längere Passfeder","Eine axiale Sicherung, z. B. Wellenschulter + Sicherungsring DIN 471","Mehr Rückenspiel an der Passfeder"], r: 1,
         e: "Die Passfeder überträgt nur das Drehmoment – axial hält sie nichts. Schrägverzahnung erzeugt eine Axialkraft → Wellenschulter und Sicherungsring (oder Wellenmutter, Distanzhülse)." },
       { q: "Welcher Sicherungsring gehört in eine Nut auf einer Welle?", a: ["DIN 472 – Sicherungsring für Bohrungen","DIN 471 – Sicherungsring für Wellen","DIN 6885 – Sicherungsring für Naben"], r: 1,
         e: "DIN 471 = für Wellen (sitzt außen), DIN 472 = für Bohrungen (sitzt innen). DIN 6885 ist die Norm der Passfedern." },
-      { q: "Die Passfedernut wurde mit einem Schaftfräser gefräst – die Nut hat runde Enden. Welche Passfederform passt?", a: ["Form A – rundstirnig","Form B – geradstirnig","Nasenkeil"], r: 0,
+      { img: "img/q/passfeder-5.jpg", q: "Die Passfedernut wurde mit einem Schaftfräser gefräst – die Nut hat runde Enden. Welche Passfederform passt?", a: ["Form A – rundstirnig","Form B – geradstirnig","Nasenkeil"], r: 0,
         e: "Schaftfräser → Nut mit runden Enden → Passfeder Form A (rundstirnig). Form B (geradstirnig) wird z. B. bei Nuten mit Scheibenfräser verwendet." },
     ],
   },
@@ -1663,7 +1663,7 @@ window.THEMEN = [
     fragen: [
       { q: "Welches Werkzeug brauchst du für die Senkung einer Senkschraube nach ISO 10642?", a: ["Kegelsenker 90°","Kegelsenker 60°","Flachsenker mit Führungszapfen"], r: 0,
         e: "Senkköpfe haben einen Kopfwinkel von 90°, also Kegelsenker 90°. 60° kommen bei Zentrierbohrungen vor, der Flachsenker ist für Zylinderköpfe." },
-      { q: "Durchgangsbohrung Ø 11 mm, Senkkopf Ø 20 mm. Wie tief (Kegelhöhe ab Bohrungskante) musst du mit dem 90°-Kegelsenker senken, damit der Kopf bündig sitzt?", a: ["9 mm","4,5 mm","2,25 mm"], r: 1,
+      { img: "img/q/senken-1.jpg", q: "Durchgangsbohrung Ø 11 mm, Senkkopf Ø 20 mm. Wie tief (Kegelhöhe ab Bohrungskante) musst du mit dem 90°-Kegelsenker senken, damit der Kopf bündig sitzt?", a: ["9 mm","4,5 mm","2,25 mm"], r: 1,
         e: "Bei 90° ist die Kegelhöhe gleich der Radiusdifferenz: t = (D − d) / 2 = (20 − 11) / 2 = 4,5 mm. 9 mm vergisst das Halbieren, 2,25 mm halbiert doppelt." },
       { q: "Wozu hat der Flachsenker (Zapfensenker) einen Führungszapfen?", a: ["Er führt in der Bohrung – die Senkung wird mittig zur Bohrung und der Boden plan","Er kühlt die Schneiden beim Senken","Er bricht die Späne, damit sie nicht wickeln"], r: 0,
         e: "Der Zapfen läuft in der vorhandenen Bohrung und zentriert den Senker. So sitzt die Senkung für den Zylinderkopf koaxial, der Grund ist plan." },
