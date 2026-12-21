@@ -2,8 +2,8 @@
 // Solange supabaseUrl/supabaseAnonKey leer sind, läuft die App komplett offline (Konto + Online-Rangliste ausgeblendet).
 // Einrichtung: siehe ONLINE-SETUP.md im Ordner lernapp.
 window.DTW_CONFIG = {
-  supabaseUrl: "",        // z. B. "https://xxxx.supabase.co"
-  supabaseAnonKey: "",    // öffentlicher „anon“-Schlüssel (darf im Browser stehen, Schutz über Row Level Security)
+  supabaseUrl: "https://skdcwapbvjhvocrovcie.supabase.co", // Supabase-Projekt dtw-lernapp (seit 21.12.2026)
+  supabaseAnonKey: "sb_publishable_keku1lYociBIYUdfuY4zQQ_NyDcK6kY", // öffentlicher Publishable Key (darf im Browser stehen, Schutz über Row Level Security)
   proCheckoutUrl: "",     // Bezahl-Link für Pro (z. B. Stripe Payment Link); leer = „Pro kommt bald“
   proPrice: "2,99 € / Monat", // Anzeige-Text, erst setzen, wenn der Bezahl-Link steht
   freeDailyLimit: 25,     // Fragen pro Tag in der Gratis-Version
