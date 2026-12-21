@@ -5,7 +5,7 @@
   const TA = window.THEMEN || [];
   const WA = window.WISSEN || { formeln: [], begriffe: [] };
   let T = TA, W = WA;   // T/W = nach Ausbildungsberuf gefiltert (applyBeruf)
-  const BERUFE = [["IM", "Industriemechaniker/in", "🔧"], ["ZM", "Zerspanungsmechaniker/in", "⚙️"], ["MT", "Mechatroniker/in", "🤖"], ["KM", "Konstruktionsmechaniker/in", "🏗️"], ["MB", "Metallbauer/in", "🔩"]];
+  const BERUFE = [["IM", "Industriemechaniker/in", "🔧"], ["ZM", "Zerspanungsmechaniker/in", "⚙️"], ["MT", "Mechatroniker/in", "🤖"], ["KM", "Konstruktionsmechaniker/in", "🏗️"], ["MB", "Metallbauer/in", "🔩"], ["EB", "Elektroniker/in für Betriebstechnik", "⚡"]];
   const berufName = (k) => (BERUFE.find((b) => b[0] === k) || [k, "Alle Berufe"])[1];
   const CFG = window.DTW_CONFIG || {};
   const ON = window.Online || { enabled: false, onChange() {}, init: () => Promise.resolve(false), isPro: false };

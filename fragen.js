@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 74, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 75, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -370,7 +370,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "flex", titel: "Flex sicher benutzen", icon: "🛡️", kat: "sicherheit", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707384501004995873", ap: [1], bild: "img/flex.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    id: "flex", titel: "Flex sicher benutzen", icon: "🛡️", kat: "sicherheit", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707384501004995873", ap: [1], bild: "img/flex.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB", "EB"],
     fragen: [
       { q: "125-mm-Scheibe bei 11.000 1/min – wie schnell ist der Rand?", a: ["≈ 26 km/h", "≈ 260 km/h", "≈ 2.600 km/h"], r: 1,
         e: "v = π · 0,125 m · 11.000/min ≈ 72 m/s ≈ 260 km/h." },
@@ -565,7 +565,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "sensoren", titel: "Sensoren: induktiv, kapazitiv, optisch", icon: "📡", kat: "elektro", datum: "2026-11-15", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708430100282215712", ap: [2], bild: "img/sensoren.jpg", bereich: "J", berufe: ["MT", "IM"],
+    id: "sensoren", titel: "Sensoren: induktiv, kapazitiv, optisch", icon: "📡", kat: "elektro", datum: "2026-11-15", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708430100282215712", ap: [2], bild: "img/sensoren.jpg", bereich: "J", berufe: ["MT", "IM", "EB"],
     fragen: [
       { q: "Auf dem Band laufen Stahl- und Kunststoffteile. Der Sensor erkennt nur die Stahlteile. Welcher Sensor ist verbaut?", a: ["Induktiv", "Kapazitiv", "Einweg-Lichtschranke"], r: 0,
         e: "Der induktive Sensor reagiert nur auf Metall: Sein Wechselfeld erzeugt im Metall Wirbelströme. Kunststoff lässt das Feld kalt." },
@@ -622,7 +622,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "sps-logik", titel: "UND, ODER, NICHT in der SPS", icon: "🖥️", kat: "steuerung", datum: "2026-11-15", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708495813374184737", ap: [2], bild: "img/sps-logik.jpg", bereich: "K", berufe: ["MT", "IM"],
+    id: "sps-logik", titel: "UND, ODER, NICHT in der SPS", icon: "🖥️", kat: "steuerung", datum: "2026-11-15", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708495813374184737", ap: [2], bild: "img/sps-logik.jpg", bereich: "K", berufe: ["MT", "IM", "EB"],
     fragen: [
       { q: "Eine Presse darf nur fahren, wenn beide Taster gedrückt sind. Welche Verknüpfung?", a: ["UND", "ODER", "NICHT"], r: 0,
         e: "UND: Der Ausgang ist nur 1, wenn alle Eingänge 1 sind – beide Hände sind am Taster." },
@@ -685,7 +685,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "gewindebohren", titel: "Kernloch & Gewinde schneiden", icon: "🔩", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/gewindebohren.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    id: "gewindebohren", titel: "Kernloch & Gewinde schneiden", icon: "🔩", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/gewindebohren.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM", "MB", "EB"],
     fragen: [
       { img: "img/q/gewindebohren-0.jpg", q: "Mit welchem Durchmesser bohrst du das Kernloch für ein M10-Gewinde (Steigung 1,5 mm)?", a: ["10 mm", "8,5 mm", "7,5 mm"], r: 1,
         e: "Kernloch ≈ Nenndurchmesser − Steigung = 10 − 1,5 = 8,5 mm." },
@@ -787,7 +787,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "pneumatikzylinder", titel: "Einfach- vs. doppeltwirkender Zylinder", icon: "💨", kat: "pneumatik", datum: "2026-11-17", video: "", ap: [1], bild: "img/pneumatikzylinder.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM"],
+    id: "pneumatikzylinder", titel: "Einfach- vs. doppeltwirkender Zylinder", icon: "💨", kat: "pneumatik", datum: "2026-11-17", video: "", ap: [1], bild: "img/pneumatikzylinder.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM", "EB"],
     fragen: [
       { q: "Wie fährt ein einfachwirkender Zylinder zurück?", a: ["Mit Druckluft auf der Stangenseite","Durch eine Feder, wenn die Luft entweicht","Von Hand"], r: 1,
         e: "Er hat nur einen Druckluftanschluss. Zurück fährt er durch die eingebaute Feder." },
@@ -802,7 +802,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "fuenfregeln", titel: "Die 5 Sicherheitsregeln", icon: "⚡", kat: "elektro", datum: "2026-11-17", video: "", ap: [1,2], bild: "img/fuenfregeln.jpg", bereich: "J", berufe: ["MT","IM"],
+    id: "fuenfregeln", titel: "Die 5 Sicherheitsregeln", icon: "⚡", kat: "elektro", datum: "2026-11-17", video: "", ap: [1,2], bild: "img/fuenfregeln.jpg", bereich: "J", berufe: ["MT","IM", "EB"],
     fragen: [
       { q: "Was ist die erste der fünf Sicherheitsregeln?", a: ["Erden und kurzschließen","Freischalten","Spannungsfreiheit feststellen"], r: 1,
         e: "Reihenfolge: 1 Freischalten, 2 Sichern, 3 Feststellen, 4 Erden und kurzschließen, 5 Abdecken." },
@@ -877,7 +877,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "psa", titel: "PSA an der Bohrmaschine", icon: "🥽", kat: "sicherheit", datum: "2026-11-17", video: "", ap: [1], bild: "img/psa.jpg", bereich: "M", berufe: ["IM","ZM","MT","KM","MB"],
+    id: "psa", titel: "PSA an der Bohrmaschine", icon: "🥽", kat: "sicherheit", datum: "2026-11-17", video: "", ap: [1], bild: "img/psa.jpg", bereich: "M", berufe: ["IM","ZM","MT","KM","MB", "EB"],
     fragen: [
       { q: "Darfst du an der Ständerbohrmaschine Handschuhe tragen?", a: ["Ja, zum Schutz vor Spänen","Nein – der Bohrer kann den Handschuh erfassen und aufwickeln","Nur Lederhandschuhe"], r: 1,
         e: "An Bohr-, Dreh- und Fräsmaschinen keine Handschuhe: Sie werden erfasst und die Hand wird mitgerissen." },
@@ -892,7 +892,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "zweihand", titel: "Zweihandschaltung", icon: "✋", kat: "steuerung", datum: "2026-11-17", video: "", ap: [2], bild: "img/zweihand.jpg", bereich: "K", berufe: ["MT","IM"],
+    id: "zweihand", titel: "Zweihandschaltung", icon: "✋", kat: "steuerung", datum: "2026-11-17", video: "", ap: [2], bild: "img/zweihand.jpg", bereich: "K", berufe: ["MT","IM", "EB"],
     fragen: [
       { q: "Wozu dient eine Zweihandschaltung an einer Presse?", a: ["Damit die Hände des Bedieners beim Hub nicht im Werkzeug sind","Damit die Presse schneller läuft","Damit zwei Personen gleichzeitig arbeiten"], r: 0,
         e: "Beide Hände sind auf den Tastern – also außerhalb des Gefahrbereichs." },
@@ -952,7 +952,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "ablaufsteuerung", titel: "Ablaufsteuerung (Schrittkette)", icon: "🪜", kat: "steuerung", datum: "2026-11-18", video: "", ap: [2], bild: "img/ablaufsteuerung.jpg", bereich: "K", berufe: ["MT","IM"],
+    id: "ablaufsteuerung", titel: "Ablaufsteuerung (Schrittkette)", icon: "🪜", kat: "steuerung", datum: "2026-11-18", video: "", ap: [2], bild: "img/ablaufsteuerung.jpg", bereich: "K", berufe: ["MT","IM", "EB"],
     fragen: [
       { q: "Wie arbeitet eine Ablaufsteuerung?", a: ["Alle Aktionen gleichzeitig","Schritt für Schritt, weiter nach Weiterschaltbedingung","Nur nach Zeit, ohne Sensoren"], r: 1,
         e: "Sie arbeitet zwangsläufig schrittweise; der nächste Schritt kommt erst, wenn die Weiterschaltbedingung erfüllt ist." },
@@ -982,7 +982,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "leistung", titel: "Leistung P = M · n / 9550", icon: "⚡", kat: "festigkeit", datum: "2026-11-18", video: "", ap: [2], bild: "img/leistung.jpg", bereich: "H", berufe: ["IM", "ZM", "MT"],
+    id: "leistung", titel: "Leistung P = M · n / 9550", icon: "⚡", kat: "festigkeit", datum: "2026-11-18", video: "", ap: [2], bild: "img/leistung.jpg", bereich: "H", berufe: ["IM", "ZM", "MT", "EB"],
     fragen: [
       { q: "Mit welcher Zahlenwertgleichung berechnest du die Leistung einer Welle?", a: ["P = M · n / 9550","P = M / n · 9550","P = M + n"], r: 0,
         e: "P in kW = M in N·m · n in 1/min / 9550." },
@@ -997,7 +997,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "bohrfutter", titel: "Bohrfutterschlüssel", icon: "🔑", kat: "sicherheit", datum: "2026-11-19", video: "", ap: [1], bild: "img/bohrfutter.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    id: "bohrfutter", titel: "Bohrfutterschlüssel", icon: "🔑", kat: "sicherheit", datum: "2026-11-19", video: "", ap: [1], bild: "img/bohrfutter.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB", "EB"],
     fragen: [
       { q: "Der Bohrer ist gespannt. Wann ziehst du den Bohrfutterschlüssel ab?", a: ["Sofort nach dem Spannen","Sobald die Spindel läuft","Gar nicht – er bleibt für den nächsten Wechsel stecken"], r: 0,
         e: "Nach dem Einspannen sofort abziehen – erst dann einschalten (DGUV Information 202-068)." },
@@ -1012,7 +1012,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "schuetz", titel: "Schütz & Selbsthaltung", icon: "⚡", kat: "elektro", datum: "2026-11-19", video: "", ap: [2], bild: "img/schuetz.jpg", bereich: "J", berufe: ["MT"],
+    id: "schuetz", titel: "Schütz & Selbsthaltung", icon: "⚡", kat: "elektro", datum: "2026-11-19", video: "", ap: [2], bild: "img/schuetz.jpg", bereich: "J", berufe: ["MT", "EB"],
     fragen: [
       { q: "Du drückst den Ein-Taster, lässt los – der Motor läuft weiter. Warum?", a: ["Der Taster rastet ein","Ein Schließer-Hilfskontakt des Schützes liegt parallel zum Ein-Taster","Ein Öffner-Hilfskontakt liegt in Reihe zur Spule"], r: 1,
         e: "Selbsthaltung: Der Schließer 13/14 von K1 überbrückt den Ein-Taster S1 und hält den Spulenstrom, wenn S1 zurückfedert." },
@@ -1029,7 +1029,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "anzugsmoment", titel: "Anzugsmoment & Drehmomentschlüssel", icon: "🔧", kat: "elemente", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/anzugsmoment.jpg", bereich: "O", berufe: ["IM", "MT", "KM", "MB"],
+    id: "anzugsmoment", titel: "Anzugsmoment & Drehmomentschlüssel", icon: "🔧", kat: "elemente", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/anzugsmoment.jpg", bereich: "O", berufe: ["IM", "MT", "KM", "MB", "EB"],
     fragen: [
       { q: "Der Drehmomentschlüssel hat geknackt. Was machst du?", a: ["Eine Vierteldrehung nachziehen","Sofort aufhören","Noch einmal ansetzen, bis es erneut knackt"], r: 1,
         e: "Beim ersten Knacken ist das eingestellte Anzugsmoment erreicht. Jedes Nachziehen erhöht das Moment über den Sollwert." },
@@ -1344,7 +1344,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "wegeventil", titel: "5/2-Wegeventil lesen", icon: "💨", kat: "pneumatik", datum: "2026-11-26", video: "", ap: [1, 2], bild: "img/wegeventil.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM"],
+    id: "wegeventil", titel: "5/2-Wegeventil lesen", icon: "💨", kat: "pneumatik", datum: "2026-11-26", video: "", ap: [1, 2], bild: "img/wegeventil.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM", "EB"],
     fragen: [
       { q: "Was bedeutet die Bezeichnung 5/2-Wegeventil?", a: ["5 Schaltstellungen, 2 Anschlüsse","5 Anschlüsse, 2 Schaltstellungen","5 bar, 2 Anschlüsse"], r: 1,
         e: "Erste Zahl = Anzahl der Anschlüsse (ohne Steueranschlüsse), zweite Zahl = Anzahl der Schaltstellungen (Quadrate im Symbol)." },
@@ -1361,7 +1361,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "ohm", titel: "Ohmsches Gesetz U = R · I", icon: "🔌", kat: "elektro", datum: "2026-11-26", video: "", ap: [1], bild: "img/ohm.jpg", bereich: "J", berufe: ["MT", "IM"],
+    id: "ohm", titel: "Ohmsches Gesetz U = R · I", icon: "🔌", kat: "elektro", datum: "2026-11-26", video: "", ap: [1], bild: "img/ohm.jpg", bereich: "J", berufe: ["MT", "IM", "EB"],
     fragen: [
       { q: "An einem Widerstand von 12 Ω liegen 24 V. Wie groß ist der Strom?", a: ["0,5 A","2 A","288 A"], r: 1,
         e: "I = U / R = 24 V / 12 Ω = 2 A. 288 A wäre U · R, 0,5 A wäre R / U – beides typische Fallen." },
@@ -1378,7 +1378,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "lockout", titel: "Maschine sichern vor der Reparatur", icon: "🔒", kat: "sicherheit", datum: "2026-11-27", video: "", ap: [1, 2], bild: "img/lockout.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    id: "lockout", titel: "Maschine sichern vor der Reparatur", icon: "🔒", kat: "sicherheit", datum: "2026-11-27", video: "", ap: [1, 2], bild: "img/lockout.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB", "EB"],
     fragen: [
       { q: "Du willst kurz eine Störung unter dem Stößel einer Presse beseitigen. Was reicht als Sicherung?", a: ["Stopp-Taster drücken","Not-Halt drücken","Hauptschalter auf 0 und mit eigenem Schloss sichern"], r: 2,
         e: "Stopp und Not-Halt sichern nicht gegen Wiedereinschalten – jemand kann wieder starten oder entriegeln. Erst freischalten und mit eigenem Schloss sichern." },
@@ -1665,7 +1665,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "nothalt", titel: "Warum NOT-HALT ein Öffner ist", icon: "🛑", kat: "steuerung", datum: "2026-12-04", video: "", ap: [1, 2], bild: "img/nothalt.jpg", bereich: "K", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    id: "nothalt", titel: "Warum NOT-HALT ein Öffner ist", icon: "🛑", kat: "steuerung", datum: "2026-12-04", video: "", ap: [1, 2], bild: "img/nothalt.jpg", bereich: "K", berufe: ["IM", "ZM", "MT", "KM", "MB", "EB"],
     fragen: [
       { q: "Im NOT-HALT-Kreis fließt im Normalbetrieb ständig Strom, Unterbrechung bedeutet Halt. Wie heißt dieses Prinzip?", a: ["Arbeitsstromprinzip","Ruhestromprinzip","Selbsthaltung"], r: 1,
         e: "Ruhestromprinzip: Der Kreis ist im Betrieb geschlossen. Drücken, Drahtbruch oder Spannungsausfall unterbrechen ihn → sicherer Zustand. Beim Arbeitsstromprinzip fließt erst beim Betätigen Strom." },
@@ -1767,7 +1767,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "frequenzumrichter", titel: "Frequenzumrichter: Drehzahl stufenlos", icon: "🎛️", kat: "elektro", datum: "2026-12-09", video: "", ap: [2], bild: "img/frequenzumrichter.jpg", bereich: "J", berufe: ["IM", "MT"],
+    id: "frequenzumrichter", titel: "Frequenzumrichter: Drehzahl stufenlos", icon: "🎛️", kat: "elektro", datum: "2026-12-09", video: "", ap: [2], bild: "img/frequenzumrichter.jpg", bereich: "J", berufe: ["IM", "MT", "EB"],
     fragen: [
       { q: "Ein vierpoliger Drehstrommotor wird am Frequenzumrichter mit 40 Hz betrieben. Wie hoch ist die Synchrondrehzahl?", a: ["2400 1/min","1200 1/min","800 1/min"], r: 1,
         e: "n_s = f · 60 / p = 40 · 60 / 2 = 1200 1/min. Vierpolig = 2 Polpaare. 2400 = mit p = 1 gerechnet, 800 = mit p = 3." },
@@ -1869,7 +1869,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "heben", titel: "Heben von Lasten: 3 Fehler", icon: "📦", kat: "sicherheit", datum: "2026-12-14", video: "", ap: [1], bild: "img/heben.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB"],
+    id: "heben", titel: "Heben von Lasten: 3 Fehler", icon: "📦", kat: "sicherheit", datum: "2026-12-14", video: "", ap: [1], bild: "img/heben.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB", "EB"],
     fragen: [
       { q: "Azubi hebt mit gestreckten Beinen und rundem Rücken. Welcher Bereich ist laut LasthandhabV besonders gefährdet?", a: ["Halswirbelsäule", "Lendenwirbelsäule", "Kniegelenke"], r: 1,
         e: "LasthandhabV § 2 nennt ausdrücklich die Gefährdung der Lendenwirbelsäule. Richtig: in die Knie, Rücken gerade." },
