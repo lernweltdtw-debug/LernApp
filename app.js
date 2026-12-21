@@ -218,14 +218,20 @@
   const GRADES = [[92, "1", "sehr gut"], [81, "2", "gut"], [67, "3", "befriedigend"], [50, "4", "ausreichend"], [30, "5", "mangelhaft"], [0, "6", "ungenügend"]];
   const gradeOf = (p) => GRADES.find((g) => p >= g[0]);
   function renderExam() {
-    const card = (ap, col) => { const it = pool({ ap }), m = mastery(it), last = S.exams.filter((x) => x.ap === ap).slice(-1)[0];
-      return `<div class="card examC" style="--c:${col}"><div class="row">${ring(m, 84, 8, col, `<b>${m}%</b>`)}<div class="tx"><b>AP${ap} · Teil ${ap}</b><small>${it.length} Fragen im Pool · Prüfungsreife ${m}%</small>${last ? `<small>Letzte Simulation: ${last.p} Punkte · Note ${gradeOf(last.p)[1]}</small>` : ""}</div></div>
-        <button class="btn" data-exam="${ap}">${ICON.play} Simulation starten <small>20 Fragen · 25 Min.</small></button></div>`; };
-    const left = isPro() ? "" : `<p class="note">${ICON.lock} Gratis: ${CFG.freeExamsPerWeek || 1} Simulation pro Woche (diese Woche: ${examsThisWeek()} genutzt). Mit Pro unbegrenzt.</p>`;
-    $("v-exam").innerHTML = `<h2 class="pageT">Prüfungssimulation</h2><p class="lead">Wie in der Prüfung: Zeitlimit, keine Lösungen zwischendurch, am Ende Punkte und Note nach IHK-Schlüssel.</p>
-      ${card(1, "#2bb3ff")}${card(2, "#ff8a3d")}${left}
-      <h3 class="sec">Notenschlüssel (100 Punkte)</h3><div class="card grades">${GRADES.map((g, k) => `<div><b>${g[1]}</b><span>${g[2]}</span><small>${g[0]}–${k ? GRADES[k - 1][0] - 1 : 100}</small></div>`).join("")}</div>
-      ${S.exams.length ? `<h3 class="sec">Deine Simulationen</h3><div class="list">${S.exams.slice(-8).reverse().map((x) => `<div class="item"><span class="ic">${x.p >= 50 ? "✅" : "❌"}</span><span class="tx"><b>AP${x.ap} · ${x.p} Punkte · Note ${gradeOf(x.p)[1]}</b><small>${x.d}</small></span></div>`).join("")}</div>` : ""}
+    const M = MODES.exam, order = S.focus === 2 ? [2, 1] : [1, 2];
+    const card = (ap) => { const it = pool({ ap }), m = mastery(it), list = S.exams.filter((x) => x.ap === ap), last = list.slice(-1)[0], best = list.reduce((b, x) => Math.max(b, x.p), -1);
+      return `<div class="card examC" style="--c:var(--ap${ap})"><div class="exHead"><span class="exTag">AP${ap}</span><div><b>Abschlussprüfung Teil ${ap}</b><small>${ap === 1 ? "Grundlagen: Fertigen, Prüfen, Werkstoffe, Sicherheit" : "Instandhaltung, Steuerung, Berechnung, Fachthemen"}</small></div></div>
+        <div class="exFacts"><span><b>${M.n}</b> Aufgaben</span><span><b>25</b> Minuten</span><span><b>${it.length}</b> im Pool</span></div>
+        <div class="exReady"><span>Prüfungsreife</span>${bar(m, "a" + ap)}<em>${m}%</em></div>
+        ${last ? `<p class="exLast">Letzte Simulation: <b>${last.p} Punkte · Note ${gradeOf(last.p)[1]}</b>${list.length > 1 ? ` · Bestwert ${best} Punkte` : ""}</p>` : ""}
+        <button class="btn" data-exam="${ap}">${ICON.play} Simulation starten</button></div>`; };
+    const left = isPro() ? "" : `<p class="note">${ICON.lock} Gratis: ${CFG.freeExamsPerWeek || 1} Simulation pro Woche (diese Woche ${examsThisWeek()} genutzt). Mit Pro unbegrenzt.</p>`;
+    const how = [["Zeitlimit", "25 Minuten für 20 Aufgaben – die Uhr läuft oben mit."], ["Keine Lösungen zwischendurch", "Wie in der echten Prüfung siehst du die Auflösung erst am Ende."], ["Note nach IHK-Schlüssel", "100 Punkte, ab 50 Punkten bestanden. Danach alle Fehler mit Erklärung."]];
+    $("v-exam").innerHTML = `<h2 class="pageT">Prüfung</h2><p class="lead">Simuliere deine Abschlussprüfung als ${esc(berufName(S.beruf))}.</p>
+      ${order.map(card).join("")}${left}
+      <h3 class="sec">So läuft die Simulation</h3><div class="card how">${how.map(([t, d], k) => `<div><span class="hn">${k + 1}</span><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>
+      ${S.exams.length ? `<h3 class="sec">Deine Simulationen</h3><div class="list">${S.exams.slice(-8).reverse().map((x) => { const g = gradeOf(x.p); return `<div class="item exRow"><span class="gBadge g${g[1]}">${g[1]}</span><span class="tx"><b>AP${x.ap} · ${x.p} Punkte</b><small>${new Date(x.d).toLocaleDateString("de-DE")} · ${g[2]} · ${x.p >= 50 ? "bestanden" : "nicht bestanden"}</small></span></div>`; }).join("")}</div>` : ""}
+      <h3 class="sec">Notenschlüssel</h3><div class="card gTable">${GRADES.map((g, k) => `<div><span class="gBadge g${g[1]}">${g[1]}</span><span>${g[2]}</span><em>${g[0]}–${k ? GRADES[k - 1][0] - 1 : 100} Punkte</em></div>`).join("")}</div>
       <p class="foot">Orientierung an Prüfungsthemen, keine Original-Prüfungsaufgaben.</p>`;
     $("v-exam").querySelectorAll("[data-exam]").forEach((b) => (b.onclick = () => startMode("exam", { ap: +b.dataset.exam })));
   }
@@ -370,15 +376,17 @@
   function tick() { if (!run || !run.end) return; const ms = Math.max(0, run.end - Date.now()); const el = $("qTimer"); if (el) { const s = Math.ceil(ms / 1000); el.textContent = run.mode === "blitz" ? s + " s" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); el.classList.toggle("warn", ms < (run.mode === "blitz" ? 10000 : 120000)); } if (ms <= 0) { stopTimer(); finish(); } }
 
   function qHead() {
-    const M = MODES[run.mode], n = run.mode === "blitz" ? "" : `${run.pos + 1} / ${run.items.length}`;
-    return `<div class="qTop"><button class="iconBtn" id="qX" aria-label="Beenden">${ICON.x}</button><div class="qProg">${run.mode === "blitz" ? "" : bar((run.pos / run.items.length) * 100)}<small>${M.t}${run.o.ap ? " · AP" + run.o.ap : ""} ${n ? "· " + n : ""}</small></div>${run.end ? `<span class="timer" id="qTimer"></span>` : `<span class="combo ${run.combo >= 3 ? "on" : ""}">${run.combo >= 3 ? "🔥 x" + run.combo : ""}</span>`}</div>`;
+    const M = MODES[run.mode], blitz = run.mode === "blitz", N = run.items.length;
+    const segs = blitz ? "" : N <= 25 ? `<div class="qSegs">${run.items.map((_, k) => `<i class="${k < run.pos ? (run.res && run.res[k] === false && run.mode !== "exam" ? "no" : "done") : k === run.pos ? "cur" : ""}"></i>`).join("")}</div>` : bar((run.pos / N) * 100);
+    const right = run.end ? `<span class="timer" id="qTimer"></span>` : `<span class="combo ${run.combo >= 3 ? "on" : ""}">${run.combo >= 3 ? "Kombo ×" + run.combo : ""}</span>`;
+    return `<div class="qTop"><button class="iconBtn" id="qX" aria-label="Beenden">${ICON.x}</button><div class="qProg"><div class="qLbl"><b>${M.t}${run.o.ap ? " · AP" + run.o.ap : ""}</b>${blitz ? `<span>${run.ok} richtig</span>` : `<span>Frage ${run.pos + 1} von ${N}</span>`}</div>${segs}</div>${right}</div>`;
   }
   function renderQ() {
     const it = run.items[run.pos], v = $("v-quiz"); run.answered = false;
     if (run.mode !== "exam" && run.mode !== "blitz" && freeLeft() <= 0) { finish(); limitSheet(); return; }
     let body = "";
     const qimg = it.img ? `<figure class="qImg"><img src="${esc(it.img)}" alt="Bild zur Aufgabe" /></figure>` : "";
-    const topic = it.t ? `<div class="qMeta"><span>${esc(BER[it.t.bereich] || "")} · ${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
+    const topic = it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
     if (it.type === "mc" || it.type === "formula") body = `${topic}${qimg}${it.type === "formula" ? `<div class="qKind">Formel-Check</div>` : ""}<h2 class="qText">${esc(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q)}</h2>
       <div class="opts">${it.opts.map((x, k) => `<button class="opt${it.type === "formula" ? " mono" : ""}" data-k="${k}"><span class="ol">${"ABC"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div>`;
     else if (it.type === "tf") body = `${topic}${qimg}<div class="qKind">Richtig oder falsch?</div><p class="qSmall">${esc(it.q)}</p><div class="claim">${esc(it.claim)}</div>
@@ -412,6 +420,7 @@
   function answer(ok, btn, k, isMatch) {
     if (run.answered) return; run.answered = true; const it = run.items[run.pos], exam = run.mode === "exam", v = $("v-quiz");
     record(it, ok);
+    (run.res = run.res || [])[run.pos] = ok;
     if (ok) { run.ok++; run.combo++; run.maxCombo = Math.max(run.maxCombo, run.combo); if (run.combo >= 10) award("combo10"); } else { run.combo = 0; run.wrong.push({ it, k }); }
     if (!exam) {
       const base = it.type === "tf" ? 6 : it.type === "formula" ? 8 : it.type === "match" ? 6 : 10; if (ok) gain(base + (run.combo >= 3 ? 5 : 0) + (run.mode === "blitz" ? 2 : 0));
@@ -421,42 +430,48 @@
       if (it.type === "mc" || it.type === "formula") { v.querySelectorAll("[data-k]").forEach((b) => { if (+b.dataset.k === it.correct) b.classList.add("ok"); }); if (!ok && btn) btn.classList.add("no"); }
       if (it.type === "tf") { btn.classList.add(ok ? "ok" : "no"); }
       if (btn) { const p = document.createElement("span"); p.className = "xpPop"; p.textContent = ok ? "+" + (it.type === "tf" ? 6 : it.type === "formula" ? 8 : 10) + " XP" : ""; btn.appendChild(p); }
-      const combo = v.querySelector(".combo"); if (combo) { combo.textContent = run.combo >= 3 ? "🔥 x" + run.combo : ""; combo.classList.toggle("on", run.combo >= 3); }
+      const combo = v.querySelector(".combo"); if (combo) { combo.textContent = run.combo >= 3 ? "Kombo ×" + run.combo : ""; combo.classList.toggle("on", run.combo >= 3); }
     } else if (btn) btn.classList.add("picked");
     if (run.mode === "blitz") { setTimeout(next, ok ? 350 : 900); return; }
     if (exam) { setTimeout(next, 250); return; }
     const exp = it.type === "tf" ? `${it.truth ? "Stimmt." : "Stimmt nicht."} Richtig ist: <b>${esc(it.right)}</b>. ${esc(it.e)}` : it.type === "match" ? (ok ? "Alles fehlerfrei zugeordnet!" : "Geschafft – mit kleinen Umwegen.") : esc(it.e);
-    $("qFoot").innerHTML = `<div class="exp ${ok ? "ok" : "no"}"><b>${ok ? "✓ Richtig" : "✗ Leider falsch"}</b><p>${exp}</p></div><button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Ergebnis"}</button>`;
+    const rightTxt = !ok && (it.type === "mc" || it.type === "formula") ? `<span class="expR">Richtig: <b>${"ABC"[it.correct]}</b></span>` : "";
+    $("qFoot").innerHTML = `<div class="expP ${ok ? "ok" : "no"}"><div class="expH"><span class="expI">${ok ? ICON.check : ICON.x}</span><b>${ok ? "Richtig" : "Leider falsch"}</b>${rightTxt}</div><p>${exp}</p><button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Zum Ergebnis"}</button></div>`;
+    $("qFoot").classList.add("on");
     $("qNext").onclick = next; $("qNext").focus();
   }
   function next() { if (!run) return; run.pos++; if (run.pos < run.items.length) renderQ(); else finish(); }
 
   function finish() {
     stopTimer(); if (!run) return go("home"); const r = run; run = null;
-    const answered = r.mode === "blitz" ? r.ok + r.wrong.length : r.items.length, total = r.mode === "blitz" ? answered : r.items.length;
+    const answered = r.mode === "exam" ? r.items.length : (r.res || []).filter((x) => x !== undefined).length, total = r.mode === "exam" ? r.items.length : answered;
     const pct = total ? Math.round((100 * r.ok) / total) : 0; let extra = "", head = "";
-    if (r.mode === "exam") { const pts = pct; const g = gradeOf(pts); S.exams.push({ ap: r.o.ap, p: pts, d: today() }); save(); gain(r.ok * 8 + (pts >= 50 ? 50 : 0)); if (pts >= 50) award("exam"); if (pts >= 92) award("exam1");
-      head = `<div class="grade g${g[1]}"><b>${g[1]}</b><span>${g[2]}</span></div><p class="big">${pts} von 100 Punkten</p><p class="muted">${pts >= 50 ? "Bestanden – stark!" : "Noch nicht bestanden – schau dir die Fehler an."}</p>`; if (pts >= 50) confetti(160); }
+    const M = MODES[r.mode], wrongN = r.wrong.length;
+    if (r.mode === "exam") { const pts = pct; const g = gradeOf(pts); S.exams.push({ ap: r.o.ap, p: pts, d: today() }); save(); const eg = r.ok * 8 + (pts >= 50 ? 50 : 0); gain(eg); r.xp += eg; if (pts >= 50) award("exam"); if (pts >= 92) award("exam1");
+      head = `<span class="kicker">Prüfungssimulation AP${r.o.ap}</span><div class="grade g${g[1]}"><b>${g[1]}</b><span>${g[2]}</span></div><h2 class="resT">${pts} von 100 Punkten</h2><p class="muted">${pts >= 50 ? "Bestanden. Schau dir trotzdem die Fehler an." : "Noch nicht bestanden – unten siehst du, woran es lag."}</p>`; if (pts >= 50) confetti(160); }
     else if (r.mode === "blitz") { const nb = r.ok > S.best.blitz; if (nb) { S.best.blitz = r.ok; save(); } if (r.ok >= 20) award("blitz20");
-      head = `<div class="bigNum">${r.ok}</div><p class="big">richtig in 60 Sekunden ${nb ? "· 🏆 Neuer Rekord!" : `· Rekord ${S.best.blitz}`}</p><p class="muted">Beste Kombo: ${r.maxCombo}</p>`; if (nb) confetti(120); }
-    else { head = `<div class="resRing">${ring(pct, 150, 12, null, `<b>${r.ok}/${total}</b><small>${pct}%</small>`)}</div><p class="big">${pct >= 90 ? "Hervorragend! 🏆" : pct >= 70 ? "Sehr gut! 💪" : pct >= 50 ? "Gut – weiter so!" : "Dranbleiben – Übung macht den Meister."}</p>`; if (pct === 100) confetti(120); }
+      head = `<span class="kicker">Blitzrunde</span><div class="bigNum">${r.ok}</div><h2 class="resT">richtig in 60 Sekunden</h2><p class="muted">${nb ? "Neuer Rekord!" : "Rekord: " + S.best.blitz} · beste Kombo ${r.maxCombo}</p>`; if (nb) confetti(120); }
+    else { head = `<span class="kicker">${esc(M.t)}${r.o.ap ? " · AP" + r.o.ap : ""}</span><div class="resRing">${ring(pct, 140, 11, pct >= 50 ? "var(--ok)" : "var(--no)", `<b>${pct}%</b><small>${r.ok} von ${total}</small>`)}</div><h2 class="resT">${pct >= 90 ? "Hervorragend" : pct >= 70 ? "Sehr gut" : pct >= 50 ? "Gut – weiter so" : "Dranbleiben"}</h2><p class="muted">${pct >= 70 ? "Du bist auf Prüfungskurs." : "Wiederhole die Fehler – sie kommen morgen nochmal dran."}</p>`; if (pct === 100) confetti(120); }
     if (r.mode === "duel") {
       const link = duelLink(r.o.seed, r.ok); const opp = r.o.opp;
-      if (opp) { const win = r.ok > opp.s, tie = r.ok === opp.s; extra = `<div class="card duelRes"><b>${win ? "🏆 Du gewinnst!" : tie ? "🤝 Unentschieden" : "😅 " + esc(opp.n) + " gewinnt"}</b><p>Du: ${r.ok}/10 · ${esc(opp.n)}: ${opp.s}/10</p></div>`; if (win) { award("duel"); gain(30); confetti(120); } }
+      if (opp) { const win = r.ok > opp.s, tie = r.ok === opp.s; extra = `<div class="card duelRes"><b>${win ? "Du gewinnst!" : tie ? "Unentschieden" : esc(opp.n) + " gewinnt"}</b><p>Du: ${r.ok}/10 · ${esc(opp.n)}: ${opp.s}/10</p></div>`; if (win) { award("duel"); gain(30); confetti(120); } }
       extra += `<div class="card"><b>Fordere jemanden heraus</b><p class="muted small">Gleiche Fragen, dein Ergebnis (${r.ok}/10) steht im Link.</p><button class="btn" id="dShare">${ICON.link} Duell-Link teilen</button></div>`;
       r.link = link;
     }
-    const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev"><small>${it.t ? esc(it.t.titel) : "Formel-Check"}</small><b>${esc(it.type === "formula" ? it.q : it.q)}</b>
-      ${it.type === "tf" ? `<p>Behauptung: ${esc(it.claim)} → ${it.truth ? "stimmte" : "stimmte nicht"}</p><p class="okA">✓ ${esc(it.right)}</p>` : `${k != null ? `<p class="noA">✗ ${esc(it.opts[k])}</p>` : ""}<p class="okA">✓ ${esc(it.opts[it.correct])}</p>`}<p class="muted small">${esc(it.e)}</p></div>`).join("");
-    const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1);
-    $("v-result").innerHTML = `<div class="resHead">${head}<div class="xpGain">+${r.xp} XP</div><div class="lvlLine"><span>Level ${L}</span>${bar(((S.xp - a) / (b - a)) * 100)}<span>${L + 1}</span></div></div>
+    const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev">${it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span></div>` : `<div class="qMeta"><span>Formel-Check</span></div>`}<b>${esc(it.q)}</b>
+      ${it.type === "tf" ? `<p class="ans no"><i>Behauptung</i>${esc(it.claim)} – ${it.truth ? "stimmte" : "stimmte nicht"}</p><p class="ans ok"><i>Richtig</i>${esc(it.right)}</p>` : `${k != null ? `<p class="ans no"><i>Deine Antwort</i>${esc(it.opts[k])}</p>` : `<p class="ans no"><i>Deine Antwort</i>keine (Zeit abgelaufen)</p>`}<p class="ans ok"><i>Richtig</i>${esc(it.opts[it.correct])}</p>`}<p class="muted small">${esc(it.e)}</p></div>`).join("");
+    const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1), time = Math.round((Date.now() - r.t0) / 1000);
+    $("v-result").innerHTML = `<div class="resTop"><button class="iconBtn" id="rX" aria-label="Schließen">${ICON.x}</button></div><div class="resHead">${head}</div>
+      <div class="card resStats"><div><b class="okA">${r.ok}</b><small>richtig</small></div><div><b class="noA">${wrongN}</b><small>falsch</small></div><div><b>${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}</b><small>Minuten</small></div><div><b>+${r.xp}</b><small>XP</small></div></div>
+      <div class="lvlLine"><span>Level ${L}</span>${bar(((S.xp - a) / (b - a)) * 100)}<span>${L + 1}</span></div>
       ${extra}
-      <div class="two"><button class="btn" id="rAgain">${ICON.redo} Nochmal</button><button class="btn ghost" id="rHome">Zur Startseite</button></div>
+      <button class="btn" id="rAgain">${ICON.redo} Nochmal</button>${wrongN && r.mode !== "match" && r.mode !== "formula" ? `<button class="btn ghost" id="rWrong">Fehler wiederholen (${pool({ wrong: true }).length})</button>` : ""}<button class="btn ghost" id="rHome">Zur Startseite</button>
       ${review ? `<h3 class="sec">Deine Fehler – kurz erklärt</h3>${review}` : ""}`;
-    show("result");
+    show("result"); window.scrollTo(0, 0);
     $("rAgain").onclick = () => startMode(r.mode, r.mode === "duel" ? { seed: ((Math.random() * 1e9) | 0) * 10 + (r.o.ap || 0) } : r.o);
-    $("rHome").onclick = () => go("home");
-    const ds = $("dShare"); if (ds) ds.onclick = async () => { const txt = `⚔️ DTW-Duell: Ich habe ${r.ok}/10 Prüfungsfragen geschafft. Schaffst du mehr?`; try { if (navigator.share) await navigator.share({ title: "DTW-Duell", text: txt, url: r.link }); else { await navigator.clipboard.writeText(txt + " " + r.link); toast("Link kopiert ✓"); } } catch (e) {} };
+    $("rHome").onclick = () => go("home"); $("rX").onclick = () => go("home");
+    if ($("rWrong")) $("rWrong").onclick = () => startMode("wrong", {});
+    const ds = $("dShare"); if (ds) ds.onclick = async () => { const txt = `⚔️ DTW-Duell: Ich habe ${r.ok}/10 Prüfungsfragen geschafft. Schaffst du mehr?`; try { if (navigator.share) await navigator.share({ title: "DTW-Duell", text: txt, url: r.link }); else { await navigator.clipboard.writeText(txt + " " + r.link); toast("Link kopiert"); } } catch (e) {} };
     if (ON.enabled && ON.user) ON.sync(syncData());
     renderTop();
   }
