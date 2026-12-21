@@ -76,8 +76,8 @@
   // Häufiger falsch / noch nie gesehen bevorzugen
   const weight = (it) => { const r = S.q[kOf(it.t, it.i)]; if (!r) return 3; if (r.last === false) return 5; return Math.max(0.6, 2 - r.c * 0.4); };
   const pickWeighted = (items, n) => { const a = items.map((it) => ({ it, w: Math.random() ** (1 / weight(it)) })); a.sort((x, y) => y.w - x.w); return a.slice(0, n).map((x) => x.it); };
-  function mkMC(it, rnd) { const f = it.t.fragen[it.i], o = shuffle([0, 1, 2], rnd); return { type: "mc", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, opts: o.map((k) => f.a[k]), correct: o.indexOf(f.r), e: f.e }; }
-  function mkTF(it) { const f = it.t.fragen[it.i], truth = Math.random() < 0.5; const k = truth ? f.r : [0, 1, 2].filter((x) => x !== f.r)[Math.random() < 0.5 ? 0 : 1]; return { type: "tf", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, claim: f.a[k], truth, right: f.a[f.r], e: f.e }; }
+  function mkMC(it, rnd) { const f = it.t.fragen[it.i], o = shuffle([0, 1, 2], rnd); return { type: "mc", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, opts: o.map((k) => f.a[k]), correct: o.indexOf(f.r), e: f.e, img: f.img }; }
+  function mkTF(it) { const f = it.t.fragen[it.i], truth = Math.random() < 0.5; const k = truth ? f.r : [0, 1, 2].filter((x) => x !== f.r)[Math.random() < 0.5 ? 0 : 1]; return { type: "tf", t: it.t, i: it.i, key: kOf(it.t, it.i), q: f.q, claim: f.a[k], truth, right: f.a[f.r], e: f.e, img: f.img }; }
   const shortDef = (s) => { s = String(s).split(/(?<=\.)\s/)[0]; return s.length > 110 ? s.slice(0, 107) + "…" : s; };
   function mkMatch() { const seen = new Set(), b = shuffle(W.begriffe).filter((x) => (seen.has(x.w) ? false : seen.add(x.w))).slice(0, 4); return { type: "match", pairs: b.map((x, k) => ({ id: k, w: x.w, d: shortDef(x.e) })), right: shuffle(b.map((_, k) => k)) }; }
   function mkFormula() {
@@ -347,10 +347,11 @@
     const it = run.items[run.pos], v = $("v-quiz"); run.answered = false;
     if (run.mode !== "exam" && run.mode !== "blitz" && freeLeft() <= 0) { finish(); limitSheet(); return; }
     let body = "";
+    const qimg = it.img ? `<figure class="qImg"><img src="${esc(it.img)}" alt="Bild zur Aufgabe" /></figure>` : "";
     const topic = it.t ? `<div class="qMeta"><span>${it.t.icon} ${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
-    if (it.type === "mc" || it.type === "formula") body = `${topic}${it.type === "formula" ? `<div class="qKind">Formel-Check</div>` : ""}<h2 class="qText">${esc(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q)}</h2>
+    if (it.type === "mc" || it.type === "formula") body = `${topic}${qimg}${it.type === "formula" ? `<div class="qKind">Formel-Check</div>` : ""}<h2 class="qText">${esc(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q)}</h2>
       <div class="opts">${it.opts.map((x, k) => `<button class="opt${it.type === "formula" ? " mono" : ""}" data-k="${k}"><span class="ol">${"ABC"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div>`;
-    else if (it.type === "tf") body = `${topic}<div class="qKind">Richtig oder falsch?</div><p class="qSmall">${esc(it.q)}</p><div class="claim">${esc(it.claim)}</div>
+    else if (it.type === "tf") body = `${topic}${qimg}<div class="qKind">Richtig oder falsch?</div><p class="qSmall">${esc(it.q)}</p><div class="claim">${esc(it.claim)}</div>
       <div class="tfBtns"><button class="opt tfN" data-tf="0">${ICON.x}<span>Falsch</span></button><button class="opt tfY" data-tf="1">${ICON.check}<span>Richtig</span></button></div>`;
     else if (it.type === "match") body = `<div class="qKind">Zuordnen</div><h2 class="qText">Tippe einen Begriff und dann die passende Erklärung.</h2>
       <div class="match"><div class="mL">${it.pairs.map((p) => `<button class="mB" data-l="${p.id}">${esc(p.w)}</button>`).join("")}</div><div class="mR">${it.right.map((id) => `<button class="mD" data-r="${id}">${esc(it.pairs[id].d)}</button>`).join("")}</div></div>`;

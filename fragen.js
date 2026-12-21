@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 68, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 69, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -1932,13 +1932,13 @@ window.THEMEN = [
   {
     id: "tragbild", titel: "Tragbild: blaue Flecken verraten den Montagefehler", icon: "⚙️", kat: "elemente", datum: "2026-12-20", video: "", ap: [2], bild: "img/tragbild.jpg", bereich: "O", berufe: ["IM", "MT"],
     fragen: [
-      { q: "Nach dem Durchdrehen liegt das Tragbild am Gegenrad nur am Zahnkopf. Was ist die wahrscheinliche Ursache?", a: ["Achsabstand zu klein", "Achsabstand zu groß", "Wellen nicht parallel"], r: 1,
+      { img: "img/q/tragbild-0.jpg", q: "Nach dem Durchdrehen liegt das Tragbild am Gegenrad nur am Zahnkopf. Was ist die wahrscheinliche Ursache?", a: ["Achsabstand zu klein", "Achsabstand zu groß", "Wellen nicht parallel"], r: 1,
         e: "Tragbild nur am Kopf: Die Zähne greifen zu flach – der Achsabstand ist zu groß (Bruchgefahr). Zu kleiner Achsabstand zeigt sich am Zahnfuß." },
-      { q: "Das Tragbild liegt mittig in der Höhe, aber nur auf einem Drittel der Zahnbreite an einer Stirnseite. Ursache?", a: ["Achsabstand zu groß", "Tuschierpaste zu dick aufgetragen", "Wellen stehen nicht parallel"], r: 2,
+      { img: "img/q/tragbild-1.jpg", q: "Das Tragbild liegt mittig in der Höhe, aber nur auf einem Drittel der Zahnbreite an einer Stirnseite. Ursache?", a: ["Achsabstand zu groß", "Tuschierpaste zu dick aufgetragen", "Wellen stehen nicht parallel"], r: 2,
         e: "Einseitiges Tragbild über die Breite = Achsen verkantet (nicht parallel). Eine Kante trägt allein und verschleißt stark." },
-      { q: "Stirnradpaar (Nullräder): m = 4 mm, z₁ = 18, z₂ = 45. Wie groß ist der Soll-Achsabstand?", a: ["126 mm", "252 mm", "90 mm"], r: 0,
+      { img: "img/q/tragbild-2.jpg", q: "Stirnradpaar (Nullräder): m = 4 mm, z₁ = 18, z₂ = 45. Wie groß ist der Soll-Achsabstand?", a: ["126 mm", "252 mm", "90 mm"], r: 0,
         e: "a = m · (z₁ + z₂) / 2 = 4 · 63 / 2 = 126 mm. 252 mm: „/2“ vergessen. 90 mm: nur m · z₂ / 2 gerechnet." },
-      { q: "Gehäuse mit a = 105 mm, Ritzel m = 2,5 mm mit z₁ = 22. Welche Zähnezahl braucht das Rad (Nullräder)?", a: ["84", "42", "62"], r: 2,
+      { img: "img/q/tragbild-3.jpg", q: "Gehäuse mit a = 105 mm, Ritzel m = 2,5 mm mit z₁ = 22. Welche Zähnezahl braucht das Rad (Nullräder)?", a: ["84", "42", "62"], r: 2,
         e: "z₁ + z₂ = 2a / m = 210 / 2,5 = 84 → z₂ = 84 − 22 = 62. 84 ist die Summe, 42 = a / m (Faktor 2 vergessen)." },
       { q: "Das Tragbild sitzt nur am Zahnfuß. Was bedeutet das?", a: ["Achsabstand zu klein – die Zähne greifen zu tief", "Achsabstand zu groß – die Zähne greifen zu flach", "Alles in Ordnung, der Fuß trägt immer"], r: 0,
         e: "Fuß = zu tief im Eingriff = Achsabstand zu klein. Kopf = zu flach = Achsabstand zu groß. Gut ist mittig über fast die ganze Breite." },
@@ -1948,17 +1948,17 @@ window.THEMEN = [
   {
     id: "bohrer-anschliff", titel: "Bohrer falsch angeschliffen: Bohrung zu groß", icon: "🌀", kat: "fertigung", datum: "2026-12-21", video: "", ap: [1], bild: "img/bohrer-anschliff.jpg", bereich: "D", berufe: ["IM", "ZM", "KM", "MB", "MT"],
     fragen: [
-      { q: "Ein frisch nachgeschliffener Ø10-Bohrer bohrt deutlich zu groß. Beide Schneiden haben 59° zur Achse. Wahrscheinliche Ursache?", a: ["Spitzenwinkel zu groß (130°)", "Hauptschneiden ungleich lang – Spitze liegt neben der Achse", "Freiwinkel zu klein"], r: 1,
+      { img: "img/q/bohrer-anschliff-0.jpg", q: "Ein frisch nachgeschliffener Ø10-Bohrer bohrt deutlich zu groß. Beide Schneiden haben 59° zur Achse. Wahrscheinliche Ursache?", a: ["Spitzenwinkel zu groß (130°)", "Hauptschneiden ungleich lang – Spitze liegt neben der Achse", "Freiwinkel zu klein"], r: 1,
         e: "Gleiche Winkel, aber ungleich lange Schneiden: Die Spitze sitzt außermittig, der Bohrer läuft unrund und bohrt größer als sein Durchmesser." },
-      { q: "Nach dem Bohren ist nur EINE Hauptschneide verschlissen, aus einer Spannut kommt kaum ein Span. Was ist falsch angeschliffen?", a: ["Die Winkel der beiden Schneiden sind ungleich", "Der Spitzenwinkel ist mit 118° zu klein", "Die Querschneide ist zu kurz"], r: 0,
+      { img: "img/q/bohrer-anschliff-1.jpg", q: "Nach dem Bohren ist nur EINE Hauptschneide verschlissen, aus einer Spannut kommt kaum ein Span. Was ist falsch angeschliffen?", a: ["Die Winkel der beiden Schneiden sind ungleich", "Der Spitzenwinkel ist mit 118° zu klein", "Die Querschneide ist zu kurz"], r: 0,
         e: "Ungleiche Winkel: Nur eine Schneide schneidet, sie trägt die ganze Last und wird schnell stumpf." },
-      { q: "Der Bohrer „drückt“ nur, braucht sehr viel Vorschubkraft und bricht leicht. Welcher Anschliff-Fehler passt?", a: ["Freiwinkel zu groß", "Freiwinkel zu klein", "Schneiden ungleich lang"], r: 1,
+      { img: "img/q/bohrer-anschliff-2.jpg", q: "Der Bohrer „drückt“ nur, braucht sehr viel Vorschubkraft und bricht leicht. Welcher Anschliff-Fehler passt?", a: ["Freiwinkel zu groß", "Freiwinkel zu klein", "Schneiden ungleich lang"], r: 1,
         e: "Zu kleiner Freiwinkel: Die Freifläche reibt am Werkstück, der Bohrer drückt statt zu schneiden. Zu großer Freiwinkel schwächt die Schneide – sie bricht aus oder hakt." },
-      { q: "Sackloch mit Bohrer Ø12 (118°): Die Bohrerspitze erreicht 30 mm Tiefe. Bis zu welcher Tiefe hat die Bohrung den vollen Durchmesser (gerundet)?", a: ["30,0 mm", "24,0 mm", "26,4 mm"], r: 2,
+      { img: "img/q/bohrer-anschliff-3.jpg", q: "Sackloch mit Bohrer Ø12 (118°): Die Bohrerspitze erreicht 30 mm Tiefe. Bis zu welcher Tiefe hat die Bohrung den vollen Durchmesser (gerundet)?", a: ["30,0 mm", "24,0 mm", "26,4 mm"], r: 2,
         e: "Spitzenlänge l = (d/2) / tan 59° ≈ 0,3 · d = 3,6 mm → 30 − 3,6 = 26,4 mm. 24 mm: fälschlich den Radius 6 mm abgezogen." },
-      { q: "Durchgangsbohrung Ø16 (118°) in einer 25-mm-Platte: Wie tief muss die Bohrerspitze mindestens fahren, damit das Loch auf ganzer Länge den vollen Ø hat?", a: ["≈ 29,8 mm", "25,0 mm", "≈ 33,0 mm"], r: 0,
+      { img: "img/q/bohrer-anschliff-4.jpg", q: "Durchgangsbohrung Ø16 (118°) in einer 25-mm-Platte: Wie tief muss die Bohrerspitze mindestens fahren, damit das Loch auf ganzer Länge den vollen Ø hat?", a: ["≈ 29,8 mm", "25,0 mm", "≈ 33,0 mm"], r: 0,
         e: "Spitzenlänge ≈ 0,3 · 16 = 4,8 mm (genau 8 / tan 59° = 4,81 mm) → 25 + 4,8 ≈ 29,8 mm. 33 mm: d/2 statt 0,3 · d addiert." },
-      { q: "Wie prüfst du einen nachgeschliffenen Bohrer mit der Schleiflehre (118°) richtig?", a: ["Nur die längere Schneide anlegen", "Eine Schneide anlegen, Bohrer um 180° drehen, zweite Schneide anlegen – Winkel und Länge vergleichen", "Probebohrung machen, die Lehre ist nur für Holzbohrer"], r: 1,
+      { img: "img/q/bohrer-anschliff-5.jpg", q: "Wie prüfst du einen nachgeschliffenen Bohrer mit der Schleiflehre (118°) richtig?", a: ["Nur die längere Schneide anlegen", "Eine Schneide anlegen, Bohrer um 180° drehen, zweite Schneide anlegen – Winkel und Länge vergleichen", "Probebohrung machen, die Lehre ist nur für Holzbohrer"], r: 1,
         e: "Beide Hauptschneiden müssen gleichen Winkel und gleiche Länge haben – deshalb jede Schneide an der Lehre prüfen (180° drehen)." },
     ] },
   {
