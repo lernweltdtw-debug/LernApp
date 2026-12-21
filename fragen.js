@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 73, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 74, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -280,7 +280,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "drehzahl", titel: "Fräser-Drehzahl", icon: "🌀", kat: "fertigung", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707198839941336352", ap: [1], bild: "img/drehzahl.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "drehzahl", titel: "Fräser-Drehzahl", icon: "🌀", kat: "fertigung", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707198839941336352", ap: [1], bild: "img/drehzahl.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Wie berechnest du die Drehzahl eines Fräsers?", a: ["n = vc · π · d", "n = vc · 1000 / (π · d)", "n = d / vc"], r: 1,
         e: "n = vc · 1000 / (π · d), mit vc in m/min und d in mm. Ergebnis in 1/min." },
@@ -297,7 +297,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "querpress", titel: "Querpressverband", icon: "🔗", kat: "elemente", datum: "2026-11-12", video: "", ap: [2], bild: "img/querpress.jpg", bereich: "G", berufe: ["IM", "ZM"],
+    id: "querpress", titel: "Querpressverband", icon: "🔗", kat: "elemente", datum: "2026-11-12", video: "", ap: [2], bild: "img/querpress.jpg", bereich: "G", berufe: ["IM", "ZM", "MT"],
     fragen: [
       { q: "Welcher Spannungszustand ist an der Bohrung einer dünnwandigen Nabe maßgebend?", a: ["Nur radialer Druck", "Umfangszug plus radialer Druck", "Axialer Zug"], r: 1,
         e: "Zweiachsig: Der Fugendruck drückt radial, gleichzeitig wird die Nabe aufgeweitet → Zug in Umfangsrichtung. Maßgebend ist der tangentiale Zug an der Bohrung." },
@@ -312,7 +312,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "schraube", titel: "Schraube 8.8", icon: "🔩", kat: "elemente", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707545432066379040", ap: [1, 2], bild: "img/schraube.jpg", bereich: "F", berufe: ["IM", "KM", "MB", "MT"],
+    id: "schraube", titel: "Schraube 8.8", icon: "🔩", kat: "elemente", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707545432066379040", ap: [1, 2], bild: "img/schraube.jpg", bereich: "F", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Welche Zugfestigkeit hat eine Schraube der Festigkeitsklasse 8.8?", a: ["88 N/mm²", "800 N/mm²", "880 N/mm²"], r: 1,
         e: "Erste Zahl × 100: 8 × 100 = 800 N/mm² Mindest-Zugfestigkeit." },
@@ -327,7 +327,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "kerbwirkung", titel: "Kerbwirkung", icon: "⚠️", kat: "festigkeit", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707579489089342752", ap: [2], bild: "img/kerbwirkung.jpg", bereich: "H", berufe: ["IM", "ZM"],
+    id: "kerbwirkung", titel: "Kerbwirkung", icon: "⚠️", kat: "festigkeit", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707579489089342752", ap: [2], bild: "img/kerbwirkung.jpg", bereich: "H", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Was passiert an einer scharfen Kerbe im Bauteil?", a: ["Die Spannung sinkt", "Es entsteht eine Spannungsspitze", "Nichts – nur Optik"], r: 1,
         e: "Der Kraftfluss drängt sich an der Kerbe zusammen. Die Spannung kann dort schnell 2- bis 3-mal so hoch sein." },
@@ -342,7 +342,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "uebersetzung", titel: "Zahnrad-Übersetzung", icon: "⚙️", kat: "elemente", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707270666684288289", ap: [1, 2], bild: "img/uebersetzung.jpg", bereich: "G", berufe: ["IM", "MT"],
+    id: "uebersetzung", titel: "Zahnrad-Übersetzung", icon: "⚙️", kat: "elemente", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707270666684288289", ap: [1, 2], bild: "img/uebersetzung.jpg", bereich: "G", berufe: ["IM", "ZM", "MT"],
     fragen: [
       { img: "img/q/uebersetzung-0.jpg", q: "z₁ = 12 Zähne treibt z₂ = 36 Zähne an. Übersetzung i?", a: ["i = 0,33", "i = 3", "i = 48"], r: 1,
         e: "i = z₂ / z₁ = 36 / 12 = 3. Das große Rad dreht 3-mal langsamer." },
@@ -417,7 +417,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "haerten", titel: "Härten & Anlassen", icon: "🔨", kat: "werkstoffe", datum: "2026-11-13", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707963272720321825", ap: [1, 2], bild: "img/haerten.jpg", bereich: "B", berufe: ["IM", "ZM"],
+    id: "haerten", titel: "Härten & Anlassen", icon: "🔨", kat: "werkstoffe", datum: "2026-11-13", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707963272720321825", ap: [1, 2], bild: "img/haerten.jpg", bereich: "B", berufe: ["IM", "ZM", "KM", "MB"],
     fragen: [
       { q: "Auf welche Temperatur wird unlegierter Stahl zum Härten etwa erwärmt?", a: ["≈ 250 °C", "≈ 850 °C", "≈ 1.500 °C"], r: 1,
         e: "Rund 850 °C – der Stahl glüht kirschrot. Danach sofort in Wasser abschrecken." },
@@ -456,7 +456,7 @@ window.THEMEN = [
     ],
   },
 {
-    id: "schraube-loesen", titel: "Warum Schrauben sich lösen", icon: "🔩", kat: "elemente", datum: "2026-11-14", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708019572804275489", ap: [2], bild: "img/schraube-loesen.jpg", bereich: "F", berufe: ["IM", "MT", "KM"],
+    id: "schraube-loesen", titel: "Warum Schrauben sich lösen", icon: "🔩", kat: "elemente", datum: "2026-11-14", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708019572804275489", ap: [2], bild: "img/schraube-loesen.jpg", bereich: "F", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Was ist die Hauptursache, dass sich eine fest angezogene Schraube von allein losdreht?", a: ["Vibration quer zur Schraube", "Zu viel Fett im Gewinde", "Längsbelastung in Schraubenrichtung"], r: 0,
         e: "Querschwingungen lassen die Bauteile rutschen. Das Gewinde gleitet mit und dreht sich dabei jedes Mal ein Stück zurück." },
@@ -471,7 +471,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "biegung", titel: "Prüfungsfrage Biegung", icon: "📏", kat: "festigkeit", datum: "2026-11-14", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708158594797063456", ap: [2], bild: "img/biegung.jpg", bereich: "H", berufe: ["IM", "KM"],
+    id: "biegung", titel: "Prüfungsfrage Biegung", icon: "📏", kat: "festigkeit", datum: "2026-11-14", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708158594797063456", ap: [2], bild: "img/biegung.jpg", bereich: "H", berufe: ["IM", "KM", "MB"],
     fragen: [
       { q: "Wo im Querschnitt ist die Biegespannung am größten?", a: ["In der Mitte", "An der Randfaser", "Überall gleich"], r: 1,
         e: "Die Spannung steigt von der neutralen Faser nach außen gleichmäßig an – ganz am Rand ist sie am größten." },
@@ -531,7 +531,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "druck", titel: "Druck & Kolbenkraft", icon: "💨", kat: "pneumatik", datum: "2026-11-14", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708338358812036385", ap: [1, 2], bild: "img/druck.jpg", bereich: "I", berufe: ["IM", "MT"],
+    id: "druck", titel: "Druck & Kolbenkraft", icon: "💨", kat: "pneumatik", datum: "2026-11-14", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708338358812036385", ap: [1, 2], bild: "img/druck.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Wie viel sind 6 bar in N/mm²?", a: ["6 N/mm²", "0,6 N/mm²", "60 N/mm²"], r: 1,
         e: "1 bar = 0,1 N/mm². Also 6 bar = 0,6 N/mm². Immer zuerst umrechnen!" },
@@ -584,7 +584,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "passung", titel: "Passung H7/g6", icon: "🎯", kat: "pruefen", datum: "2026-11-15", video: "", ap: [1, 2], bild: "img/passung.jpg", bereich: "A", berufe: ["IM", "ZM"],
+    id: "passung", titel: "Passung H7/g6", icon: "🎯", kat: "pruefen", datum: "2026-11-15", video: "", ap: [1, 2], bild: "img/passung.jpg", bereich: "A", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Bohrung Ø25 H7, Welle g6 – welche Passung ist das?", a: ["Spielpassung", "Übergangspassung", "Übermaßpassung"], r: 0,
         e: "H7: 25,000 … 25,021 · g6: 24,980 … 24,993. Die Welle ist immer kleiner → immer Spiel (7 … 41 µm)." },
@@ -603,7 +603,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "schadensanalyse", titel: "Bruchbild: Dauerbruch", icon: "🔍", kat: "instandhaltung", datum: "2026-11-15", video: "", ap: [2], bild: "img/schadensanalyse.jpg", bereich: "L", berufe: ["IM", "ZM"],
+    id: "schadensanalyse", titel: "Bruchbild: Dauerbruch", icon: "🔍", kat: "instandhaltung", datum: "2026-11-15", video: "", ap: [2], bild: "img/schadensanalyse.jpg", bereich: "L", berufe: ["IM", "ZM", "KM"],
     fragen: [
       { q: "Auf einer gebrochenen Welle sieht man Linien wie Wellen am Strand und eine kleine raue Fläche. Was ist passiert?", a: ["Gewaltbruch durch Überlast", "Dauerbruch", "Sprödbruch durch Kälte"], r: 1,
         e: "Rastlinien in einer glatten Zone plus rauer Restbruch = Erkennungszeichen des Dauerbruchs." },
@@ -670,7 +670,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "anreissen", titel: "Anreißen & Körnen", icon: "📍", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/anreissen.jpg", bereich: "D", berufe: ["IM", "KM", "MB"],
+    id: "anreissen", titel: "Anreißen & Körnen", icon: "📍", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/anreissen.jpg", bereich: "D", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Wozu trägt man vor dem Anreißen Anreißfarbe auf?", a: ["Gegen Rost", "Damit die Risslinien gut sichtbar sind", "Damit der Bohrer besser schneidet"], r: 1,
         e: "Die Reißnadel kratzt die Farbe weg – die blanke Linie hebt sich deutlich vom farbigen Untergrund ab." },
@@ -685,7 +685,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "gewindebohren", titel: "Kernloch & Gewinde schneiden", icon: "🔩", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/gewindebohren.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
+    id: "gewindebohren", titel: "Kernloch & Gewinde schneiden", icon: "🔩", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/gewindebohren.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { img: "img/q/gewindebohren-0.jpg", q: "Mit welchem Durchmesser bohrst du das Kernloch für ein M10-Gewinde (Steigung 1,5 mm)?", a: ["10 mm", "8,5 mm", "7,5 mm"], r: 1,
         e: "Kernloch ≈ Nenndurchmesser − Steigung = 10 − 1,5 = 8,5 mm." },
@@ -740,7 +740,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "biegen", titel: "Blech biegen: Rückfederung", icon: "📐", kat: "fertigung", datum: "2026-11-17", video: "", ap: [1, 2], bild: "img/biegen.jpg", bereich: "E", berufe: ["KM", "MB"],
+    id: "biegen", titel: "Blech biegen: Rückfederung", icon: "📐", kat: "fertigung", datum: "2026-11-17", video: "", ap: [1, 2], bild: "img/biegen.jpg", bereich: "E", berufe: ["KM", "MB", "IM"],
     fragen: [
       { q: "Was passiert beim Biegen in der Außenzone des Blechs?", a: ["Sie wird gestaucht", "Sie wird gestreckt", "Sie bleibt gleich lang"], r: 1,
         e: "Außen wird gestreckt, innen gestaucht. Dazwischen liegt die neutrale Faser." },
@@ -787,7 +787,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "pneumatikzylinder", titel: "Einfach- vs. doppeltwirkender Zylinder", icon: "💨", kat: "pneumatik", datum: "2026-11-17", video: "", ap: [1], bild: "img/pneumatikzylinder.jpg", bereich: "I", berufe: ["IM","MT"],
+    id: "pneumatikzylinder", titel: "Einfach- vs. doppeltwirkender Zylinder", icon: "💨", kat: "pneumatik", datum: "2026-11-17", video: "", ap: [1], bild: "img/pneumatikzylinder.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Wie fährt ein einfachwirkender Zylinder zurück?", a: ["Mit Druckluft auf der Stangenseite","Durch eine Feder, wenn die Luft entweicht","Von Hand"], r: 1,
         e: "Er hat nur einen Druckluftanschluss. Zurück fährt er durch die eingebaute Feder." },
@@ -832,7 +832,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "saegen", titel: "Sägeblatt: Zahnteilung", icon: "🪚", kat: "fertigung", datum: "2026-11-17", video: "", ap: [1], bild: "img/saegen.jpg", bereich: "D", berufe: ["IM","KM","MB"],
+    id: "saegen", titel: "Sägeblatt: Zahnteilung", icon: "🪚", kat: "fertigung", datum: "2026-11-17", video: "", ap: [1], bild: "img/saegen.jpg", bereich: "D", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Wie viele Zähne sollen beim Sägen mindestens gleichzeitig im Eingriff sein?", a: ["Einer","Drei","Zehn"], r: 1,
         e: "Mindestens drei Zähne gleichzeitig im Werkstück – sonst haken die Zähne ein und brechen aus." },
@@ -847,7 +847,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "drehmoment", titel: "Drehmoment M = F · r", icon: "🔧", kat: "festigkeit", datum: "2026-11-17", video: "", ap: [1], bild: "img/drehmoment.jpg", bereich: "H", berufe: ["IM","MT","KM"],
+    id: "drehmoment", titel: "Drehmoment M = F · r", icon: "🔧", kat: "festigkeit", datum: "2026-11-17", video: "", ap: [1], bild: "img/drehmoment.jpg", bereich: "H", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Wie berechnest du das Drehmoment?", a: ["M = F / r","M = F · r","M = F + r"], r: 1,
         e: "Drehmoment = Kraft mal Hebelarm: M = F · r, Einheit N·m." },
@@ -862,7 +862,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "zeichnung-ansichten", titel: "Ansichten: Projektionsmethode 1", icon: "📐", kat: "zeichnen", datum: "2026-11-17", video: "", ap: [1], bild: "img/zeichnung-ansichten.jpg", bereich: "N", berufe: ["IM","ZM","KM","MB"],
+    id: "zeichnung-ansichten", titel: "Ansichten: Projektionsmethode 1", icon: "📐", kat: "zeichnen", datum: "2026-11-17", video: "", ap: [1], bild: "img/zeichnung-ansichten.jpg", bereich: "N", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Wo steht bei Projektionsmethode 1 die Draufsicht?", a: ["Über der Vorderansicht","Unter der Vorderansicht","Links neben der Vorderansicht"], r: 1,
         e: "Methode 1: Blick von oben → Ansicht kommt nach unten, unter die Vorderansicht." },
@@ -907,7 +907,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "wartungsplan", titel: "Instandhaltung: 4 Grundmaßnahmen", icon: "🛠️", kat: "instandhaltung", datum: "2026-11-17", video: "", ap: [1,2], bild: "img/wartungsplan.jpg", bereich: "L", berufe: ["IM","MT"],
+    id: "wartungsplan", titel: "Instandhaltung: 4 Grundmaßnahmen", icon: "🛠️", kat: "instandhaltung", datum: "2026-11-17", video: "", ap: [1,2], bild: "img/wartungsplan.jpg", bereich: "L", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Welche vier Grundmaßnahmen hat die Instandhaltung nach DIN 31051?", a: ["Wartung, Inspektion, Instandsetzung, Verbesserung","Reinigen, Schmieren, Messen, Lackieren","Planen, Bauen, Prüfen, Liefern"], r: 0,
         e: "DIN 31051: Wartung, Inspektion, Instandsetzung und Verbesserung." },
@@ -937,7 +937,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "stahlbezeichnung", titel: "Stahlbezeichnung: S235JR, C45, 42CrMo4", icon: "🏷️", kat: "werkstoffe", datum: "2026-11-18", video: "", ap: [1,2], bild: "img/stahlbezeichnung.jpg", bereich: "B", berufe: ["IM","ZM","KM","MB"],
+    id: "stahlbezeichnung", titel: "Stahlbezeichnung: S235JR, C45, 42CrMo4", icon: "🏷️", kat: "werkstoffe", datum: "2026-11-18", video: "", ap: [1,2], bild: "img/stahlbezeichnung.jpg", bereich: "B", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Wofür steht das S in S235JR?", a: ["Sonderstahl","Stahl für den Stahlbau","Schnellarbeitsstahl"], r: 1,
         e: "S = Stähle für den Stahlbau." },
@@ -982,7 +982,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "leistung", titel: "Leistung P = M · n / 9550", icon: "⚡", kat: "festigkeit", datum: "2026-11-18", video: "", ap: [2], bild: "img/leistung.jpg", bereich: "H", berufe: ["IM","MT"],
+    id: "leistung", titel: "Leistung P = M · n / 9550", icon: "⚡", kat: "festigkeit", datum: "2026-11-18", video: "", ap: [2], bild: "img/leistung.jpg", bereich: "H", berufe: ["IM", "ZM", "MT"],
     fragen: [
       { q: "Mit welcher Zahlenwertgleichung berechnest du die Leistung einer Welle?", a: ["P = M · n / 9550","P = M / n · 9550","P = M + n"], r: 0,
         e: "P in kW = M in N·m · n in 1/min / 9550." },
@@ -1029,7 +1029,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "anzugsmoment", titel: "Anzugsmoment & Drehmomentschlüssel", icon: "🔧", kat: "elemente", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/anzugsmoment.jpg", bereich: "O", berufe: ["IM", "MT", "KM"],
+    id: "anzugsmoment", titel: "Anzugsmoment & Drehmomentschlüssel", icon: "🔧", kat: "elemente", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/anzugsmoment.jpg", bereich: "O", berufe: ["IM", "MT", "KM", "MB"],
     fragen: [
       { q: "Der Drehmomentschlüssel hat geknackt. Was machst du?", a: ["Eine Vierteldrehung nachziehen","Sofort aufhören","Noch einmal ansetzen, bis es erneut knackt"], r: 1,
         e: "Beim ersten Knacken ist das eingestellte Anzugsmoment erreicht. Jedes Nachziehen erhöht das Moment über den Sollwert." },
@@ -1046,7 +1046,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "toleranz", titel: "Toleranz, Höchst- & Mindestmaß", icon: "📏", kat: "pruefen", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/toleranz.jpg", bereich: "A", berufe: ["IM", "ZM", "KM"],
+    id: "toleranz", titel: "Toleranz, Höchst- & Mindestmaß", icon: "📏", kat: "pruefen", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/toleranz.jpg", bereich: "A", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Zeichnung: 20 ± 0,1. Welches Istmaß ist Ausschuss?", a: ["20,08 mm","19,91 mm","20,12 mm"], r: 2,
         e: "Höchstmaß 20,1 mm, Mindestmaß 19,9 mm. 20,12 liegt über dem Höchstmaß. 19,91 ist knapp, aber noch gut." },
@@ -1063,7 +1063,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "anschlagen", titel: "Lasten anschlagen: Neigungswinkel", icon: "⛓️", kat: "sicherheit", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/anschlagen.jpg", bereich: "M", berufe: ["IM", "KM", "MB", "MT"],
+    id: "anschlagen", titel: "Lasten anschlagen: Neigungswinkel", icon: "⛓️", kat: "sicherheit", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/anschlagen.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "1 t an zwei Ketten. Welcher Neigungswinkel zur Senkrechten ist verboten?", a: ["45°","60°","65°"], r: 2,
         e: "Über 60° ist unzulässig (DGUV Information 209-013). 60° ist die Grenze, 65° liegt darüber." },
@@ -1093,7 +1093,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "schmierung", titel: "Schmierung: zu viel Fett", icon: "🛢️", kat: "instandhaltung", datum: "2026-11-20", video: "", ap: [1, 2], bild: "img/schmierung.jpg", bereich: "L", berufe: ["IM", "MT"],
+    id: "schmierung", titel: "Schmierung: zu viel Fett", icon: "🛢️", kat: "instandhaltung", datum: "2026-11-20", video: "", ap: [1, 2], bild: "img/schmierung.jpg", bereich: "L", berufe: ["IM", "ZM", "MT"],
     fragen: [
       { q: "Nach dem Nachschmieren läuft ein Wälzlager heißer als vorher. Wahrscheinlichste Ursache?", a: ["Immer noch zu wenig Fett","Zu viel Fett – Walkarbeit","Das Lager bräuchte Öl statt Fett"], r: 1,
         e: "Vorher lief es mit weniger Fett kühler. Überschüssiges Fett wird durchgewalkt – Reibung und Temperatur steigen (Schaeffler)." },
@@ -1108,7 +1108,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "schneidstoffe", titel: "Schneidstoffe & Warmhärte", icon: "🔩", kat: "fertigung", datum: "2026-11-20", video: "", ap: [1, 2], bild: "img/schneidstoffe.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "schneidstoffe", titel: "Schneidstoffe & Warmhärte", icon: "🔩", kat: "fertigung", datum: "2026-11-20", video: "", ap: [1, 2], bild: "img/schneidstoffe.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "An der Schneide herrschen rund 1000 °C. Welcher Schneidstoff bleibt noch hart?", a: ["Schnellarbeitsstahl (HSS)","Hartmetall","Schneidkeramik"], r: 2,
         e: "HSS bis ca. 600 °C, Hartmetall verliert ab ca. 900 °C stark an Härte, Schneidkeramik bis ca. 1200 °C." },
@@ -1142,7 +1142,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "drosselrueckschlag", titel: "Drosselrückschlagventil: Abluft drosseln", icon: "💨", kat: "pneumatik", datum: "2026-11-20", video: "", ap: [2], bild: "img/drosselrueckschlag.jpg", bereich: "I", berufe: ["IM", "MT"],
+    id: "drosselrueckschlag", titel: "Drosselrückschlagventil: Abluft drosseln", icon: "💨", kat: "pneumatik", datum: "2026-11-20", video: "", ap: [2], bild: "img/drosselrueckschlag.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Ein doppeltwirkender Zylinder soll langsam ausfahren und ruckelt. Was ist falsch eingestellt?", a: ["Der Betriebsdruck ist zu hoch","Die Zuluft wird gedrosselt statt der Abluft","Das Wegeventil schaltet zu langsam"], r: 1,
         e: "Bei Zuluftdrosselung baut sich der Druck nur langsam auf, die Abluftseite ist schon leer – der Kolben klebt und springt (Stick-Slip)." },
@@ -1159,7 +1159,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "feilen", titel: "Feilen: 3 typische Fehler", icon: "🪚", kat: "fertigung", datum: "2026-11-21", video: "", ap: [1], bild: "img/feilen.jpg", bereich: "D", berufe: ["IM", "KM", "MB"],
+    id: "feilen", titel: "Feilen: 3 typische Fehler", icon: "🪚", kat: "fertigung", datum: "2026-11-21", video: "", ap: [1], bild: "img/feilen.jpg", bereich: "D", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Deine gefeilte Fläche wird ballig. Häufigste Ursache?", a: ["Der Hieb ist zu fein","Die Feile schaukelt – an den Rändern wird mehr abgetragen","Zu wenig Druck"], r: 1,
         e: "Schaukelt (wiegt) die Feile, nimmt sie an den Rändern mehr weg, die Mitte bleibt stehen – die Fläche wird ballig." },
@@ -1176,7 +1176,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "rauheit", titel: "Rauheit: Ra und Rz", icon: "🔬", kat: "pruefen", datum: "2026-11-22", video: "", ap: [2], bild: "img/rauheit.jpg", bereich: "A", berufe: ["ZM", "IM"],
+    id: "rauheit", titel: "Rauheit: Ra und Rz", icon: "🔬", kat: "pruefen", datum: "2026-11-22", video: "", ap: [2], bild: "img/rauheit.jpg", bereich: "A", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Was beschreibt Ra?", a: ["Den größten Abstand Spitze–Tal","Den arithmetischen Mittelwert der Profilabweichungen von der Mittellinie","Die Anzahl der Spitzen pro mm"], r: 1,
         e: "Ra = arithmetischer Mittenrauwert: Mittel der Beträge der Abweichungen von der Mittellinie." },
@@ -1208,7 +1208,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "zugversuch", titel: "Zugversuch: σ-ε-Diagramm, ReH, Rm", icon: "🧪", kat: "werkstoffe", datum: "2026-11-22", video: "", ap: [2], bild: "img/zugversuch.jpg", bereich: "B", berufe: ["IM", "ZM", "KM"],
+    id: "zugversuch", titel: "Zugversuch: σ-ε-Diagramm, ReH, Rm", icon: "🧪", kat: "werkstoffe", datum: "2026-11-22", video: "", ap: [2], bild: "img/zugversuch.jpg", bereich: "B", berufe: ["IM", "ZM", "KM", "MB"],
     fragen: [
       { q: "Zugprobe d = 8 mm reißt nach der Höchstkraft Fm = 21 kN. Wie groß ist Rm?", a: ["≈ 328 N/mm²","≈ 418 N/mm²","≈ 2 625 N/mm²"], r: 1,
         e: "S₀ = π · 8² / 4 = 50,3 mm². Rm = 21 000 N / 50,3 mm² ≈ 418 N/mm². (328 = vergessenes π/4, 2 625 = durch d statt Fläche geteilt.)" },
@@ -1242,7 +1242,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "gewindedarstellung", titel: "Gewinde in der Zeichnung", icon: "🔩", kat: "zeichnen", datum: "2026-11-24", video: "", ap: [1], bild: "img/gewindedarstellung.jpg", bereich: "N", berufe: ["IM", "ZM", "KM"],
+    id: "gewindedarstellung", titel: "Gewinde in der Zeichnung", icon: "🔩", kat: "zeichnen", datum: "2026-11-24", video: "", ap: [1], bild: "img/gewindedarstellung.jpg", bereich: "N", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Außengewinde in der Seitenansicht: Welche Linie ist breit?", a: ["Kerndurchmesser (Gewindegrund)","Außendurchmesser (Gewindespitzen)","Beide gleich breit"], r: 1,
         e: "Breit sind immer die Gewindespitzen – beim Bolzen liegen sie außen. Der Gewindegrund (Kern) ist schmal." },
@@ -1293,7 +1293,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "reiben", titel: "Passbohrung H7 durch Reiben", icon: "🎯", kat: "fertigung", datum: "2026-11-25", video: "", ap: [1], bild: "img/reiben.jpg", bereich: "D", berufe: ["IM", "ZM", "KM", "MB"],
+    id: "reiben", titel: "Passbohrung H7 durch Reiben", icon: "🎯", kat: "fertigung", datum: "2026-11-25", video: "", ap: [1], bild: "img/reiben.jpg", bereich: "D", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Warum wird eine Bohrung mit dem 10-mm-Bohrer nicht Ø10 H7?", a: ["Bohren erreicht nur ca. IT11–IT13 und raue Wände","Bohrer gibt es nur in H11","H7 bedeutet Untermaß"], r: 0,
         e: "Bohren ist zu ungenau und rau. Erst Reiben erreicht IT7 und eine glatte Wand." },
@@ -1310,7 +1310,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "gleichlauf", titel: "Gleichlauf vs. Gegenlauf", icon: "🔄", kat: "fertigung", datum: "2026-11-25", video: "", ap: [1, 2], bild: "img/gleichlauf.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "gleichlauf", titel: "Gleichlauf vs. Gegenlauf", icon: "🔄", kat: "fertigung", datum: "2026-11-25", video: "", ap: [1, 2], bild: "img/gleichlauf.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Bei welchem Fräsverfahren beginnt die Spanungsdicke bei null?", a: ["Gleichlauf","Gegenlauf","Bei beiden"], r: 1,
         e: "Im Gegenlauf tritt die Schneide am bearbeiteten Grund ein (h = 0) und verlässt den Span dick. Gleichlauf ist umgekehrt." },
@@ -1344,7 +1344,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "wegeventil", titel: "5/2-Wegeventil lesen", icon: "💨", kat: "pneumatik", datum: "2026-11-26", video: "", ap: [1, 2], bild: "img/wegeventil.jpg", bereich: "I", berufe: ["IM", "MT"],
+    id: "wegeventil", titel: "5/2-Wegeventil lesen", icon: "💨", kat: "pneumatik", datum: "2026-11-26", video: "", ap: [1, 2], bild: "img/wegeventil.jpg", bereich: "I", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Was bedeutet die Bezeichnung 5/2-Wegeventil?", a: ["5 Schaltstellungen, 2 Anschlüsse","5 Anschlüsse, 2 Schaltstellungen","5 bar, 2 Anschlüsse"], r: 1,
         e: "Erste Zahl = Anzahl der Anschlüsse (ohne Steueranschlüsse), zweite Zahl = Anzahl der Schaltstellungen (Quadrate im Symbol)." },
@@ -1378,7 +1378,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "lockout", titel: "Maschine sichern vor der Reparatur", icon: "🔒", kat: "sicherheit", datum: "2026-11-27", video: "", ap: [1, 2], bild: "img/lockout.jpg", bereich: "M", berufe: ["IM", "MT"],
+    id: "lockout", titel: "Maschine sichern vor der Reparatur", icon: "🔒", kat: "sicherheit", datum: "2026-11-27", video: "", ap: [1, 2], bild: "img/lockout.jpg", bereich: "M", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Du willst kurz eine Störung unter dem Stößel einer Presse beseitigen. Was reicht als Sicherung?", a: ["Stopp-Taster drücken","Not-Halt drücken","Hauptschalter auf 0 und mit eigenem Schloss sichern"], r: 2,
         e: "Stopp und Not-Halt sichern nicht gegen Wiedereinschalten – jemand kann wieder starten oder entriegeln. Erst freischalten und mit eigenem Schloss sichern." },
@@ -1395,7 +1395,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "haertepruefung", titel: "Härteprüfung: Brinell, Vickers, Rockwell", icon: "💎", kat: "pruefen", datum: "2026-11-27", video: "", ap: [2], bild: "img/haertepruefung.jpg", bereich: "B", berufe: ["IM", "ZM"],
+    id: "haertepruefung", titel: "Härteprüfung: Brinell, Vickers, Rockwell", icon: "💎", kat: "pruefen", datum: "2026-11-27", video: "", ap: [2], bild: "img/haertepruefung.jpg", bereich: "B", berufe: ["IM", "ZM", "KM"],
     fragen: [
       { q: "Welcher Eindringkörper gehört zur Vickers-Prüfung?", a: ["Hartmetallkugel","Diamantpyramide mit 136° Spitzenwinkel","Diamantkegel mit 120° Spitzenwinkel"], r: 1,
         e: "Vickers: vierseitige Diamantpyramide, 136°. Kugel = Brinell, Kegel 120° = Rockwell C." },
@@ -1412,7 +1412,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "hebel", titel: "Hebelgesetz", icon: "⚖️", kat: "festigkeit", datum: "2026-11-27", video: "", ap: [1], bild: "img/hebel.jpg", bereich: "H", berufe: ["IM", "KM", "MB"],
+    id: "hebel", titel: "Hebelgesetz", icon: "⚖️", kat: "festigkeit", datum: "2026-11-27", video: "", ap: [1], bild: "img/hebel.jpg", bereich: "H", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Last 600 N sitzt 0,1 m vom Drehpunkt. Du drückst mit 100 N. Wie lang muss der Kraftarm sein?", a: ["0,06 m","0,6 m","6 m"], r: 1,
         e: "F · l_F = F_L · l_L → l_F = 600 N · 0,1 m / 100 N = 0,6 m. 0,06 m und 6 m sind Kommafehler." },
@@ -1429,7 +1429,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "messschraube", titel: "Bügelmessschraube ablesen", icon: "📏", kat: "pruefen", datum: "2026-11-28", video: "", ap: [1, 2], bild: "img/messschraube.jpg", bereich: "A", berufe: ["IM", "ZM", "MT"],
+    id: "messschraube", titel: "Bügelmessschraube ablesen", icon: "📏", kat: "pruefen", datum: "2026-11-28", video: "", ap: [1, 2], bild: "img/messschraube.jpg", bereich: "A", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Spindelsteigung 0,5 mm, Messtrommel mit 50 Teilstrichen. Welche Ablesegenauigkeit hat die Messschraube?", a: ["0,02 mm","0,01 mm","0,05 mm"], r: 1,
         e: "0,5 mm : 50 Teilstriche = 0,01 mm pro Strich." },
@@ -1446,7 +1446,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "vorschub", titel: "Vorschub f und Vorschubgeschwindigkeit v_f", icon: "⚙️", kat: "fertigung", datum: "2026-11-28", video: "", ap: [1, 2], bild: "img/vorschub.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "vorschub", titel: "Vorschub f und Vorschubgeschwindigkeit v_f", icon: "⚙️", kat: "fertigung", datum: "2026-11-28", video: "", ap: [1, 2], bild: "img/vorschub.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Drehen mit f = 0,15 mm und n = 1200 1/min. Wie groß ist die Vorschubgeschwindigkeit?", a: ["18 mm/min","180 mm/min","1800 mm/min"], r: 1,
         e: "v_f = f · n = 0,15 mm · 1200 1/min = 180 mm/min." },
@@ -1514,7 +1514,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "kss", titel: "Kühlschmierstoff: 4 Aufgaben", icon: "💧", kat: "fertigung", datum: "2026-11-29", video: "", ap: [1], bild: "img/kss.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "kss", titel: "Kühlschmierstoff: 4 Aufgaben", icon: "💧", kat: "fertigung", datum: "2026-11-29", video: "", ap: [1], bild: "img/kss.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Welche ist KEINE Aufgabe von Kühlschmierstoff?", a: ["Späne wegspülen","Das Werkstück härten","Vor Korrosion schützen"], r: 1,
         e: "KSS kühlt, schmiert, spült Späne weg und schützt vor Rost – härten gehört nicht dazu." },
@@ -1531,7 +1531,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "kleben", titel: "Kleben: 3 Fehler", icon: "🧴", kat: "fuegen", datum: "2026-12-01", video: "", ap: [2], bild: "img/kleben.jpg", bereich: "F", berufe: ["IM", "KM"],
+    id: "kleben", titel: "Kleben: 3 Fehler", icon: "🧴", kat: "fuegen", datum: "2026-12-01", video: "", ap: [2], bild: "img/kleben.jpg", bereich: "F", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Eine Klebung löst sich glatt ab: Das untere Blech ist blank, der Kleber hängt komplett am oberen Blech. Bruchart und Ursache?", a: ["Kohäsionsbruch – Kleber zu früh belastet","Adhäsionsbruch – Fügefläche war nicht sauber (Fett, Öl, Fingerabdrücke)","Mischbruch – zu viel Klebstoff"], r: 1,
         e: "Kleber nur auf einer Seite, Fläche blank = Adhäsionsbruch: Der Klebstoff hat an der Fläche nicht gehaftet. Abhilfe: entfetten, aufrauen, danach nicht mehr anfassen." },
@@ -1548,7 +1548,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "passfeder", titel: "Passfeder & Sicherungsring", icon: "🔑", kat: "elemente", datum: "2026-12-01", video: "", ap: [1], bild: "img/passfeder.jpg", bereich: "G", berufe: ["IM", "MT"],
+    id: "passfeder", titel: "Passfeder & Sicherungsring", icon: "🔑", kat: "elemente", datum: "2026-12-01", video: "", ap: [1], bild: "img/passfeder.jpg", bereich: "G", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Worüber überträgt eine Passfeder das Drehmoment?", a: ["Über den Rücken (Oberseite) an die Nabe","Über die Seitenflächen (Flanken) – formschlüssig","Durch Verspannen und Reibung wie ein Keil"], r: 1,
         e: "Passfeder = Formschluss über die Seitenflächen. Zwischen Rücken und Nabennutgrund bleibt Spiel (Rückenspiel). Verspannen mit Anzug ist das Prinzip des Keils." },
@@ -1599,7 +1599,7 @@ window.THEMEN = [
     ],
   },
 {
-    id: "axiallager", titel: "Axial-Rillenkugellager: schräg eingebaut?", icon: "🧭", kat: "elemente", datum: "2026-12-01", video: "", ap: [2], bild: "img/axiallager.jpg", bereich: "G", berufe: ["IM", "MT", "ZM", "KM"],
+    id: "axiallager", titel: "Axial-Rillenkugellager: schräg eingebaut?", icon: "🧭", kat: "elemente", datum: "2026-12-01", video: "", ap: [2], bild: "img/axiallager.jpg", bereich: "G", berufe: ["IM", "MT"],
     fragen: [
       { q: "Welche Scheibe eines einseitig wirkenden Axial-Rillenkugellagers hat die größere Bohrung (Luft zur Welle)?", a: ["Die Gehäusescheibe","Die Wellenscheibe","Beide gleich – das Spiel liegt nur am Außendurchmesser"], r: 0,
         e: "Die Wellenscheibe sitzt fest auf der Welle und dreht mit. Die Gehäusescheibe stützt sich im Gehäuse ab und hat eine größere Bohrung, damit sie nicht an der drehenden Welle schleift." },
@@ -1614,7 +1614,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "wig", titel: "So entsteht eine WIG-Naht an Edelstahl", icon: "🔥", kat: "fuegen", datum: "2026-12-03", video: "", ap: [2], bild: "img/wig.jpg", bereich: "F", berufe: ["KM", "MB", "IM"],
+    id: "wig", titel: "So entsteht eine WIG-Naht an Edelstahl", icon: "🔥", kat: "fuegen", datum: "2026-12-03", video: "", ap: [2], bild: "img/wig.jpg", bereich: "F", berufe: ["KM", "MB"],
     fragen: [
       { q: "Eine WIG-Naht an Edelstahl zeigt blaue Anlauffarben. Was ist die wahrscheinliche Ursache – und die Folge?", a: ["Zu wenig Gasschutz beim Abkühlen – die Chromoxid-Passivschicht ist gestört, dort ist Korrosion möglich","Zu hoher Schweißstrom – die Naht wird spröde, rosten kann sie aber nicht","Falscher Zusatzwerkstoff – die Farbe zeigt einen Bindefehler in der Wurzel"], r: 0,
         e: "Anlauffarben sind Oxidschichten: Heißer Edelstahl reagiert ohne ausreichenden Gasschutz mit Luftsauerstoff. Die Passivschicht ist dort gestört → Korrosionsgefahr. Abhilfe: Gas nachströmen lassen, Wurzel formieren, Anlauffarben beizen." },
@@ -1631,7 +1631,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "senken", titel: "Senken: Kegelsenker oder Flachsenker?", icon: "🔩", kat: "fertigung", datum: "2026-12-04", video: "", ap: [1], bild: "img/senken.jpg", bereich: "D", berufe: ["IM", "ZM", "KM", "MB"],
+    id: "senken", titel: "Senken: Kegelsenker oder Flachsenker?", icon: "🔩", kat: "fertigung", datum: "2026-12-04", video: "", ap: [1], bild: "img/senken.jpg", bereich: "D", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Welches Werkzeug brauchst du für die Senkung einer Senkschraube nach ISO 10642?", a: ["Kegelsenker 90°","Kegelsenker 60°","Flachsenker mit Führungszapfen"], r: 0,
         e: "Senkköpfe haben einen Kopfwinkel von 90°, also Kegelsenker 90°. 60° kommen bei Zentrierbohrungen vor, der Flachsenker ist für Zylinderköpfe." },
@@ -1648,7 +1648,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "passstift", titel: "Passstift: Schraube klemmt, Stift positioniert", icon: "📌", kat: "elemente", datum: "2026-12-04", video: "", ap: [2], bild: "img/passstift.jpg", bereich: "O", berufe: ["IM", "ZM", "MT"],
+    id: "passstift", titel: "Passstift: Schraube klemmt, Stift positioniert", icon: "📌", kat: "elemente", datum: "2026-12-04", video: "", ap: [2], bild: "img/passstift.jpg", bereich: "O", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Welche Aufgabe hat der Zylinderstift in einer verschraubten Verbindung?", a: ["Er überträgt die Klemmkraft","Er legt die Lage der Teile genau fest (positionieren)","Er dichtet die Fuge ab"], r: 1,
         e: "Schrauben klemmen. Weil Durchgangsbohrungen Spiel haben, sichern Zylinderstifte die genaue Lage, auch nach Demontage und Wiedermontage." },
@@ -1665,7 +1665,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "nothalt", titel: "Warum NOT-HALT ein Öffner ist", icon: "🛑", kat: "steuerung", datum: "2026-12-04", video: "", ap: [1, 2], bild: "img/nothalt.jpg", bereich: "K", berufe: ["MT", "IM", "ZM"],
+    id: "nothalt", titel: "Warum NOT-HALT ein Öffner ist", icon: "🛑", kat: "steuerung", datum: "2026-12-04", video: "", ap: [1, 2], bild: "img/nothalt.jpg", bereich: "K", berufe: ["IM", "ZM", "MT", "KM", "MB"],
     fragen: [
       { q: "Im NOT-HALT-Kreis fließt im Normalbetrieb ständig Strom, Unterbrechung bedeutet Halt. Wie heißt dieses Prinzip?", a: ["Arbeitsstromprinzip","Ruhestromprinzip","Selbsthaltung"], r: 1,
         e: "Ruhestromprinzip: Der Kreis ist im Betrieb geschlossen. Drücken, Drahtbruch oder Spannungsausfall unterbrechen ihn → sicherer Zustand. Beim Arbeitsstromprinzip fließt erst beim Betätigen Strom." },
@@ -1699,7 +1699,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "planetengetriebe", titel: "Planetengetriebe im Akkuschrauber", icon: "⚙️", kat: "elemente", datum: "2026-12-07", video: "", ap: [2], bild: "img/planetengetriebe.jpg", bereich: "G", berufe: ["IM", "MT", "ZM"],
+    id: "planetengetriebe", titel: "Planetengetriebe im Akkuschrauber", icon: "⚙️", kat: "elemente", datum: "2026-12-07", video: "", ap: [2], bild: "img/planetengetriebe.jpg", bereich: "G", berufe: ["IM", "MT"],
     fragen: [
       { q: "Planetengetriebe, Hohlrad fest, Sonne treibt an (z = 30), Abtrieb am Träger, Hohlrad z = 90. Welche Übersetzung?", a: ["i = 3","i = 4","i = 2"], r: 1,
         e: "i = 1 + z_H / z_S = 1 + 90 / 30 = 4. Wer nur z_H / z_S rechnet, landet bei 3 – die „1 +“ kommt vom mitdrehenden Träger." },
@@ -1716,7 +1716,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "kreuzgelenk", titel: "Kreuzgelenk: warum die Welle ruckelt", icon: "🔗", kat: "elemente", datum: "2026-12-07", video: "", ap: [2], bild: "img/kreuzgelenk.jpg", bereich: "G", berufe: ["IM", "MT", "KM"],
+    id: "kreuzgelenk", titel: "Kreuzgelenk: warum die Welle ruckelt", icon: "🔗", kat: "elemente", datum: "2026-12-07", video: "", ap: [2], bild: "img/kreuzgelenk.jpg", bereich: "G", berufe: ["IM", "MT"],
     fragen: [
       { q: "Ein einzelnes Kreuzgelenk läuft mit β = 25°. Zwischen welchen Werten schwankt n₂/n₁?", a: ["0,906 … 1,103","0,75 … 1,33","0,866 … 1,155"], r: 0,
         e: "cos 25° = 0,906 und 1/cos 25° = 1,103. 0,866 … 1,155 gilt für 30°, 0,75 … 1,33 für zwei 30°-Gelenke falsch montiert." },
@@ -1733,7 +1733,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "zahnradpumpe", titel: "Zahnradpumpe: Öl läuft außen herum", icon: "⚙️", kat: "pneumatik", datum: "2026-12-08", video: "", ap: [2], bild: "img/zahnradpumpe.jpg", bereich: "I", berufe: ["IM", "MT", "KM"],
+    id: "zahnradpumpe", titel: "Zahnradpumpe: Öl läuft außen herum", icon: "⚙️", kat: "pneumatik", datum: "2026-12-08", video: "", ap: [2], bild: "img/zahnradpumpe.jpg", bereich: "I", berufe: ["IM", "MT"],
     fragen: [
       { q: "Welchen Weg nimmt das Öl in einer Außenzahnradpumpe?", a: ["In den Zahnlücken außen an der Gehäusewand entlang","In der Mitte zwischen den Zahnrädern hindurch","Durch Bohrungen in den Zahnradwellen"], r: 0,
         e: "Das Öl wird in den Zahnlücken außen herum zur Druckseite getragen. In der Mitte greifen die Zähne ineinander und dichten ab." },
@@ -1784,7 +1784,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "drehverfahren", titel: "Drehverfahren erkennen (DIN 8589)", icon: "🔩", kat: "fertigung", datum: "2026-12-10", video: "", ap: [1], bild: "img/drehverfahren.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "drehverfahren", titel: "Drehverfahren erkennen (DIN 8589)", icon: "🔩", kat: "fertigung", datum: "2026-12-10", video: "", ap: [1], bild: "img/drehverfahren.jpg", bereich: "C", berufe: ["IM", "ZM", "MT", "KM"],
     fragen: [
       { q: "Was ist beim Drehen die Schnittbewegung?", a: ["Der Vorschub des Werkzeugs", "Die Drehung des Werkstücks", "Die Zustellung auf Schnitttiefe"], r: 1,
         e: "Beim Drehen dreht sich das Werkstück – das ist die Schnittbewegung. Das Werkzeug führt nur Vorschub- und Zustellbewegung aus." },
@@ -1801,7 +1801,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "eckenwinkel", titel: "Eckenwinkel ε & Plattenformen", icon: "🔶", kat: "fertigung", datum: "2026-12-10", video: "", ap: [1, 2], bild: "img/eckenwinkel.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "eckenwinkel", titel: "Eckenwinkel ε & Plattenformen", icon: "🔶", kat: "fertigung", datum: "2026-12-10", video: "", ap: [1, 2], bild: "img/eckenwinkel.jpg", bereich: "C", berufe: ["ZM"],
     fragen: [
       { q: "Was ist der Eckenwinkel ε?", a: ["Winkel zwischen Hauptschneide und Vorschubrichtung", "Winkel zwischen Haupt- und Nebenschneide", "Winkel zwischen Hauptschneide und Bezugsebene"], r: 1,
         e: "ε liegt zwischen Haupt- und Nebenschneide. Hauptschneide ↔ Vorschub = Einstellwinkel κ, Hauptschneide ↔ Bezugsebene = Neigungswinkel λ." },
@@ -1852,7 +1852,7 @@ window.THEMEN = [
     ],
   },
   {
-    id: "neigungswinkel", titel: "Neigungswinkel λ", icon: "↗️", kat: "fertigung", datum: "2026-12-10", video: "", ap: [1, 2], bild: "img/neigungswinkel.jpg", bereich: "C", berufe: ["ZM", "IM"],
+    id: "neigungswinkel", titel: "Neigungswinkel λ", icon: "↗️", kat: "fertigung", datum: "2026-12-10", video: "", ap: [1, 2], bild: "img/neigungswinkel.jpg", bereich: "C", berufe: ["ZM"],
     fragen: [
       { q: "Was ist der Neigungswinkel λ?", a: ["Winkel zwischen Hauptschneide und Bezugsebene", "Winkel zwischen Haupt- und Nebenschneide", "Winkel zwischen Spanfläche und Freifläche"], r: 0,
         e: "λ beschreibt, wie stark die Hauptschneide gegenüber der Bezugsebene geneigt ist." },
