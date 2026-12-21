@@ -2,7 +2,7 @@
 // Thema: id (eindeutig), titel, icon, kat (Kategorie-ID), datum (Video fertig, JJJJ-MM-TT), video (TikTok-Link oder ""),
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: q = Frage, a = 3 Antworten, r = Index der richtigen Antwort (0–2), e = Erklärung.
-window.META = { version: 71, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 72, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -348,8 +348,6 @@ window.THEMEN = [
         e: "i = z₂ / z₁ = 36 / 12 = 3. Das große Rad dreht 3-mal langsamer." },
       { img: "img/q/uebersetzung-1.jpg", q: "Was passiert bei i = 3 mit dem Drehmoment am Abtrieb?", a: ["Es wird durch 3 geteilt", "Es wird etwa mal 3 genommen", "Es bleibt gleich"], r: 1,
         e: "Langsamer heißt stärker: Drehmoment ×3, abzüglich kleiner Verluste." },
-      { q: "Fahrrad am Berg: Wie schaltest du?", a: ["Vorne groß, hinten klein", "Vorne klein, hinten groß", "Egal"], r: 1,
-        e: "Kleines Kettenblatt vorne, großes Ritzel hinten → große Übersetzung ins Langsame, viel Drehmoment am Hinterrad." },
       { q: "Wie berechnest du die Übersetzung aus den Zähnezahlen?", a: ["i = z₂ / z₁ (getriebenes durch treibendes Rad)", "i = z₁ · z₂", "i = z₁ − z₂"], r: 0,
         e: "Beispiel aus dem Video: i = 36 / 12 = 3." },
       { img: "img/q/uebersetzung-4.jpg", q: "Antrieb mit 900 1/min, Übersetzung i = 3. Wie schnell dreht der Abtrieb?", a: ["2.700 1/min", "300 1/min", "900 1/min"], r: 1,
@@ -416,8 +414,6 @@ window.THEMEN = [
         e: "Basische Umhüllungen ziehen Feuchtigkeit – vorher nach Herstellerangabe rücktrocknen, sonst drohen Poren und Risse." },
       { q: "Wofür steht „RR“ auf einer Packung Schweißelektroden?", a: ["Rutil, dick umhüllt", "Rohrleitung", "Rostfrei"], r: 0,
         e: "RR = rutil, dick umhüllt. B steht für basisch, C für Zellulose." },
-      { q: "Welcher Durchmesser gilt als Allrounder?", a: ["2,5 mm", "3,2 mm", "4,0 mm"], r: 1,
-        e: "2,5 mm für dünnes Blech, 3,2 mm als Allrounder, 4 mm für dicke Teile." },
     ],
   },
   {
@@ -440,14 +436,10 @@ window.THEMEN = [
   {
     id: "zerspaner", titel: "Beruf Zerspanungsmechaniker", icon: "🛠️", kat: "beruf", datum: "2026-11-13", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708382254174670113", ap: [], bild: "img/zerspaner.jpg", bereich: "P", berufe: ["ZM"],
     fragen: [
-      { q: "Wie genau arbeitet ein Zerspanungsmechaniker oft?", a: ["Auf 1 mm", "Auf 0,01 mm", "Auf 1 cm"], r: 1,
-        e: "Ein Hundertstel Millimeter – ein Menschenhaar ist rund siebenmal dicker." },
       { q: "Welche Verfahren gehören zum Zerspanen?", a: ["Schweißen, Löten, Kleben", "Drehen, Fräsen, Bohren", "Gießen, Schmieden, Walzen"], r: 1,
         e: "Zerspanen heißt: Material wird als Späne abgetragen – beim Drehen, Fräsen, Bohren (und Schleifen)." },
       { q: "Was passiert mit einem Teil, dessen Maß außerhalb der Toleranz liegt?", a: ["Es geht trotzdem raus", "Es ist Ausschuss (Schrott)", "Man schleift Farbe drauf"], r: 1,
         e: "Passt das Maß nicht, ist das Teil Schrott. Darum wird am Ende nachgemessen, z. B. mit der Bügelmessschraube." },
-      { q: "Wie lange dauert die Ausbildung zum Zerspanungsmechaniker?", a: ["2 Jahre", "3,5 Jahre", "5 Jahre"], r: 1,
-        e: "Dreieinhalb Jahre. Meist an CNC-Maschinen, die der Zerspaner selbst programmiert." },
       { q: "Womit prüft der Zerspaner einen Durchmesser von 25,00 mm?", a: ["Mit der Bügelmessschraube", "Mit dem Zollstock", "Nach Augenmaß"], r: 0,
         e: "Die Bügelmessschraube misst auf 0,01 mm genau – genau was die Toleranz verlangt." },
       { q: "Was bedeutet der CNC-Befehl G01?", a: ["Eilgang ohne Bearbeitung", "Geradlinige Bewegung im Arbeitsvorschub", "Programmende"], r: 1,
@@ -457,14 +449,8 @@ window.THEMEN = [
   {
     id: "industriemechaniker", titel: "Beruf Industriemechaniker", icon: "👷", kat: "beruf", datum: "2026-11-12", video: "https://www.tiktok.com/@dietechnikerwelt/video/7707209154464664865", ap: [], bild: "img/industriemechaniker.jpg", bereich: "P", berufe: ["IM"],
     fragen: [
-      { q: "Warum ist der Industriemechaniker gefragt, wenn eine Anlage steht?", a: ["Weil jede Minute Stillstand Geld kostet", "Weil er die Anlage verkauft", "Weil er Software schreibt"], r: 0,
-        e: "Stillstand kostet Produktion und Geld – Instandhaltung und schnelle Fehlersuche sind sein Kerngeschäft." },
       { q: "Was gehört zur Instandhaltung?", a: ["Nur Reparieren", "Wartung, Inspektion und Instandsetzung", "Nur Ölwechsel"], r: 1,
         e: "Instandhaltung umfasst Wartung, Inspektion, Instandsetzung (und Verbesserung) – nicht erst reparieren, wenn's kaputt ist." },
-      { q: "Welche Aufgaben hat ein Industriemechaniker?", a: ["Montieren, warten, Fehler finden, in Betrieb nehmen", "Nur Büroarbeit", "Nur Schweißen"], r: 0,
-        e: "Er baut Anlagen auf, hält sie in Schuss, findet Fehler und nimmt sie wieder in Betrieb." },
-      { q: "Wie lange dauert die Ausbildung zum Industriemechaniker?", a: ["2 Jahre", "3,5 Jahre", "5 Jahre"], r: 1,
-        e: "Dreieinhalb Jahre, mit Abschlussprüfung Teil 1 und Teil 2." },
       { q: "Was bedeutet „Inspektion“ in der Instandhaltung?", a: ["Den Ist-Zustand prüfen und beurteilen", "Defekte Teile austauschen", "Die Anlage verschrotten"], r: 0,
         e: "Inspektion = Zustand feststellen. Wartung erhält den Soll-Zustand, Instandsetzung stellt ihn wieder her." },
     ],
@@ -504,14 +490,10 @@ window.THEMEN = [
   {
     id: "mechatroniker", titel: "Beruf Mechatroniker", icon: "🤖", kat: "beruf", datum: "2026-11-14", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708067792372747552", ap: [], bild: "img/mechatroniker.jpg", bereich: "P", berufe: ["MT"],
     fragen: [
-      { q: "Was vereint der Mechatroniker?", a: ["Mechanik und Elektrik (plus Steuerung)", "Nur Holz- und Metallbau", "Nur Programmieren"], r: 0,
-        e: "Halb Mechaniker, halb Elektriker: Er baut Anlagen auf, verdrahtet Sensoren und programmiert die Steuerung." },
       { q: "Wofür steht die Abkürzung SPS?", a: ["Spannungs-Prüf-System", "Speicherprogrammierbare Steuerung", "Sensor-Pneumatik-Schalter"], r: 1,
         e: "Die SPS (speicherprogrammierbare Steuerung) steuert die Anlage – z. B. „wenn Sensor B1 Signal hat, läuft Band M1“." },
       { q: "Das Band steht, der Sensor gibt kein Signal. Was ist der richtige erste Schritt?", a: ["Sofort das Programm löschen", "Messen, ob am Sensor Spannung/Signal anliegt", "Den Motor tauschen"], r: 1,
         e: "Erst messen, dann tauschen: Fehlt das Signal, wird der Sensor ersetzt – und das Band läuft wieder." },
-      { q: "Wie lange dauert die Ausbildung zum Mechatroniker?", a: ["2 Jahre", "3,5 Jahre", "4,5 Jahre"], r: 1,
-        e: "Dreieinhalb Jahre. Im ersten Jahr gibt es je nach Tarif rund 1.100 € brutto im Monat." },
       { q: "Was macht eine Lichtschranke am Förderband?", a: ["Sie erkennt Teile und meldet das an die Steuerung", "Sie treibt das Band an", "Sie misst die Temperatur"], r: 0,
         e: "Unterbricht ein Teil den Lichtstrahl, gibt der Sensor ein Signal an die SPS." },
       { q: "Welche Spannung liegt an typischen Industriesensoren an?", a: ["230 V Wechselspannung", "24 V Gleichspannung", "5.000 V"], r: 1,
@@ -1100,14 +1082,10 @@ window.THEMEN = [
   {
     id: "starship", titel: "Starship: Edelstahl & Tieftemperatur", icon: "🚀", kat: "werkstoffe", datum: "2026-11-19", video: "", ap: [1, 2], bild: "img/starship.jpg", bereich: "B", berufe: ["IM", "ZM", "KM", "MB"],
     fragen: [
-      { q: "Warum ist die Hülle von Starship aus Edelstahl statt Kohlefaser?", a: ["Edelstahl ist leichter","Edelstahl ist pro Kilogramm steifer","Edelstahl ist billiger, hitzefester und bleibt bei Kälte zäh"], r: 2,
-        e: "Stahl ist schwerer und pro Kilo weniger steif als CFK. Vorteile: Kosten, hoher Schmelzpunkt, Zähigkeit bei Tieftemperatur (Gründe laut Musk 2019)." },
       { q: "Welcher Stahl eignet sich für einen Tank mit flüssigem Sauerstoff (−183 °C)?", a: ["Baustahl S235JR","Austenitischer CrNi-Stahl, z. B. 1.4301","Vergütungsstahl 42CrMo4"], r: 1,
         e: "Ferritische/vergütete Stähle verspröden bei tiefen Temperaturen. Austenitische CrNi-Stähle bleiben zäh." },
       { q: "Warum zeigt Austenit keinen Steilabfall der Kerbschlagarbeit bei Kälte?", a: ["Er hat ein kubisch-raumzentriertes (krz) Gitter","Er hat ein kubisch-flächenzentriertes (kfz) Gitter","Er enthält keinen Kohlenstoff"], r: 1,
         e: "Kfz-Metalle (Austenit, Aluminium, Kupfer) haben keine Übergangstemperatur zum Sprödbruch – krz-Stahl (Ferrit) schon." },
-      { q: "Ein Raptor-Triebwerk liefert rund 280 t Schub. Welche Kraft ist das (g = 9,81 m/s²)?", a: ["≈ 275 kN","≈ 2,75 MN","≈ 27,5 MN"], r: 1,
-        e: "F = m · g = 280 000 kg · 9,81 m/s² ≈ 2 746 800 N ≈ 2,75 MN." },
       { q: "Gleiches Volumen: Stahl ρ ≈ 7,9 g/cm³, CFK ρ ≈ 1,6 g/cm³. Wie viel schwerer ist das Stahlteil?", a: ["rund 2-mal","rund 5-mal","rund 8-mal"], r: 1,
         e: "m = ρ · V → 7,9 / 1,6 ≈ 4,9 – also rund 5-mal so schwer." },
       { q: "Ab welchem Chromgehalt gilt Stahl als nichtrostend?", a: ["ab 5 %","ab 10,5 %","ab 18 %"], r: 1,
@@ -1127,8 +1105,6 @@ window.THEMEN = [
         e: "Bei gedeckelten/gedichteten Lagern kann das Fett nicht entweichen – übermäßige Eigenerwärmung (Klüber)." },
       { q: "Typische Betriebstemperatur fettgeschmierter Wälzlager?", a: ["etwa 0–20 °C","etwa 35–70 °C","etwa 90–130 °C"], r: 1,
         e: "Klüber nennt 35 bis 70 °C als typischen Bereich. Ein steigender Temperaturtrend ist ein Warnsignal." },
-      { q: "Hochgenauigkeitslager versehentlich überschmiert. Was empfiehlt Schaeffler?", a: ["Lager sofort tauschen","Einlaufzyklus fahren","Öl nachfüllen, um das Fett zu verdünnen"], r: 1,
-        e: "Der Einlaufzyklus stellt das ursprüngliche Reibmoment wieder her (Ringtemperatur dabei begrenzen)." },
     ],
   },
   {
@@ -1212,8 +1188,6 @@ window.THEMEN = [
         e: "Ra ist ein Mittelwert – unterschiedliche Profilformen (z. B. Spitzen vs. Riefen) können denselben Ra ergeben." },
       { q: "Womit misst man Ra und Rz in der Werkstatt typischerweise?", a: ["Messschieber","Tastschnittgerät (Rauheitsmessgerät)","Haarlineal"], r: 1,
         e: "Ein Tastschnittgerät fährt mit einer feinen Tastspitze über die Oberfläche und zeichnet das Profil auf." },
-      { q: "Beispielprofil: Ra 1,01 µm, Rz 5,09 µm. Nach einem Kratzer: Ra 1,12 µm, Rz 6,87 µm. Um wie viel Prozent steigen Ra und Rz etwa?", a: ["Ra +11 %, Rz +35 %","Ra +35 %, Rz +11 %","Beide +11 %"], r: 0,
-        e: "Ra: 1,12/1,01 ≈ 1,11 → +11 %. Rz: 6,87/5,09 ≈ 1,35 → +35 %. Rz reagiert stärker auf den Ausreißer." },
     ],
   },
   {
@@ -1627,8 +1601,6 @@ window.THEMEN = [
 {
     id: "axiallager", titel: "Axial-Rillenkugellager: schräg eingebaut?", icon: "🧭", kat: "elemente", datum: "2026-12-01", video: "", ap: [2], bild: "img/axiallager.jpg", bereich: "G", berufe: ["IM", "MT", "ZM", "KM"],
     fragen: [
-      { q: "In einer 3D-Schnittzeichnung wirken die Scheiben eines Axial-Rillenkugellagers schräg. Woran liegt das?", a: ["Axiallager werden um einige Grad geneigt eingebaut, damit die Kugeln besser abrollen","Kreisrunde Scheiben erscheinen schräg von oben als Ellipse – eingebaut ist das Lager rechtwinklig zur Welle","Die Gehäusescheibe ist kegelig, damit sie Radialkräfte aufnehmen kann"], r: 1,
-        e: "Reine Perspektive: Ein Kreis von schräg oben wird zur Ellipse. In Wirklichkeit sitzt ein Axial-Rillenkugellager immer genau rechtwinklig (90°) zur Wellenachse." },
       { q: "Welche Scheibe eines einseitig wirkenden Axial-Rillenkugellagers hat die größere Bohrung (Luft zur Welle)?", a: ["Die Gehäusescheibe","Die Wellenscheibe","Beide gleich – das Spiel liegt nur am Außendurchmesser"], r: 0,
         e: "Die Wellenscheibe sitzt fest auf der Welle und dreht mit. Die Gehäusescheibe stützt sich im Gehäuse ab und hat eine größere Bohrung, damit sie nicht an der drehenden Welle schleift." },
       { q: "Eine Welle ist axial mit einem Axial-Rillenkugellager abgestützt. Warum braucht sie trotzdem ein zusätzliches Radiallager?", a: ["Das Axiallager darf nur im Stillstand belastet werden","Das Radiallager verhindert, dass die Kugeln aus dem Käfig fallen","Das Axial-Rillenkugellager nimmt nur Axialkräfte auf, keine Radialkräfte"], r: 2,
@@ -1998,14 +1970,8 @@ window.THEMEN = [
     fragen: [
       { q: "Eine Bramme ist 8 m lang und 240 mm dick. Sie wird auf 3 mm gewalzt, die Breite bleibt gleich. Wie lang wird das Band?", a: ["80 m","640 m","1920 m"], r: 1,
         e: "Das Volumen bleibt gleich: 240 mm : 3 mm = 80-mal dünner, also 80-mal länger. 8 m · 80 = 640 m." },
-      { q: "Was geschah beim Puddelverfahren (1784)?", a: ["Flüssiges Roheisen wurde gerührt, damit der Kohlenstoff verbrennt","Schrott wurde mit einem Lichtbogen geschmolzen","Luft wurde durch den Boden in die Schmelze geblasen"], r: 0,
-        e: "Arbeiter rührten das flüssige Roheisen mit Stangen. Der Sauerstoff verbrannte den Kohlenstoff, das Eisen wurde schmiedbar. Luft durch den Boden ist das Bessemer-Verfahren." },
       { q: "Der Strang verlässt beim Strangguss die Kokille. In welchem Zustand ist er?", a: ["Komplett durcherstarrt","Innen fest, außen flüssig","Außen eine feste Schale, innen noch flüssig"], r: 2,
         e: "Die wassergekühlte Kupferkokille lässt zuerst die Außenschale erstarren. Der Kern wird erst durch die weitere Kühlung fest." },
-      { q: "Ein Elektrolichtbogenofen braucht grob 400 kWh je Tonne Stahl. Wie viel Strom sind das für 150 t?", a: ["6 MWh","60 MWh","600 MWh"], r: 1,
-        e: "400 kWh/t · 150 t = 60 000 kWh = 60 MWh." },
-      { q: "Was entsteht statt CO₂, wenn Wasserstoff den Sauerstoff aus dem Eisenerz holt?", a: ["Wasser(dampf)","Kohlenmonoxid","Schlacke"], r: 0,
-        e: "Fe₂O₃ + 3 H₂ → 2 Fe + 3 H₂O. Das Eisen bleibt dabei fest und heißt Eisenschwamm." },
       { q: "Warum lässt sich Roheisen aus dem Hochofen nicht schmieden?", a: ["Es enthält zu wenig Kohlenstoff", "Es enthält rund 4 % Kohlenstoff und ist dadurch spröde", "Es enthält zu viel Sauerstoff"], r: 1,
         e: "Der hohe Kohlenstoffgehalt (rund 4 %) macht Roheisen spröde. Erst durch Absenken des Kohlenstoffs entsteht schmiedbarer Stahl." },
       { q: "Was passiert im Konverter chemisch mit dem Kohlenstoff?", a: ["Er wird durch Sauerstoff oxidiert und entweicht als Gas", "Er sinkt als Schlacke auf den Boden", "Er wird durch Kohlenmonoxid reduziert"], r: 0,
@@ -2016,10 +1982,6 @@ window.THEMEN = [
         e: "200 t · 0,042 = 8,4 t. (0,84 t = Kommafehler.)" },
       { q: "Aus 100 t Roheisen (4 % C) entsteht Stahl mit 0,2 % C, vereinfacht ohne Schrott. Wie viel Kohlenstoff muss etwa verbrennen?", a: ["≈ 0,2 t", "≈ 3,8 t", "≈ 4,2 t"], r: 1,
         e: "Vorher 4 t, im Stahl bleiben ≈ 96 t · 0,002 ≈ 0,19 t. Es verbrennen also ≈ 3,8 t." },
-      { q: "Was unterscheidet das LD-Verfahren (Linz, 1952) vom Bessemer-Verfahren (1856)?", a: ["LD bläst Luft von unten, Bessemer Sauerstoff von oben", "LD schmilzt nur Schrott mit Strom", "LD bläst reinen Sauerstoff mit einer Lanze von oben, Bessemer Luft durch den Boden"], r: 2,
-        e: "Bessemer: Luft von unten durch die Schmelze. LD: reiner Sauerstoff aus einer wassergekühlten Lanze von oben, Blasdauer etwa 10–20 min." },
-      { q: "Warum musste die Luppe aus dem Rennofen noch ausgeschmiedet werden?", a: ["Um Kohlenstoff einzubringen", "Um die eingeschlossene Schlacke herauszutreiben", "Um sie zu schmelzen"], r: 1,
-        e: "Im Rennofen wurde das Eisen nicht flüssig. Es blieb ein poröser Klumpen mit Schlacke, die der Schmied heraushämmerte." },
     ] },
   {
     id: "nahtvorbereitung", titel: "Nahtvorbereitung: I-, V-, X-Naht", icon: "🔥", kat: "fuegen", datum: "2026-12-15", video: "", ap: [1, 2], bild: "img/nahtvorbereitung.jpg", bereich: "F", berufe: ["KM", "MB", "IM"],
