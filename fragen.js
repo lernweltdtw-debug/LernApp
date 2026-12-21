@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 89, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 90, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Regeldifferenz", f: "e = w − x", n: "w 850 °C, x 838 °C → e = 12 K (positiv: Ist zu niedrig)", thema: "regelkreis" },
     { t: "Abschaltbedingung TN-System", f: "Zs ≤ U₀ / Ia", n: "B16: Ia = 5 · 16 A = 80 A → Zs ≤ 230 V / 80 A ≈ 2,88 Ω", thema: "leitungsschutz" },
     { t: "Spannungsfall Wechselstrom", f: "ΔU = 2 · l · I · cos φ / (κ · A)", n: "Cu κ = 56 m/(Ω·mm²) · 25 m, 16 A, 1,5 mm² → 9,52 V", thema: "spannungsfall" },
     { t: "Spannungsfall Drehstrom", f: "ΔU = √3 · l · I · cos φ / (κ · A)", n: "40 m, 20 A, cos φ 0,85, 4 mm² → 5,26 V", thema: "spannungsfall" },
@@ -109,6 +110,9 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Regelung", e: "Regelgröße x wird gemessen, mit der Führungsgröße w verglichen und über die Stellgröße y angeglichen – geschlossener Wirkungsablauf.", thema: "regelkreis" },
+    { w: "Störgröße z", e: "Äußere Einwirkung, die die Regelgröße ungewollt verändert (z. B. offene Ofentür, kaltes Werkstück).", thema: "regelkreis" },
+    { w: "Bleibende Regelabweichung", e: "Restabweichung beim reinen P-Regler an Strecken mit Ausgleich; ein I-Anteil (PI-Regler) regelt sie aus.", thema: "regelkreis" },
     { w: "RCD (FI-Schutzschalter)", e: "Fehlerstrom-Schutzeinrichtung: vergleicht die Ströme aller aktiven Leiter und schaltet bei Differenzstrom (z. B. 30 mA) ab.", thema: "rcd" },
     { w: "PEN-Leiter", e: "Leiter mit gleichzeitiger Funktion von Schutzleiter (PE) und Neutralleiter (N) im TN-C-System.", thema: "netzsysteme" },
     { w: "Schleifenimpedanz Zs", e: "Widerstand der Fehlerschleife (Außenleiter bis Fehlerstelle und über PE zurück). Bestimmt, wie hoch der Kurzschlussstrom wird.", thema: "leitungsschutz" },
@@ -2248,5 +2252,20 @@ window.THEMEN = [
         e: "So spürt man Klemmstellen durch Fluchtungsfehler, bevor der Antrieb sie überdeckt oder Schäden entstehen." },
       { k: "n6", q: "Warum wird bei einer Baugruppe das Setzen der Schrauben nach dem Probelauf kontrolliert?", a: ["Setzen vergrößert den Schraubenkopf","Setzen erhöht die Festigkeitsklasse","Setzen verhindert jedes Lösen","Setzen verringert die Vorspannkraft","Setzen verlängert das Gewinde"], r: 3,
         e: "Rauheitsspitzen in den Trennfugen werden eingeebnet. Dadurch geht ein Teil der Klemmkraft verloren." },
+    ] },
+  { id: "regelkreis", titel: "Steuern vs. Regeln: der Regelkreis", icon: "🔁", kat: "steuerung", datum: "2026-12-21", video: "", ap: [2], bild: "img/regelkreis.jpg", bereich: "K", berufe: ["MT","EB","IM"],
+    fragen: [
+      { k: 0, q: "Woran erkennt man eine Regelung im Unterschied zu einer Steuerung?", a: ["Sie arbeitet immer mit einer SPS","Sie schaltet nur zwischen EIN und AUS","Die Regelgröße wird gemessen und auf den Vergleich zurückgeführt","Sie braucht keinen Sollwert","Sie verwendet stets ein Stellglied mit Stufenschalter"], r: 2,
+        e: "Regeln: messen, vergleichen, stellen – geschlossener Wirkungsablauf. Eine Steuerung gibt die Stellgröße fest vor, ohne Rückmeldung (offener Wirkungsablauf)." },
+      { k: 1, q: "Ein Härteofen hat den Sollwert 850 °C. Der Regler zeigt die Regeldifferenz e = −6 K. Welcher Istwert liegt vor?", a: ["844 °C","−6 °C","850 °C","856 °C","806 °C"], r: 3,
+        e: "e = w − x → x = w − e = 850 °C − (−6 K) = 856 °C. Negative Regeldifferenz heißt: Istwert über dem Sollwert." },
+      { k: 2, q: "Welche Größe ist im Ofen-Regelkreis die Stellgröße y?", a: ["Die Ofentemperatur","Die Heizleistung","Der eingestellte Sollwert","Das Öffnen der Tür","Die Spannung am Netzanschluss"], r: 1,
+        e: "Der Regler verstellt die Heizleistung (y). Die Ofentemperatur ist die Regelgröße x, der Sollwert die Führungsgröße w, die offene Tür eine Störgröße z." },
+      { k: 3, q: "Welches Ereignis wirkt im Ofen-Regelkreis als Störgröße z?", a: ["Der Bediener stellt 850 °C ein","Das Thermoelement misst 838 °C","Ein kaltes Werkstück wird eingelegt","Der Regler erhöht die Heizleistung","Das Display zeigt die Regeldifferenz"], r: 2,
+        e: "Störgrößen wirken von außen auf die Regelstrecke und verändern ungewollt die Regelgröße – hier kühlt das kalte Teil den Ofen ab." },
+      { k: 4, q: "Ein Zweipunktregler schaltet bei 855 °C aus und bei 845 °C ein. Was passiert, wenn man die Schaltdifferenz auf 2 K verkleinert?", a: ["Die Temperatur bleibt exakt konstant","Der Ofen heizt nicht mehr","Die Heizung schaltet seltener und länger","Engeres Temperaturband, mehr Schaltspiele","Die bleibende Regelabweichung steigt"], r: 3,
+        e: "Kleine Schaltdifferenz = engeres Temperaturband, aber mehr Schaltspiele (Verschleiß am Schütz). Konstant bleibt die Temperatur beim Zweipunktregler nie." },
+      { k: 5, q: "Ein Ofen mit reinem P-Regler bleibt dauerhaft bei 838 °C statt 850 °C. Was hilft?", a: ["Thermoelement tiefer einbauen","Den Sollwert auf 838 °C senken","Einen I-Anteil ergänzen (PI-Regler)","Die Tür öfter öffnen","Auf eine Steuerung umbauen"], r: 2,
+        e: "Der P-Regler braucht eine Regeldifferenz, um überhaupt Heizleistung auszugeben – es bleibt eine Regelabweichung. Der I-Anteil summiert sie auf und regelt sie aus." },
     ] },
 ];
