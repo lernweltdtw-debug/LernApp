@@ -64,6 +64,8 @@ window.Online = (function () {
     onChange: (f) => listeners.push(f),
     get user() { return user; }, get profile() { return profile; },
     get isPro() { return !!(profile && profile.is_pro); },
+    // KI-Lernhilfe (Edge Function "ki"); wirft Error mit deutscher Meldung
+    async ki(body) { if (!sb) throw new Error("KI ist noch nicht eingerichtet."); if (!user) throw new Error("Bitte melde dich an, um die KI zu nutzen."); const { data, error } = await sb.functions.invoke("ki", { body }); if (error) { let m = "KI nicht erreichbar."; try { const j = await error.context.json(); m = j.error || m; } catch (e) {} throw new Error(m); } return data; },
     checkoutUrl: () => (C.proCheckoutUrl ? C.proCheckoutUrl + (user ? (C.proCheckoutUrl.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email || "") : "") : ""),
   };
 })();

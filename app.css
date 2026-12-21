@@ -348,3 +348,53 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 .tfBtns .xpPop { display: none; }
 .brand { min-width: 0; flex: 1; } .brand > span { min-width: 0; } .bSwitch { max-width: 100%; display: block; }
 .topStats { flex: none; } .chip { white-space: nowrap; }
+
+/* ================= Lernzettel / KI-Lernhilfe (v79) ================= */
+.scanRow .newTag { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #04140f; background: var(--acc); border-radius: 6px; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+.kiHero { padding-top: 6px; } .kiHero h2 { font: 700 30px/1.12 "Inter"; margin: 8px 0 10px; letter-spacing: -.02em; } .kiHero h2 em { font-style: normal; color: var(--acc); }
+.kiHero > p { color: var(--mut); font-size: 14.5px; line-height: 1.5; margin: 0 0 18px; }
+.scanDrop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 16px; border-radius: 20px; cursor: pointer; text-align: center;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 16%, var(--card)), var(--card)); border: 1.5px dashed color-mix(in srgb, var(--acc) 60%, transparent); }
+.scanDrop b { font-size: 18px; } .scanDrop small { color: var(--mut); font-size: 13px; }
+.scIc { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #04140f; margin-bottom: 4px; box-shadow: 0 8px 24px color-mix(in srgb, var(--acc) 35%, transparent); }
+.scIc svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.kiHero .two { margin-top: 10px; } .kiHero .two .btn { margin: 0; display: grid; place-items: center; cursor: pointer; }
+.feat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 4px; }
+.feat > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 3px; }
+.feat b { font-size: 14px; } .feat small { color: var(--mut); font-size: 12px; line-height: 1.35; }
+.fI { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); margin-bottom: 4px; }
+.fI svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scBusy { text-align: center; padding-top: 18px; } .scBusy .bar { margin-top: 14px; }
+.scPrev { position: relative; margin: 0 auto 16px; max-width: 260px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line2); } .scPrev img { display: block; width: 100%; max-height: 340px; object-fit: cover; }
+.scanLine { position: absolute; left: 0; right: 0; height: 3px; background: var(--acc); box-shadow: 0 0 18px 4px color-mix(in srgb, var(--acc) 70%, transparent); animation: scanY 1.8s ease-in-out infinite alternate; }
+@keyframes scanY { from { top: 4%; } to { top: 94%; } }
+.scHead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; } .scHead .pageT { margin: 0; font-size: 22px; line-height: 1.2; } .scHead .kicker { display: block; margin-bottom: 2px; }
+.scTabs { display: flex; gap: 6px; overflow-x: auto; margin: 4px -16px 14px; padding: 0 16px 2px; scrollbar-width: none; } .scTabs::-webkit-scrollbar { display: none; }
+.scTabs button { flex: none; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line2); background: var(--card); color: var(--mut); font: 600 13.5px "Inter"; }
+.scTabs button.on { background: var(--tx); color: var(--bg); border-color: var(--tx); }
+.sol .solN { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); margin-bottom: 4px; } .sol > b { display: block; font-size: 15.5px; line-height: 1.4; }
+.steps { margin: 10px 0 6px; padding-left: 0; list-style: none; counter-reset: st; } .steps li { counter-increment: st; position: relative; padding: 0 0 10px 34px; font-size: 14.5px; line-height: 1.5; }
+.steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--card2); color: var(--acc); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 11.5px; top: 26px; bottom: 2px; width: 1px; background: var(--line2); }
+.sum ul { margin: 0; padding-left: 18px; } .sum li { margin: 4px 0 8px; line-height: 1.5; font-size: 15px; } .sum li::marker { color: var(--acc); }
+.flip { width: 100%; min-height: 230px; border-radius: 20px; border: 1px solid var(--line2); background: var(--card); color: var(--tx); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 20px; text-align: center; cursor: pointer; animation: fcIn .25s ease; }
+.flip b { font-size: 19px; line-height: 1.4; } .flip.on { background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 14%, var(--card)), var(--card)); border-color: color-mix(in srgb, var(--acc) 50%, transparent); } .flip.on b { font-size: 16px; font-weight: 500; }
+.fcS { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); } .flip small { color: var(--mut); }
+@keyframes fcIn { from { transform: rotateY(25deg); opacity: .4; } }
+.fcNav { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 12px 0 6px; color: var(--mut); font-size: 14px; } .fcNav .iconBtn { font-size: 22px; }
+.chat { display: flex; flex-direction: column; gap: 8px; min-height: 120px; margin-bottom: 10px; }
+.msg { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.5; } .msg.user { align-self: flex-end; background: var(--acc); color: #04140f; border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.dots { display: flex; gap: 4px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--mut); animation: dot 1s infinite; } .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 50% { opacity: .25; transform: translateY(-3px); } }
+.chatIn { display: flex; gap: 8px; position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); background: var(--bg); padding: 6px 0; }
+.chatIn input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line2); background: var(--card); color: var(--tx); font: 15px "Inter"; }
+.chatIn .send { background: var(--acc); color: #04140f; border: 0; }
+.zRow { padding: 0; } .zOpen { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; background: none; border: 0; color: inherit; text-align: left; padding: 12px 0 12px 14px; font: inherit; }
+.zDel { background: none; border: 0; color: var(--mut); padding: 12px 14px; } .zDel svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+.raw { margin: 14px 0; color: var(--mut); font-size: 13px; } .raw pre { white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, monospace; background: var(--card); padding: 12px; border-radius: 12px; max-height: 260px; overflow: auto; }
+#scTx { width: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--line2); background: var(--bg2); color: var(--tx); font: 14.5px/1.5 "Inter"; padding: 12px; margin: 6px 0 4px; resize: vertical; }
+#v-scan #scSave { margin-top: 14px; }
+.simQ { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px; padding: 9px 12px; border-radius: 10px; background: var(--card2); font-size: 14px; line-height: 1.45; }
+.simQ i { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
+#v-scan .item .go { font-size: 13.5px; white-space: nowrap; }

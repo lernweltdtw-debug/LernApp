@@ -114,7 +114,7 @@
   }
 
   // ---------------- Navigation ----------------
-  const VIEWS = ["start", "home", "learn", "exam", "rank", "me", "quiz", "result"];
+  const VIEWS = ["start", "home", "learn", "exam", "rank", "me", "quiz", "result", "scan"];
   let cur = "home";
   function show(v) {
     VIEWS.forEach((x) => $("v-" + x).classList.toggle("hidden", x !== v)); cur = v;
@@ -122,7 +122,7 @@
     const full = v === "quiz" || v === "start"; $("tabs").classList.toggle("hidden", full); document.querySelector(".top").classList.toggle("hidden", full);
     window.scrollTo(0, 0);
   }
-  function go(v) { stopTimer(); ({ home: renderHome, learn: renderLearn, exam: renderExam, rank: renderRank, me: renderMe }[v] || renderHome)(); show(v); }
+  function go(v) { stopTimer(); ({ scan: renderScan, home: renderHome, learn: renderLearn, exam: renderExam, rank: renderRank, me: renderMe }[v] || renderHome)(); show(v); }
   document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => go(b.dataset.v)));
   $("brandBtn").onclick = () => go("home");
   $("tBeruf").onclick = (e) => { e.stopPropagation(); berufSheet(); };
@@ -133,6 +133,7 @@
     fx: '<svg viewBox="0 0 24 24"><path d="M4 18c2 0 3-1 3.5-3l2-8C10 5 11 4 13 4M6 10h6M14 9l6 8M20 9l-6 8"/></svg>', redo: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>',
     lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', sword: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-3-3L17 7M4 14l6 6M3 21l3-3"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
+    cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>',
   };
   let ringN = 0; const ring = (pct, size, stroke, col, inner) => { const r = (size - stroke) / 2, c = 2 * Math.PI * r, gid = "g" + ++ringN; return `<div class="rw" style="width:${size}px;height:${size}px"><svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="rb"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" stroke="${col || "url(#" + gid + ")"}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.max(0, Math.min(1, pct / 100)))}" transform="rotate(-90 ${size / 2} ${size / 2})" class="rf"/><defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="#40d6be"/><stop offset="1" stop-color="#2bb3ff"/></linearGradient></defs></svg>${inner ? `<div class="ringIn">${inner}</div>` : ""}</div>`; };
   const bar = (pct, cls) => `<div class="bar ${cls || ""}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
@@ -164,6 +165,7 @@
       <div class="card ready">${S.focus !== 2 ? apRow(1, r1, n1) : ""}${S.focus !== 1 ? apRow(2, r2, n2) : ""}</div>
       <h3 class="sec">${tried.length ? "Deine schwächsten Bereiche" : "Empfohlen zum Start"}</h3>
       <div class="list">${next.map((g) => `<button class="item" data-ber="${g.k}">${badge(g.k)}<span class="tx"><b>${BER[g.k]}</b><small>${g.it.length} Fragen · ${g.m}% sicher</small></span><span class="go">›</span></button>`).join("")}</div>
+      <button class="item scanRow" id="hScan"><span class="mi" style="--c:#40d6be">${ICON.cam}</span><span class="tx"><b>Lernzettel scannen <em class="newTag">Neu</em></b><small>Foto machen – Lösungen und eigene Fragen bekommen</small></span><span class="go">›</span></button>
       <h3 class="sec">Trainingsmodi</h3>
       <div class="modes">
         ${tile("mix", ICON.mix, "Mix", "4 Fragetypen", "#2bb3ff")}
@@ -183,9 +185,164 @@
     $("v-home").querySelectorAll(".mode").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
     $("v-home").querySelectorAll(".apRow").forEach((b) => (b.onclick = () => go("exam")));
     $("v-home").querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.topic })));
-    $("hDuel").onclick = duelSheet; const hp = $("hPro"); if (hp) hp.onclick = (e) => { e.preventDefault(); proSheet(); };
+    $("hDuel").onclick = duelSheet; $("hScan").onclick = () => go("scan"); const hp = $("hPro"); if (hp) hp.onclick = (e) => { e.preventDefault(); proSheet(); };
   }
   function tile(m, ic, t, s, col, extra, pro) { const locked = pro && !isPro(); return `<button class="mode${locked ? " locked" : ""}" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b><small>${s}</small>${locked ? proTag() : ""}</button>`; }
+
+  // ---------------- LERNZETTEL-SCANNER (v79) ----------------
+  // Texterkennung läuft komplett auf dem Gerät (Tesseract.js, Apache-2.0). Kein Foto verlässt das Handy.
+  const STOP = new Set("aber alle allem allen aller alles also auch auf aus bei beim bis dann das dass dem den denen der des die dies diese diesem diesen dieser dieses doch durch ein eine einem einen einer eines etwa für gegen hat hatte hier ihre ihren ist jede jeder jedes kann kein keine können man mehr mit muss nach nicht noch nur oder ohne sehr sein seine sich sie sind soll sollen sowie über und unter vom von vor wann was weil welche welcher welches wenn werden wie wird wir wo zum zur zwei drei bzw usw etc sowie damit dabei dafür werden wurde wurden haben aufgabe aufgaben antwort frage fragen nenne nennen erkläre erklären beschreibe beschreiben".split(" "));
+  const fold = (s) => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+  const stem = (w) => { w = fold(w); for (const x of ["ungen", "ung", "heit", "keit", "ern", "en", "er", "es", "e", "n", "s"]) if (w.length > x.length + 4 && w.endsWith(x)) return w.slice(0, -x.length); return w; };
+  const toks = (s) => (fold(s).match(/[a-z0-9]{4,}/g) || []).filter((w) => !STOP.has(w) && !/^\d+$/.test(w)).map(stem);
+  let IDX = null;
+  function scanIndex() {
+    if (IDX) return IDX;
+    const docs = TA.map((t) => { const words = [...toks(t.titel), ...toks(t.titel), ...toks(t.titel)]; t.fragen.forEach((f) => words.push(...toks(f.q), ...toks(f.a[f.r]), ...toks(f.e))); WA.begriffe.filter((b) => b.thema === t.id).forEach((b) => words.push(...toks(b.w), ...toks(b.w), ...toks(b.e))); const tf = {}; words.forEach((w) => (tf[w] = (tf[w] || 0) + 1)); return { t, tf, n: words.length }; });
+    const df = {}; docs.forEach((d) => Object.keys(d.tf).forEach((w) => (df[w] = (df[w] || 0) + 1)));
+    const idf = (w) => Math.log((docs.length + 1) / ((df[w] || 0) + 0.5));
+    const qs = []; TA.forEach((t) => t.fragen.forEach((f, i) => qs.push({ t, i, f, set: new Set(toks(f.q + " " + f.a[f.r])) })));
+    return (IDX = { docs, idf, qs, df });
+  }
+  function analyze(text) {
+    const X = scanIndex(), nt = toks(text), uniq = [...new Set(nt)];
+    const topics = X.docs.map((d) => { let s = 0; const hit = []; uniq.forEach((w) => { if (d.tf[w]) { s += X.idf(w) * Math.min(3, 1 + Math.log(d.tf[w])); hit.push(w); } }); return { t: d.t, s: s / Math.sqrt(10 + uniq.length), hit: hit.length, mine: !S.beruf || (d.t.berufe || []).includes(S.beruf) }; })
+      .filter((x) => x.hit >= 2 && x.s > 1.2).sort((a, b) => b.s + (b.mine ? 0.4 : 0) - (a.s + (a.mine ? 0.4 : 0))).slice(0, 5);
+    const lines = text.split(/\n+/).map((l) => l.trim()).filter((l) => l.length > 8);
+    const tasks = lines.filter((l) => /\?\s*$/.test(l) || /^(\d+[.)]|[a-h]\)|aufgabe)/i.test(l)).slice(0, 8).map((l) => {
+      const set = new Set(toks(l)); if (set.size < 2) return { l };
+      let best = null, bs = 0; X.qs.forEach((q) => { let s = 0, n = 0; set.forEach((w) => { if (q.set.has(w)) { s += X.idf(w); n++; } }); const sc = n >= 2 ? s / (Math.sqrt(set.size) * Math.sqrt(q.set.size)) : 0; if (sc > bs) { bs = sc; best = q; } });
+      return { l, m: bs > 0.55 ? best : null };
+    });
+    const ft = new Set(nt);
+    const seen = new Set(), terms = WA.begriffe.filter((b) => { const k = toks(b.w); if (!k.length || seen.has(b.w)) return false; const hit = k.every((w) => ft.has(w)) || fold(text).includes(fold(b.w)); if (hit) seen.add(b.w); return hit; }).slice(0, 8);
+    const fseen = new Set(), forms = WA.formeln.filter((f) => { if (fseen.has(f.f)) return false; const k = toks(f.t); const hit = k.length && k.filter((w) => ft.has(w)).length >= Math.max(1, Math.ceil(k.length * 0.6)); if (hit) fseen.add(f.f); return hit; }).slice(0, 5);
+    return { topics, tasks, terms, forms, qs: makeQs(text) };
+  }
+  // Eigene Fragen aus dem Zettel: Begriff–Erklärung-Paare + Lückentexte (Zahlen mit Einheit, Fachbegriffe)
+  function makeQs(text) {
+    const out = [], X = scanIndex();
+    const pairs = []; text.split(/\n+/).forEach((l) => { const m = l.trim().match(/^[-•*·]?\s*([A-ZÄÖÜa-zäöüß][\wÄÖÜäöüß\-\/ ]{1,38}?)\s*(?::|=|–|—| - |→|->)\s*(.{6,220})$/); if (m && !/\d\s*$/.test(m[1]) && m[1].split(" ").length <= 4) pairs.push({ w: m[1].trim(), d: m[2].trim().replace(/[;,.]$/, "") }); });
+    const pw = [...new Set(pairs.map((p) => p.w))];
+    if (pw.length >= 3) pairs.slice(0, 8).forEach((p) => { const dis = shuffle(pw.filter((w) => w !== p.w)).slice(0, 2); const o = shuffle([p.w, ...dis]); out.push({ type: "mc", q: `Welcher Begriff passt zu: „${p.d}“?`, opts: o, correct: o.indexOf(p.w), e: `Laut deinem Lernzettel: ${p.w} – ${p.d}.` }); });
+    const flat = text.replace(/-\n(?=[a-zäöü])/g, "").replace(/\n(?![-•*·\d])/g, " ").replace(/\s+/g, " ");
+    const sents = (flat.match(/[^.!?\n]{25,260}[.!?]/g) || []).map((s) => s.trim()).filter((s) => !/\?$/.test(s) && !/^(\d+[.)]|[a-h]\))/.test(s));
+    const UNIT = /(\d+(?:[.,]\d+)?)\s?(mm|cm|dm|km|m|µm|kg|g|t|kN|N\/mm²|Nm|N|MPa|bar|°C|K|%|kV|mV|V|mA|A|kW|W|Hz|1\/min|min|s|h|l|Ω)(?![\wÄÖÜäöü])/;
+    const fmt = (v, dec) => v.toFixed(dec).replace(".", ",");
+    const domain = (w) => { const s = stem(w); return w.length >= 6 && X.df[s] && X.df[s] <= Math.max(3, X.docs.length * 0.06); };
+    const nouns = [...new Set((flat.match(/(?<=\s)[A-ZÄÖÜ][a-zäöüß]{6,}(?:-[A-ZÄÖÜ]?[a-zäöüß]+)?/g) || []))];
+    sents.forEach((s) => {
+      if (out.length >= 14) return;
+      const m = s.match(UNIT);
+      if (m) { const dec = (m[1].split(/[.,]/)[1] || "").length, v = parseFloat(m[1].replace(",", ".")); if (v > 0) { const cand = shuffle([v * 10, v / 10, v * 2, v / 2, v * 1.5]).filter((x) => fmt(x, dec) !== m[1].replace(".", ",") && Number(fmt(x, dec).replace(",", ".")) > 0).slice(0, 2); if (cand.length === 2) { const right = m[1].replace(".", ",") + " " + m[2]; const o = shuffle([right, ...cand.map((x) => fmt(x, dec) + " " + m[2])]); out.push({ type: "mc", q: "Ergänze: „" + s.replace(m[0], "_____") + "“", opts: o, correct: o.indexOf(right), e: "Aus deinem Lernzettel: „" + s + "“" }); return; } } }
+      const ws = (s.match(/[A-ZÄÖÜ][a-zäöüß]{5,}(?:-[A-ZÄÖÜ]?[a-zäöüß]+)?/g) || []).filter((w, k) => k > 0 || !s.startsWith(w) || domain(w));
+      const key = ws.filter(domain).sort((a, b) => b.length - a.length)[0] || ws.filter((w) => w.length >= 8).sort((a, b) => b.length - a.length)[0];
+      if (!key) return;
+      const pool2 = shuffle([...nouns.filter((w) => w !== key && stem(w) !== stem(key) && !s.includes(w)), ...WA.begriffe.map((b) => b.w).filter((w) => /^[A-ZÄÖÜ]/.test(w) && !w.includes(" ") && w !== key)]);
+      const dis = []; for (const w of pool2) { if (dis.length === 2) break; if (!dis.includes(w)) dis.push(w); }
+      if (dis.length < 2) return;
+      const o = shuffle([key, ...dis]); out.push({ type: "mc", q: "Ergänze: „" + s.replace(key, "_____") + "“", opts: o, correct: o.indexOf(key), e: "Aus deinem Lernzettel: „" + s + "“" });
+    });
+    return out.slice(0, 14);
+  }
+  let tessP = null;
+  function tess() {
+    if (tessP) return tessP;
+    tessP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "vendor/tess/tesseract.min.js"; s.onload = res; s.onerror = () => { tessP = null; rej(new Error("Texterkennung konnte nicht geladen werden (offline?).")); }; document.head.appendChild(s); });
+    return tessP;
+  }
+  function prepImg(file, ki) {
+    return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const k = Math.min(1, (ki ? 1600 : 2200) / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); const g = c.getContext("2d"); if (!ki) g.filter = "grayscale(1) contrast(1.35)"; g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c); }; img.onerror = () => rej(new Error("Bild konnte nicht gelesen werden.")); img.src = URL.createObjectURL(file); });
+  }
+  // ---- Datenmodell eines Zettels: { titel, fach, text, zusammenfassung[], aufgaben[{aufgabe,schritte[],ergebnis,app?}], karten[{vorne,hinten}], quiz[{frage,antworten[3],richtig,erklaerung}], hinweis, ki }
+  function localDoc(text) {
+    const R = analyze(text), first = text.split(/\n/).map((l) => l.trim()).find((l) => l.length > 3) || "Lernzettel";
+    return { titel: first.slice(0, 40), fach: R.topics[0] ? BER[R.topics[0].t.bereich] : "", text, ki: false,
+      zusammenfassung: [], hinweis: "Ohne KI: Lösungen kommen nur aus passenden App-Fragen, Fragen werden aus deinen Sätzen gebaut.",
+      aufgaben: R.tasks.map((x) => x.m ? { aufgabe: x.l, aehnlich: x.m.f.q, schritte: [x.m.f.e], ergebnis: x.m.f.a[x.m.f.r], app: x.m.t.titel } : { aufgabe: x.l, schritte: [], ergebnis: "" }),
+      karten: [...R.forms.map((f) => ({ vorne: f.t, hinten: f.f + (f.n ? " – " + f.n : "") })), ...R.terms.map((b) => ({ vorne: b.w, hinten: b.e }))],
+      quiz: R.qs.map((q) => ({ frage: q.q, antworten: q.opts, richtig: q.correct, erklaerung: q.e })), topics: R.topics.map((x) => x.t.id) };
+  }
+  const kiOn = () => ON.enabled;
+  let scan = { step: "start" }, scTab = "loes", card = { i: 0, flip: false };
+  function scanFile(f) {
+    if (kiOn() && !ON.user) return sheet(`<h3>KI-Auswertung</h3><p>Für Lösungswege, Karteikarten und Quiz per KI brauchst du ein kostenloses Konto (${esc(String((window.DTW_CONFIG || {}).kiFree || 3))} KI-Scans pro Tag gratis).</p><button class="btn" id="kLog">Anmelden</button><button class="btn ghost" id="kLoc">Ohne KI auswerten</button>`, () => { $("kLog").onclick = () => { closeSheet(); authSheet(); }; $("kLoc").onclick = () => { closeSheet(); runOCR(f); }; });
+    if (kiOn()) runKI(f); else runOCR(f);
+  }
+  async function runKI(file, text) {
+    scan = { step: "busy", st: "Foto wird vorbereitet…", p: 5 }; renderScan();
+    let tick;
+    try {
+      let img = "";
+      if (file) { const cv = await prepImg(file, true); scan.img = cv.toDataURL("image/jpeg", 0.82); img = scan.img.split(",")[1]; }
+      scan.st = "KI liest deinen Zettel und löst die Aufgaben…"; scan.p = 15; renderScan();
+      tick = setInterval(() => { scan.p = Math.min(94, scan.p + (95 - scan.p) * 0.04); const b = document.querySelector("#v-scan .bar i"); if (b) b.style.width = scan.p + "%"; }, 400);
+      const r = await ON.ki({ mode: "scan", image: img, text: text || "", beruf: berufName(S.beruf) });
+      clearInterval(tick);
+      const d = { ...r.result, ki: true }; d.topics = analyze(d.text || "").topics.map((x) => x.t.id);
+      scan = { step: "doc", doc: d, img: scan.img, used: r.used, limit: r.limit }; scTab = d.aufgaben.length ? "loes" : "sum"; card = { i: 0, flip: false };
+      if (cur === "scan") renderScan();
+    } catch (e) { clearInterval(tick); scan = { step: "start" }; renderScan(); sheet(`<h3>KI-Auswertung nicht möglich</h3><p>${esc(e.message)}</p>${file ? `<button class="btn" id="kLoc">Ohne KI auswerten</button>` : ""}<button class="btn ghost" data-close>Schließen</button>`, () => { if ($("kLoc")) $("kLoc").onclick = () => { closeSheet(); runOCR(file); }; }); }
+  }
+  function renderScan() {
+    const v = $("v-scan"), Z = (S.zettel || []).filter((z) => z.doc);
+    const saved = Z.length ? `<h3 class="sec">Meine Lernzettel</h3><div class="list">${Z.slice().reverse().map((z) => `<div class="item zRow"><button class="zOpen" data-zo="${z.id}"><span class="mi" style="--c:#40d6be">${ICON.doc}</span><span class="tx"><b>${esc(z.doc.titel)}</b><small>${new Date(z.d).toLocaleDateString("de-DE")} · ${z.doc.karten.length} Karten · ${z.doc.quiz.length} Fragen${z.doc.ki ? " · KI" : ""}</small></span></button><button class="zDel" data-zdel="${z.id}" aria-label="Löschen">${ICON.x}</button></div>`).join("")}</div>` : "";
+    if (scan.step === "start") {
+      v.innerHTML = `<div class="kiHero"><span class="kicker">${kiOn() ? "KI-Lernhilfe" : "Lernzettel-Scanner"}</span><h2>Mach ein Foto.<br><em>Wir erklären's dir.</em></h2><p>Lernzettel, Arbeitsblatt oder Aufgabe fotografieren – du bekommst den Lösungsweg Schritt für Schritt, eine Zusammenfassung, Karteikarten und ein Quiz.</p>
+        <label class="scanDrop"><input type="file" accept="image/*" capture="environment" id="scCam" hidden /><span class="scIc">${ICON.cam}</span><b>Foto aufnehmen</b><small>Gerade von oben, gutes Licht, ganze Seite</small></label>
+        <div class="two"><label class="btn ghost"><input type="file" accept="image/*" id="scGal" hidden />Aus Galerie</label><button class="btn ghost" id="scType">Text einfügen</button></div></div>
+        <div class="feat">${[["loes", "Lösungswege", "Schritt für Schritt mit Formel und Einheit"], ["sum", "Zusammenfassung", "Das Wichtigste in Kernsätzen"], ["cards", "Karteikarten", "Umdrehen und abfragen"], ["quiz", "Quiz", "Prüfungsfragen zu deinem Zettel"]].map(([k, t, d]) => `<div><span class="fI">${ICON[{ loes: "fx", sum: "doc", cards: "link", quiz: "tf" }[k]]}</span><b>${t}</b><small>${d}</small></div>`).join("")}</div>
+        <p class="note">${ICON.lock} ${kiOn() ? `Das Foto wird zur Auswertung an unseren KI-Dienst (Anthropic Claude) gesendet und nicht gespeichert. Keine Fotos mit Namen oder privaten Daten. Gratis: ${esc(String((window.DTW_CONFIG || {}).kiFree || 3))} KI-Scans pro Tag.` : "Ohne KI-Dienst: Der Text wird direkt auf deinem Gerät erkannt, nichts wird hochgeladen. Lösungen kommen aus den geprüften App-Fragen."}</p>${saved}`;
+      const pick = (inp) => (inp.onchange = () => { const f = inp.files && inp.files[0]; inp.value = ""; if (f) scanFile(f); });
+      pick($("scCam")); pick($("scGal")); $("scType").onclick = () => { scan = { step: "edit", text: "" }; renderScan(); };
+    } else if (scan.step === "busy") {
+      v.innerHTML = `<div class="scBusy">${scan.img ? `<figure class="scPrev"><img src="${scan.img}" alt="Dein Foto" /><i class="scanLine"></i></figure>` : ""}<h2 class="pageT">Einen Moment …</h2><p class="muted" id="scSt">${esc(scan.st || "")}</p>${bar(scan.p || 0)}</div>`;
+    } else if (scan.step === "edit") {
+      v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.x}</button><h2 class="pageT">${scan.ocr ? "Erkannter Text" : "Text einfügen"}</h2></div><div class="card"><label class="fl" for="scTx">${scan.ocr ? "Prüfe und korrigiere den erkannten Text" : "Lernzettel-Text eintippen oder einfügen"}</label><textarea id="scTx" rows="12">${esc(scan.text || "")}</textarea><button class="btn" id="scGo">Auswerten</button></div>`;
+      $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); };
+      $("scGo").onclick = () => { const t = $("scTx").value.trim(); if (t.length < 20) return toast("Bitte mehr Text eingeben"); if (kiOn() && ON.user && !scan.ocr) return runKI(null, t); scan = { step: "doc", doc: localDoc(t) }; scTab = scan.doc.aufgaben.length ? "loes" : "cards"; card = { i: 0, flip: false }; renderScan(); };
+    } else {
+      const D = scan.doc, tabs = [["loes", "Lösungen", D.aufgaben.length], ["sum", "Zusammenfassung", D.zusammenfassung.length], ["cards", "Karteikarten", D.karten.length], ["quiz", "Quiz", D.quiz.length], ["chat", "Frag die KI", kiOn() ? 1 : 0]].filter((x) => x[2]);
+      if (!tabs.some((x) => x[0] === scTab)) scTab = (tabs[0] || ["loes"])[0];
+      let body = "";
+      if (scTab === "loes") body = D.aufgaben.map((a, k) => `<div class="card sol"><span class="solN">Aufgabe ${k + 1}</span><b>${esc(a.aufgabe)}</b>${a.aehnlich ? `<p class="simQ"><i>Ähnliche Prüfungsfrage aus der App – Werte können abweichen</i>${esc(a.aehnlich)}</p>` : ""}${a.schritte.length ? `<ol class="steps">${a.schritte.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}${a.ergebnis ? `<p class="ans ok"><i>${a.aehnlich ? "Lösung der ähnlichen Frage" : "Ergebnis"}</i>${esc(a.ergebnis)}</p>` : `<p class="muted small">Dazu gibt es in der App noch keine passende Lösung.</p>`}${a.app ? `<p class="foot">Thema „${esc(a.app)}“${kiOn() ? "" : " · Den genauen Lösungsweg für deine Werte gibt es mit der KI-Auswertung."}</p>` : ""}</div>`).join("");
+      else if (scTab === "sum") body = `<div class="card sum"><ul>${D.zusammenfassung.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
+      else if (scTab === "cards") { const c = D.karten[card.i] || D.karten[0]; body = `<button class="flip${card.flip ? " on" : ""}" id="fc"><span class="fcS">${card.flip ? "Antwort" : "Begriff / Frage"}</span><b>${esc(card.flip ? c.hinten : c.vorne)}</b><small>${card.flip ? "" : "Tippen zum Umdrehen"}</small></button><div class="fcNav"><button class="iconBtn" id="fcP" aria-label="Zurück">‹</button><span>${card.i + 1} / ${D.karten.length}</span><button class="iconBtn" id="fcN" aria-label="Weiter">›</button></div>`; }
+      else if (scTab === "quiz") body = `<div class="card"><b>${D.quiz.length} Fragen zu deinem Zettel</b><p class="muted small">${D.ki ? "Von der KI auf Prüfungsniveau erstellt." : "Aus deinen Sätzen gebaut (Lückentext und Begriffe)."}</p><button class="btn" id="scQuiz">${ICON.play} Quiz starten</button></div>${D.quiz.slice(0, 3).map((q) => `<div class="card rev"><b>${esc(q.frage)}</b><p class="ans ok"><i>Lösung</i>${esc(q.antworten[q.richtig])}</p></div>`).join("")}`;
+      else if (scTab === "chat") body = `<div class="chat" id="chat">${(scan.chat || []).map((m) => `<div class="msg ${m.role}">${esc(m.content).replace(/\n/g, "<br>")}</div>`).join("") || `<p class="muted small">Frag alles zu diesem Zettel, z. B. „Warum teilt man durch 2?“ oder „Erklär mir das einfacher“.</p>`}${scan.wait ? `<div class="msg assistant dots"><i></i><i></i><i></i></div>` : ""}</div><div class="chatIn"><input id="chIn" maxlength="500" placeholder="Deine Frage …" /><button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.play}</button></div>`;
+      const topics = (D.topics || []).map((id) => TA.find((t) => t.id === id)).filter(Boolean).slice(0, 4);
+      v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.x}</button><div><small class="kicker">${esc(D.fach || "Lernzettel")}${D.ki ? " · KI" : ""}</small><h2 class="pageT">${esc(D.titel)}</h2></div></div>
+        ${D.hinweis ? `<p class="note">${esc(D.hinweis)}</p>` : ""}
+        <div class="scTabs">${tabs.map(([k, l]) => `<button data-st="${k}" class="${scTab === k ? "on" : ""}">${l}</button>`).join("")}</div>
+        ${body || `<p class="note">Hier gibt es nichts – prüfe den Text.</p>`}
+        ${topics.length ? `<h3 class="sec">Passt zu diesen App-Themen</h3><div class="list">${topics.map((t) => `<button class="item" data-sct="${t.id}">${badge(t.bereich)}<span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Prüfungsfragen</small></span><span class="go">Üben ›</span></button>`).join("")}</div>` : ""}
+        ${scan.zid ? "" : `<button class="btn ghost" id="scSave">${ICON.doc} Lernzettel speichern</button>`}
+        <details class="raw"><summary>Erkannter Text</summary><pre>${esc(D.text || "")}</pre></details>`;
+      $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); };
+      v.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => { scTab = b.dataset.st; renderScan(); }));
+      v.querySelectorAll("[data-sct]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.sct })));
+      if ($("fc")) { $("fc").onclick = () => { card.flip = !card.flip; renderScan(); }; $("fcP").onclick = () => { card = { i: (card.i - 1 + D.karten.length) % D.karten.length, flip: false }; renderScan(); }; $("fcN").onclick = () => { card = { i: (card.i + 1) % D.karten.length, flip: false }; renderScan(); }; }
+      if ($("scQuiz")) $("scQuiz").onclick = () => startMode("zettel", { qs: D.quiz.map((q) => ({ type: "mc", q: q.frage, opts: q.antworten, correct: q.richtig, e: q.erklaerung })), name: D.titel });
+      if ($("scSave")) $("scSave").onclick = () => { S.zettel = S.zettel || []; if (S.zettel.length >= 30) S.zettel.shift(); const id = Date.now().toString(36); S.zettel.push({ id, d: today(), doc: D }); try { save(); } catch (e) { S.zettel.pop(); return toast("Speicher voll – lösche alte Zettel"); } scan.zid = id; toast("Lernzettel gespeichert"); renderScan(); };
+      if ($("chGo")) { const send = async () => { const q = $("chIn").value.trim(); if (!q || scan.wait) return; scan.chat = scan.chat || []; scan.chat.push({ role: "user", content: q }); scan.wait = true; renderScan(); try { const r = await ON.ki({ mode: "chat", context: (D.titel + "\n" + D.text).slice(0, 8000), messages: scan.chat }); scan.chat.push({ role: "assistant", content: r.result.antwort }); } catch (e) { scan.chat.push({ role: "assistant", content: e.message }); } scan.wait = false; if (cur === "scan") { renderScan(); const c = $("chat"); if (c) c.scrollIntoView({ block: "end" }); } }; $("chGo").onclick = send; $("chIn").onkeydown = (e) => { if (e.key === "Enter") send(); }; }
+    }
+    v.querySelectorAll("[data-zo]").forEach((b) => (b.onclick = () => { const z = (S.zettel || []).find((x) => x.id === b.dataset.zo); if (z) { scan = { step: "doc", doc: z.doc, zid: z.id }; scTab = "loes"; card = { i: 0, flip: false }; renderScan(); } }));
+    v.querySelectorAll("[data-zdel]").forEach((b) => (b.onclick = () => { const z = (S.zettel || []).find((x) => x.id === b.dataset.zdel); if (!z) return; sheet(`<h3>Lernzettel löschen?</h3><p>„${esc(z.doc.titel)}“ wird von diesem Gerät gelöscht.</p><button class="btn danger" id="zYes">Löschen</button><button class="btn ghost" data-close>Abbrechen</button>`, () => ($("zYes").onclick = () => { S.zettel = S.zettel.filter((x) => x !== z); save(); closeSheet(); renderScan(); })); }));
+  }
+  async function runOCR(file) {
+    scan = { step: "busy", st: "Bild wird vorbereitet…", p: 2 }; renderScan();
+    const upd = () => { const el = $("scSt"); if (el) el.textContent = scan.st; const b = document.querySelector("#v-scan .bar i"); if (b) b.style.width = scan.p + "%"; };
+    try {
+      const cv = await prepImg(file); scan.img = cv.toDataURL("image/jpeg", 0.6); renderScan();
+      scan.st = "Texterkennung wird geladen (einmalig ca. 5 MB)…"; scan.p = 8; upd(); await tess();
+      const w = await window.Tesseract.createWorker("deu", 1, { workerPath: "vendor/tess/worker.min.js", corePath: "vendor/tess/core", langPath: "vendor/tess/lang", gzip: true, workerBlobURL: false,
+        logger: (m) => { if (m.status === "recognizing text") { scan.st = "Text wird gelesen… " + Math.round(m.progress * 100) + " %"; scan.p = 30 + m.progress * 70; } else scan.p = Math.max(scan.p, 8 + (m.progress || 0) * 20); upd(); } });
+      const r = await w.recognize(cv); await w.terminate();
+      const t = (r.data.text || "").replace(/[|_]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      scan = { step: "edit", text: t, ocr: true }; if (t.length < 20) toast("Kaum Text erkannt – bitte ergänzen oder neues Foto");
+      if (cur === "scan") renderScan();
+    } catch (e) { scan = { step: "start" }; toast(e.message || "Fehler bei der Texterkennung"); if (cur === "scan") renderScan(); }
+  }
 
   // ---------------- LERNEN ----------------
   let learnAP = 0, learnOpen = "", learnQ = "", learnTab = "ber";
@@ -350,16 +507,17 @@
   const stopTimer = () => { clearInterval(timerI); timerI = null; };
   const MODES = {
     train: { t: "Training", n: 10 }, mix: { t: "Mix", n: 12 }, tf: { t: "Richtig oder falsch", n: 12 }, match: { t: "Zuordnen", n: 4, pro: true }, formula: { t: "Formel-Check", n: 8, pro: true },
-    wrong: { t: "Fehlertrainer", n: 10, pro: true }, blitz: { t: "Blitzrunde", n: 60 }, exam: { t: "Prüfungssimulation", n: 20 }, duel: { t: "Duell", n: 10 },
+    wrong: { t: "Fehlertrainer", n: 10, pro: true }, blitz: { t: "Blitzrunde", n: 60 }, exam: { t: "Prüfungssimulation", n: 20 }, duel: { t: "Duell", n: 10 }, zettel: { t: "Mein Lernzettel", n: 14 },
   };
   function startMode(mode, o) {
     o = o || {}; const M = MODES[mode];
     if (M.pro && !isPro()) return proSheet();
     if (mode === "exam" && !isPro() && examsThisWeek() >= (CFG.freeExamsPerWeek || 1)) return proSheet();
-    if (mode !== "exam" && freeLeft() <= 0) return limitSheet();
+    if (mode !== "exam" && mode !== "zettel" && freeLeft() <= 0) return limitSheet();
     let items = [];
     if (mode === "exam") items = shuffle(pool({ ap: o.ap })).slice(0, M.n).map((it) => mkMC(it));
     else if (mode === "duel") { const rnd = mulberry(o.seed); const ap = o.seed % 10; items = shuffle(ALLF.filter((it) => inAP(it, ap > 2 ? 0 : ap)), rnd).slice(0, M.n).map((it) => mkMC(it, rnd)); o.ap = ap; }
+    else if (mode === "zettel") items = shuffle((o.qs || []).map((q) => { const k = shuffle([0, 1, 2]); return { ...q, opts: k.map((i) => q.opts[i]), correct: k.indexOf(q.correct), src: o.name || "Mein Lernzettel" }; }));
     else if (mode === "match") items = Array.from({ length: M.n }, mkMatch);
     else if (mode === "formula") items = Array.from({ length: M.n }, mkFormula);
     else if (mode === "tf") items = pickWeighted(pool(o), M.n).map(mkTF);
@@ -383,7 +541,7 @@
   }
   function renderQ() {
     const it = run.items[run.pos], v = $("v-quiz"); run.answered = false;
-    if (run.mode !== "exam" && run.mode !== "blitz" && freeLeft() <= 0) { finish(); limitSheet(); return; }
+    if (run.mode !== "exam" && run.mode !== "blitz" && run.mode !== "zettel" && freeLeft() <= 0) { finish(); limitSheet(); return; }
     let body = "";
     const qimg = it.img ? `<figure class="qImg"><img src="${esc(it.img)}" alt="Bild zur Aufgabe" /></figure>` : "";
     const topic = it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
@@ -410,7 +568,7 @@
     }));
   }
   function record(it, ok) {
-    rollDay(); S.day.n++; if (ok) S.day.ok++; if (!S.days.includes(today())) S.days.push(today());
+    rollDay(); if (!it.src) S.day.n++; if (ok) S.day.ok++; if (!S.days.includes(today())) S.days.push(today());
     if (it.key) { const r = S.q[it.key] || { c: 0, w: 0 }; if (ok) r.c++; else r.w = (r.w || 0) + 1; r.last = ok; r.ts = Date.now(); S.q[it.key] = r; }
     award("first"); const s = streak(); if (s >= 3) award("streak3"); if (s >= 7) award("streak7");
     let c = 0; Object.values(S.q).forEach((r) => (c += r.c)); if (c >= 100) award("c100"); if (c >= 500) award("c500");
@@ -458,7 +616,7 @@
       extra += `<div class="card"><b>Fordere jemanden heraus</b><p class="muted small">Gleiche Fragen, dein Ergebnis (${r.ok}/10) steht im Link.</p><button class="btn" id="dShare">${ICON.link} Duell-Link teilen</button></div>`;
       r.link = link;
     }
-    const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev">${it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span></div>` : `<div class="qMeta"><span>Formel-Check</span></div>`}<b>${esc(it.q)}</b>
+    const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev">${it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span></div>` : `<div class="qMeta"><span>${esc(it.src || "Formel-Check")}</span></div>`}<b>${esc(it.q)}</b>
       ${it.type === "tf" ? `<p class="ans no"><i>Behauptung</i>${esc(it.claim)} – ${it.truth ? "stimmte" : "stimmte nicht"}</p><p class="ans ok"><i>Richtig</i>${esc(it.right)}</p>` : `${k != null ? `<p class="ans no"><i>Deine Antwort</i>${esc(it.opts[k])}</p>` : `<p class="ans no"><i>Deine Antwort</i>keine (Zeit abgelaufen)</p>`}<p class="ans ok"><i>Richtig</i>${esc(it.opts[it.correct])}</p>`}<p class="muted small">${esc(it.e)}</p></div>`).join("");
     const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1), time = Math.round((Date.now() - r.t0) / 1000);
     $("v-result").innerHTML = `<div class="resTop"><button class="iconBtn" id="rX" aria-label="Schließen">${ICON.x}</button></div><div class="resHead">${head}</div>
