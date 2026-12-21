@@ -147,20 +147,72 @@
     $("tAvL").textContent = (((ON.profile && ON.profile.name) || S.name || "A")[0] || "A").toUpperCase(); $("tMe").classList.toggle("isPro", isPro()); $("tBeruf").textContent = berufName(S.beruf); $("tPro").classList.toggle("hidden", !isPro());
   }
 
+  // ---------------- DTW MEISTER (Assistent, Figur aus den DTW-Videos) ----------------
+  const POSE = { idle: [10, -8, -10, 8, 0, "smile"], wave: [-150, -25, -10, 8, 4, "happy"], explain: [-55, -45, 20, 40, 3, "smile"], think: [40, 145, -10, 8, 8, "flat"], cheer: [-160, 0, 160, 0, -4, "happy"], thumb: [-60, -120, -10, 8, -4, "happy"], point: [-55, 8, -12, 10, 8, "smile"], shrug: [-35, -100, 35, 100, 8, "flat"] };
+  let meiN = 0;
+  function meister(pose, crop) {
+    const [ru, rf, lu, lf, hd, mouth] = POSE[pose] || POSE.idle, id = "mc" + ++meiN, L = "#14181d", K = "#f3f5f7";
+    const arm = (x, u, f, c) => `<g transform="rotate(${u} ${x} -270)"><g class="${c}"><path d="M${x} -270V-198" stroke="#5d7189" stroke-width="26"/><path d="M${x} -270V-198" stroke="#2e3d4f" stroke-width="18"/><g transform="rotate(${f} ${x} -198)"><path d="M${x} -198V-134" stroke="${L}" stroke-width="24"/><path d="M${x} -198V-134" stroke="${K}" stroke-width="15"/>${pose === "thumb" && x > 0 ? `<rect x="${x - 6}" y="-124" width="12" height="28" rx="6" fill="${K}" stroke="${L}" stroke-width="4"/>` : ""}<circle cx="${x}" cy="-128" r="15" fill="${K}" stroke="${L}" stroke-width="5"/></g></g></g>`;
+    const M = { smile: `<path d="M-20 -332Q0 -316 20 -332" stroke="${L}" stroke-width="5"/>`, happy: `<path d="M-22 -334Q0 -306 22 -334Z" fill="#7a2430" stroke="${L}" stroke-width="5"/>`, flat: `<path d="M-13 -326H13" stroke="${L}" stroke-width="5"/>` };
+    const box = crop === "head" ? "-100 -474 232 232" : crop === "full" ? "-140 -484 290 500" : "-128 -480 266 300";
+    return `<svg class="mei ${crop || "bust"} p-${pose}" viewBox="${box}" aria-hidden="true"><defs><linearGradient id="${id}"><stop stop-color="#40d6be"/><stop offset="1" stop-color="#2b8fff"/></linearGradient></defs>
+      ${crop === "full" ? `<path d="M-43 -152H-9L-13 -14H-43ZM43 -152H9L13 -14H43Z" fill="#4d5866" stroke="${L}" stroke-width="5"/><ellipse cx="-38" cy="-8" rx="30" ry="13" fill="#1b1f24" stroke="#3a414b" stroke-width="3"/><ellipse cx="38" cy="-8" rx="30" ry="13" fill="#1b1f24" stroke="#3a414b" stroke-width="3"/>` : ""}
+      <g class="meiB">${crop === "head" ? "" : `<path d="M-60 -282Q-64 -290 -50 -292H50Q64 -290 60 -282L54 -146Q52 -136 40 -136H-40Q-52 -136 -54 -146Z" fill="#2e3d4f" stroke="#5d7189" stroke-width="4"/><path d="M-18 -292 0 -268 18 -292" stroke="#40d6be" stroke-width="5"/><rect x="16" y="-248" width="24" height="22" rx="4" stroke="#40d6be" stroke-width="3"/>${arm(-58, lu, lf, "")}`}
+      <g transform="rotate(${hd} 0 -296)"><path d="M-11 -306h22v22h-22z" fill="${K}" stroke="${L}" stroke-width="4"/><g transform="translate(0 -296) scale(1.2) translate(0 296)"><circle cy="-364" r="62" fill="${K}" stroke="${L}" stroke-width="5"/><path d="M-60 -376Q-58 -432 0 -434Q58 -432 60 -376Z" fill="url(#${id})" stroke="${L}" stroke-width="5"/><path d="M40 -382Q86 -386 104 -372Q86 -364 52 -368Z" fill="#1f6fd1" stroke="${L}" stroke-width="5"/><text y="-391" text-anchor="middle" class="meiT">DTW</text>
+      <g class="meiE"><ellipse cx="-21" cy="-354" rx="6.5" ry="9.5" fill="${L}"/><ellipse cx="21" cy="-354" rx="6.5" ry="9.5" fill="${L}"/></g>${M[mouth]}</g></g>${crop === "head" ? "" : arm(58, ru, rf, "meiA")}</g></svg>`;
+  }
+  const meiRow = (pose, html, cls) => `<div class="meiR ${cls || ""}">${meister(pose, "full")}<div class="bub">${html}</div></div>`;
+  // Was der Meister auf der Startseite sagt: kurz, passend zum Stand, mit genau einer Aktion
+  let tipI = 0;
+  function meiTips() {
+    const goal = S.goal || 20, rest = Math.max(0, goal - S.day.ok), wrongN = pool({ ap: S.focus, wrong: true }).length, st = streak(), out = [];
+    const tried = Object.keys(BER).map((k) => ({ k, it: pool({ ber: k, ap: S.focus }) })).filter((g) => g.it.some((x) => S.q[kOf(x.t, x.i)])).map((g) => ({ ...g, m: mastery(g.it) })).filter((g) => g.m < 60).sort((a, b) => a.m - b.m)[0];
+    if (!S.tour) out.push(["wave", "Soll ich dir kurz die App zeigen?", "Rundgang", tour]);
+    if (!rest) out.push(["cheer", "Tagesziel geschafft. Noch eine Blitzrunde?", "Los", () => startMode("blitz", { ap: S.focus })]);
+    else if (!S.day.ok && st > 1) out.push(["thumb", `${st} Tage am Stück. Heute weitermachen?`, "Weiter", () => startMode("mix", { ap: S.focus })]);
+    else out.push(["explain", `Noch ${rest} ${rest === 1 ? "Frage" : "Fragen"} bis zum Tagesziel.`, "Los", () => startMode("mix", { ap: S.focus })]);
+    if (isPro() && wrongN >= 3) out.push(["think", `${wrongN} Fehler sind noch offen.`, "Ausbessern", () => startMode("wrong", { ap: S.focus })]);
+    if (tried) out.push(["point", `${BER[tried.k]}: Da geht noch was.`, "Üben", () => startMode("train", { ber: tried.k, ap: S.focus })]);
+    out.push(["shrug", "Hängst du bei einer Aufgabe?", "Foto machen", () => { scan = { step: "start" }; go("scan"); }]);
+    return out;
+  }
+  function drawMei() {
+    const box = $("hMei"); if (!box) return; const T2 = meiTips(), t = T2[tipI % T2.length], name = (ON.profile && ON.profile.name) || S.name || "";
+    box.innerHTML = `<button class="meiBtn" id="meiNext" aria-label="Nächster Tipp vom DTW Meister">${meister(t[0])}</button><div class="bub" aria-live="polite"><b>Hallo${name ? " " + esc(name) : ""}!</b><p>${esc(t[1])}</p><button class="bubGo" id="meiGo">${t[2]} ›</button></div>`;
+    $("meiNext").onclick = () => { tipI++; drawMei(); }; $("meiGo").onclick = t[3];
+  }
+  // Rundgang: Meister zeigt nacheinander auf die Bereiche
+  function tour() {
+    const ST = [["#tabs [data-v=learn]", "wave", "Lernen", "Alle Themen, Training und Formeln."], ["#tabs [data-v=scan]", "thumb", "DTW KI", "Aufgabe fotografieren, ich erkläre dir den Weg."], ["#tabs [data-v=exam]", "think", "Prüfung", "AP1 und AP2 üben wie in echt, mit Note."], ["#tabs [data-v=rank]", "cheer", "Ranking", "Miss dich mit anderen Azubis."], ["#tMe", "idle", "Profil", "Dein Fortschritt und die Einstellungen."]];
+    if (cur !== "home") go("home"); window.scrollTo(0, 0);
+    const old = $("tour"); if (old) old.remove();
+    const el = document.createElement("div"); el.id = "tour"; el.className = "tour"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Rundgang"); document.body.appendChild(el);
+    let i = 0;
+    const end = () => { S.tour = true; save(); window.removeEventListener("resize", draw); document.removeEventListener("keydown", key); el.remove(); tipI = 0; if (cur === "home") renderHome(); };
+    const key = (e) => { if (e.key === "Escape") end(); };
+    const draw = () => {
+      const [q, pose, t, d] = ST[i], r = document.querySelector(q).getBoundingClientRect(), p = q === "#tMe" ? 6 : 2, up = q.includes("scan") ? 20 : 0;
+      el.innerHTML = `<i class="spot" style="left:${r.left - p}px;top:${r.top - p - up}px;width:${r.width + 2 * p}px;height:${r.height + 2 * p + up}px;border-radius:${q === "#tMe" ? "50%" : "18px"}"></i><div class="tourP">${meister(pose)}<div class="bub"><b>${t}</b><p>${d}</p></div><div class="tourB"><button class="link" id="tSkip">${i < ST.length - 1 ? "Überspringen" : ""}</button><span>${ST.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span><button class="btn sm" id="tNext">${i < ST.length - 1 ? "Weiter" : "Los geht's"}</button></div></div>`;
+      $("tSkip").onclick = end; $("tNext").onclick = () => { if (++i >= ST.length) end(); else draw(); }; $("tNext").focus({ preventScroll: true });
+    };
+    window.addEventListener("resize", draw); document.addEventListener("keydown", key); draw();
+  }
+
   // ---------------- START ----------------
   function renderHome() {
     renderTop(); const goal = S.goal || 20, left = freeLeft(), dayPct = Math.min(100, (S.day.ok / goal) * 100);
-    const name = (ON.profile && ON.profile.name) || S.name || "", wrongN = pool({ wrong: true }).length;
+    const wrongN = pool({ wrong: true }).length;
     const ready = (ap) => { const m = mastery(pool({ ap })); return `<button class="rdy" data-ap="${ap}" aria-label="Prüfungsreife AP${ap}: ${m} Prozent">${ring(m, 92, 8, `var(--ap${ap})`, `<b>${m}<i>%</i></b>`)}<span>AP${ap}</span></button>`; };
     const quick = (m, ic, t, col, pro) => `<button class="qk" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b>${pro && !isPro() ? `<i class="qkL">${ICON.lock}</i>` : ""}</button>`;
     $("v-home").innerHTML = `
-      <h2 class="hi">Hallo${name ? " " + esc(name) : ""}</h2>
+      <div class="meiR home" id="hMei"></div>
       <button class="cta" id="hGo"><span class="ctaTx"><b>Weiter lernen</b><span class="ctaGoal"><span class="ctaBar"><i style="width:${dayPct}%"></i></span>${Math.min(S.day.ok, goal)} / ${goal} heute</span></span>${ICON.play}</button>
       ${!isPro() && left <= 5 ? `<p class="freeNote">${left > 0 ? `Noch <b>${left}</b> Gratis-Fragen heute` : "Gratis-Limit für heute erreicht"} · <a href="#" id="hPro">Pro</a></p>` : ""}
       <h3 class="sec">Prüfungsreife</h3>
       <div class="card rdyC${S.focus ? " one" : ""}">${S.focus !== 2 ? ready(1) : ""}${S.focus !== 1 ? ready(2) : ""}</div>
       <h3 class="sec">Schnelltraining<button class="secLink" id="hAll">Alle</button></h3>
       <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}</div>`;
+    drawMei();
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
     $("hAll").onclick = () => { learnTab = "train"; go("learn"); };
     $("v-home").querySelectorAll(".qk").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
@@ -288,7 +340,7 @@
     const saved = Z.length ? `<h3 class="sec">Meine Lernzettel</h3><div class="list">${Z.slice().reverse().map((z) => `<div class="item zRow"><button class="zOpen" data-zo="${z.id}"><span class="mi" style="--c:#40d6be">${ICON.doc}</span><span class="tx"><b>${esc(z.doc.titel)}</b><small>${new Date(z.d).toLocaleDateString("de-DE")} · ${z.doc.karten.length} Karten · ${z.doc.quiz.length} Fragen${z.doc.ki ? " · KI" : ""}</small></span></button><button class="zDel" data-zdel="${z.id}" aria-label="Löschen">${ICON.x}</button></div>`).join("")}</div>` : "";
     if (scan.step === "start") {
       const st = !kiOn() ? "Ohne Konto nutzbar" : isPro() ? "Pro · 40 Scans pro Tag" : kiLocked() ? "Gratis-Scan verbraucht" : `${FREE_KI} Scan gratis`;
-      v.innerHTML = `<div class="kiTop"><span class="kiO big">${ICON.spark}</span><div><h2>${kiOn() ? "DTW KI" : "Lernzettel-Scanner"}</h2><p>Löst Aufgaben, erklärt Schritt für Schritt</p></div></div>
+      v.innerHTML = `<div class="kiTop"><span class="meiAv">${meister("idle", "head")}</span><div><h2>${kiOn() ? "DTW KI" : "Lernzettel-Scanner"}</h2><p>Zeig mir deine Aufgabe.</p></div></div>
         <label class="scanDrop"><input type="file" accept="image/*" capture="environment" id="scCam" hidden /><span class="scIc">${ICON.cam}</span><span class="scTx"><b>Aufgabe fotografieren</b><small>Lösungsweg, Karteikarten und Quiz aus deinem Zettel</small><em>${st}</em></span></label>
         <div class="two kiTwo"><label class="kiAct"><input type="file" accept="image/*" id="scGal" hidden />${ICON.img}<span>Aus Galerie</span></label><button class="kiAct" id="scType">${ICON.doc}<span>Text einfügen</span></button></div>
         ${kiOn() ? `<h3 class="sec">Frag die KI${proTag()}</h3><button class="askBar" id="kiAsk"><span>${kiChat.msgs.length ? "Chat fortsetzen …" : "Frag etwas zu Technik oder Prüfung …"}</span><i>${ICON.send}</i></button><div class="askEx">${ASK.map((q, k) => `<button data-ask="${k}">${esc(q)}</button>`).join("")}</div>` : ""}
@@ -299,11 +351,11 @@
       const pick = (inp) => (inp.onchange = () => { const f = inp.files && inp.files[0]; inp.value = ""; if (f) scanFile(f); });
       pick($("scCam")); pick($("scGal")); $("scType").onclick = () => { scan = { step: "edit", text: "" }; renderScan(); };
     } else if (scan.step === "chat") {
-      v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.back}</button><div class="hT"><h2 class="pageT">Frag die KI</h2></div>${kiChat.msgs.length ? `<button class="link" id="chNew">Neuer Chat</button>` : ""}</div><div class="kiFree">${chatHTML(kiChat, `<div class="chEmpty"><span class="kiO big">${ICON.spark}</span><b>Was möchtest du wissen?</b><small>Technik, Rechnen, Prüfungsstoff</small></div>`)}</div>`;
+      v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.back}</button><div class="hT"><h2 class="pageT">Frag die KI</h2></div>${kiChat.msgs.length ? `<button class="link" id="chNew">Neuer Chat</button>` : ""}</div><div class="kiFree">${chatHTML(kiChat, `<div class="chEmpty">${meister("explain", "full")}<b>Was möchtest du wissen?</b></div>`)}</div>`;
       $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); window.scrollTo(0, 0); }; bindChat(kiChat, "");
       if ($("chNew")) $("chNew").onclick = () => { kiChat = { msgs: [], wait: false }; renderScan(); };
     } else if (scan.step === "busy") {
-      v.innerHTML = `<div class="scBusy">${scan.img ? `<figure class="scPrev"><img src="${scan.img}" alt="Dein Foto" /><i class="scanLine"></i></figure>` : ""}<h2 class="pageT">Einen Moment …</h2><p class="muted" id="scSt">${esc(scan.st || "")}</p>${bar(scan.p || 0)}</div>`;
+      v.innerHTML = `<div class="scBusy">${scan.img ? `<figure class="scPrev"><img src="${scan.img}" alt="Dein Foto" /><i class="scanLine"></i></figure>` : ""}${meister("think", "full")}<p class="muted" id="scSt">${esc(scan.st || "")}</p>${bar(scan.p || 0)}</div>`;
     } else if (scan.step === "edit") {
       v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.x}</button><h2 class="pageT">${scan.ocr ? "Erkannter Text" : "Text einfügen"}</h2></div><div class="card"><label class="fl" for="scTx">${scan.ocr ? "Prüfe und korrigiere den erkannten Text" : "Lernzettel-Text eintippen oder einfügen"}</label><textarea id="scTx" rows="12">${esc(scan.text || "")}</textarea><button class="btn" id="scGo">Auswerten</button></div>`;
       $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); };
@@ -455,6 +507,7 @@
       <div class="card"><b>Deine Bereiche</b><small class="muted"> – schwächste zuerst</small>${stats.map((g) => `<div class="stRow"><span>${g.k} · ${BER[g.k]}</span>${bar(g.m, g.m >= 80 ? "green" : g.m < 30 ? "red" : "")}<em>${g.m}%</em></div>`).join("")}</div>
       <h3 class="sec">Abzeichen</h3><div class="badges">${BADGES.map((b) => `<div class="bd ${S.badges.includes(b.id) ? "on" : ""}"><span>${b.ic}</span><small>${b.t}</small></div>`).join("")}</div>
       <h3 class="sec">Ausbildungsberuf</h3><button class="item" id="mBeruf"><span class="mi" style="--c:#40d6be">${berufIcon(S.beruf)}</span><span class="tx"><b>${esc(berufName(S.beruf))}</b><small>${ALL.length} Prüfungsfragen · tippen zum Ändern</small></span><span class="go">›</span></button>
+      <button class="item" id="mTour"><span class="meiAv sm">${meister("idle", "head")}</span><span class="tx"><b>Rundgang mit dem DTW Meister</b></span><span class="go">›</span></button>
       <h3 class="sec">Einstellungen</h3><div class="card set">
         <label>Schwerpunkt<select id="sFocus"><option value="0">AP1 + AP2</option><option value="1">AP1</option><option value="2">AP2</option></select></label>
         <label>Tagesziel<select id="sGoal">${[10, 20, 30, 50].map((n) => `<option ${S.goal === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -471,7 +524,7 @@
     $("sSound").onchange = (e) => { S.sound = e.target.checked; save(); };
     $("sLight").onchange = (e) => { S.theme = e.target.checked ? "light" : "dark"; save(); applyTheme(); };
     if ($("sDev")) $("sDev").onchange = (e) => { S.devPro = e.target.checked; save(); renderMe(); renderTop(); };
-    $("mName").onclick = nameSheet; if ($("mPro")) $("mPro").onclick = proSheet; if ($("mAuth")) $("mAuth").onclick = authSheet;
+    $("mTour").onclick = tour; $("mName").onclick = nameSheet; if ($("mPro")) $("mPro").onclick = proSheet; if ($("mAuth")) $("mAuth").onclick = authSheet;
     if ($("mOut")) $("mOut").onclick = async () => { await ON.signOut(); renderMe(); };
     $("mBackup").onclick = () => { const b = new Blob([JSON.stringify(S)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "dtw-fortschritt-" + today() + ".json"; a.click(); };
     $("mReset").onclick = () => sheet(`<h3>Fortschritt löschen?</h3><p>XP, Level, Statistik und Abzeichen auf diesem Gerät werden gelöscht. Das kann nicht rückgängig gemacht werden.</p><button class="btn danger" id="rYes">Ja, alles löschen</button><button class="btn ghost" data-close>Abbrechen</button>`, () => { $("rYes").onclick = () => { localStorage.removeItem(KEY); S = load(); S.onb = true; save(); closeSheet(); go("home"); }; });
@@ -615,16 +668,21 @@
   }
   function next() { if (!run) return; run.pos++; if (run.pos < run.items.length) renderQ(); else finish(); }
 
+  function meiRes(r, pct) {
+    if (r.mode === "exam") return pct >= 50 ? ["cheer", "<b>Bestanden!</b>"] : ["think", "<b>Noch nicht bestanden.</b><p>Schau dir unten die Fehler an.</p>"];
+    if (r.mode === "blitz") return [r.ok >= 10 ? "cheer" : "thumb", `<b>${r.ok >= 10 ? "Starkes Tempo!" : "Gut geübt."}</b>`];
+    return pct >= 90 ? ["cheer", "<b>Hervorragend!</b>"] : pct >= 70 ? ["thumb", "<b>Sehr gut.</b><p>Du bist auf Kurs.</p>"] : pct >= 50 ? ["thumb", "<b>Gut, weiter so.</b>"] : ["explain", "<b>Dranbleiben.</b><p>Unten erkläre ich dir die Fehler.</p>"];
+  }
   function finish() {
     stopTimer(); if (!run) return go("home"); const r = run; run = null;
     const answered = r.mode === "exam" ? r.items.length : (r.res || []).filter((x) => x !== undefined).length, total = r.mode === "exam" ? r.items.length : answered;
     const pct = total ? Math.round((100 * r.ok) / total) : 0; let extra = "", head = "";
     const M = MODES[r.mode], wrongN = r.wrong.length;
     if (r.mode === "exam") { const pts = pct; const g = gradeOf(pts); S.exams.push({ ap: r.o.ap, p: pts, d: today() }); save(); const eg = r.ok * 8 + (pts >= 50 ? 50 : 0); gain(eg); r.xp += eg; if (pts >= 50) award("exam"); if (pts >= 92) award("exam1");
-      head = `<span class="kicker">Prüfungssimulation AP${r.o.ap}</span><div class="grade g${g[1]}"><b>${g[1]}</b><span>${g[2]}</span></div><h2 class="resT">${pts} von 100 Punkten</h2><p class="muted">${pts >= 50 ? "Bestanden. Schau dir trotzdem die Fehler an." : "Noch nicht bestanden – unten siehst du, woran es lag."}</p>`; if (pts >= 50) confetti(160); }
+      head = `<span class="kicker">Prüfungssimulation AP${r.o.ap}</span><div class="grade g${g[1]}"><b>${g[1]}</b><span>${g[2]}</span></div><h2 class="resT">${pts} von 100 Punkten</h2>`; if (pts >= 50) confetti(160); }
     else if (r.mode === "blitz") { const nb = r.ok > S.best.blitz; if (nb) { S.best.blitz = r.ok; save(); } if (r.ok >= 20) award("blitz20");
       head = `<span class="kicker">Blitzrunde</span><div class="bigNum">${r.ok}</div><h2 class="resT">richtig in 60 Sekunden</h2><p class="muted">${nb ? "Neuer Rekord!" : "Rekord: " + S.best.blitz} · beste Kombo ${r.maxCombo}</p>`; if (nb) confetti(120); }
-    else { head = `<span class="kicker">${esc(M.t)}${r.o.ap ? " · AP" + r.o.ap : ""}</span><div class="resRing">${ring(pct, 140, 11, pct >= 50 ? "var(--ok)" : "var(--no)", `<b>${pct}%</b><small>${r.ok} von ${total}</small>`)}</div><h2 class="resT">${pct >= 90 ? "Hervorragend" : pct >= 70 ? "Sehr gut" : pct >= 50 ? "Gut – weiter so" : "Dranbleiben"}</h2><p class="muted">${pct >= 70 ? "Du bist auf Prüfungskurs." : "Wiederhole die Fehler – sie kommen morgen nochmal dran."}</p>`; if (pct === 100) confetti(120); }
+    else { head = `<span class="kicker">${esc(M.t)}${r.o.ap ? " · AP" + r.o.ap : ""}</span><div class="resRing">${ring(pct, 140, 11, pct >= 50 ? "var(--ok)" : "var(--no)", `<b>${pct}%</b><small>${r.ok} von ${total}</small>`)}</div>`; if (pct === 100) confetti(120); }
     if (r.mode === "duel") {
       const link = duelLink(r.o.seed, r.ok); const opp = r.o.opp;
       if (opp) { const win = r.ok > opp.s, tie = r.ok === opp.s; extra = `<div class="card duelRes"><b>${win ? "Du gewinnst!" : tie ? "Unentschieden" : esc(opp.n) + " gewinnt"}</b><p>Du: ${r.ok}/10 · ${esc(opp.n)}: ${opp.s}/10</p></div>`; if (win) { award("duel"); gain(30); confetti(120); } }
@@ -634,7 +692,7 @@
     const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev">${it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span></div>` : `<div class="qMeta"><span>${esc(it.src || "Formel-Check")}</span></div>`}<b>${esc(it.q)}</b>
       ${it.type === "tf" ? `<p class="ans no"><i>Behauptung</i>${esc(it.claim)} – ${it.truth ? "stimmte" : "stimmte nicht"}</p><p class="ans ok"><i>Richtig</i>${esc(it.right)}</p>` : `${k != null ? `<p class="ans no"><i>Deine Antwort</i>${esc(it.opts[k])}</p>` : `<p class="ans no"><i>Deine Antwort</i>keine (Zeit abgelaufen)</p>`}<p class="ans ok"><i>Richtig</i>${esc(it.opts[it.correct])}</p>`}<p class="muted small">${esc(it.e)}</p></div>`).join("");
     const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1), time = Math.round((Date.now() - r.t0) / 1000);
-    $("v-result").innerHTML = `<div class="resTop"><button class="iconBtn" id="rX" aria-label="Schließen">${ICON.x}</button></div><div class="resHead">${head}</div>
+    $("v-result").innerHTML = `<div class="resTop"><button class="iconBtn" id="rX" aria-label="Schließen">${ICON.x}</button></div><div class="resHead">${head}</div>${meiRow(...meiRes(r, pct))}
       <div class="card resStats"><div><b class="okA">${r.ok}</b><small>richtig</small></div><div><b class="noA">${wrongN}</b><small>falsch</small></div><div><b>${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}</b><small>Minuten</small></div><div><b>+${r.xp}</b><small>XP</small></div></div>
       <div class="lvlLine"><span>Level ${L}</span>${bar(((S.xp - a) / (b - a)) * 100)}<span>${L + 1}</span></div>
       ${extra}
@@ -665,8 +723,7 @@
     const v = $("v-start"), change = obMode === "change";
     const head = `<div class="obTop"><img src="dtw-logo.jpg" alt="" /><div><b>DTW Prüfungstrainer</b><small>Abschlussprüfung Teil 1 und Teil 2</small></div>${change ? `<button class="iconBtn" id="obX" aria-label="Schließen">${ICON.x}</button>` : ""}</div>`;
     if (obStep === 1) {
-      v.innerHTML = `${head}<div class="obBody">${change ? "" : '<span class="kicker">Schritt 1 von 2</span>'}<h1 class="obH">${change ? "Ausbildungsberuf ändern" : "Welchen Beruf lernst du?"}</h1>
-        <p class="lead">Du bekommst nur die Prüfungsfragen, die zu deinem Ausbildungsberuf passen. Dein Fortschritt bleibt beim Wechsel erhalten.</p>${berufPick("obB")}</div>`;
+      v.innerHTML = `${head}<div class="obBody">${change ? `<h1 class="obH">Ausbildungsberuf ändern</h1><p class="lead">Dein Fortschritt bleibt erhalten.</p>` : meiRow("wave", "<b>Hallo, ich bin der DTW Meister!</b><h1>Welchen Beruf lernst du?</h1>", "ob")}${berufPick("obB")}</div>`;
       v.querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => {
         setBeruf(b.dataset.bf);
         if (change) { renderTop(); go("home"); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); } else { obStep = 2; renderStart(); window.scrollTo(0, 0); }
@@ -674,14 +731,14 @@
       if ($("obX")) $("obX").onclick = () => go("home");
       return;
     }
-    v.innerHTML = `${head}<div class="obBody"><span class="kicker">Schritt 2 von 2</span><h1 class="obH">Welche Prüfung steht an?</h1>
+    v.innerHTML = `${head}<div class="obBody">${meiRow("explain", "<h1>Welche Prüfung steht an?</h1>", "ob")}
       <div class="obSel"><span class="bIc">${berufIcon(S.beruf)}</span><span><small>Dein Beruf</small><b>${esc(berufName(S.beruf))}</b></span><button class="link" id="obBack">Ändern</button></div>
       <div class="apPick">${[[1, "Teil 1", "AP1 · Grundlagen: Fertigen, Prüfen, Werkstoffe, Sicherheit"], [2, "Teil 2", "AP2 · Instandhaltung, Steuerung, Berechnung, Fachthemen"], [0, "Beide Teile", "Alles üben, was zu deinem Beruf gehört"]].map(([k, t, d]) => `<button data-of="${k}" class="apOpt${S.focus === k ? " on" : ""}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
       <label class="fl">Spitzname <span>(optional, für Duelle)</span><input class="search" id="oName" maxlength="20" value="${esc(S.name)}" /></label>
       <button class="btn" id="oGo">Training starten</button><p class="foot">${ALL.length} Fragen für ${esc(berufName(S.beruf))}</p></div>`;
     v.querySelectorAll("[data-of]").forEach((b) => (b.onclick = () => { S.focus = +b.dataset.of; v.querySelectorAll("[data-of]").forEach((x) => x.classList.toggle("on", x === b)); }));
     $("obBack").onclick = () => { obStep = 1; renderStart(); };
-    $("oGo").onclick = () => { S.name = $("oName").value.trim().slice(0, 20); S.onb = true; save(); go("home"); };
+    $("oGo").onclick = () => { S.name = $("oName").value.trim().slice(0, 20); S.onb = true; save(); go("home"); if (!S.tour) tour(); };
   }
   applyTheme(); renderTop();
   if (!S.onb || S.beruf === undefined) { if (S.onb) S.focus = S.focus || 0; onboarding(); if (S.onb) obStep = 1; } else { renderHome(); show("home"); }
