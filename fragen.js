@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 91, stand: "2026-12-22", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 92, stand: "2026-12-22", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Tragpunktdichte", f: "Punkte je Zoll² = Punkte / A_Feld · 645 mm²", n: "64 Punkte auf 50 × 50 mm → 64 / 2 500 · 645 ≈ 16,5 je Zoll²", thema: "schaben" },
     { t: "Volumenstrom Pumpe", f: "Q = V · n  (· η_v)", n: "10 cm³ · 1450 1/min = 14 500 cm³/min ≈ 14,5 l/min", thema: "hydraulik-lang" },
     { t: "Ringfläche Zylinder", f: "A_R = A_K − A_St = π/4 · (D² − d²)", n: "Ø63 / Ø36 → 20,99 cm² · F_ein = p · A_R", thema: "hydraulik-lang" },
     { t: "Hydraulische Leistung", f: "P = Q · p / 600  (P in kW, Q in l/min, p in bar)", n: "20 l/min · 120 bar → 4 kW", thema: "hydraulik-lang" },
@@ -113,6 +114,8 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Tuschieren", e: "Tuschierfarbe dünn auf Tuschierplatte oder -lineal, Werkstück auflegen und bewegen: nur die hohen Stellen (Tragpunkte) werden farbig – das Tragbild.", thema: "schaben" },
+    { w: "Stick-Slip", e: "Ruckgleiten: Ein Schlitten haftet, reißt los und haftet wieder. Geschabte Öltaschen in Gleitführungen wirken dagegen.", thema: "schaben" },
     { w: "Gesperrte Mittelstellung", e: "Beim 4/3-Wegeventil sind in der Mitte P, T, A und B zu. Der Zylinder steht, die Pumpe fördert über das DBV in den Tank.", thema: "hydraulik-lang" },
     { w: "Innere Leckage", e: "Öl strömt innen an Dichtungen vorbei (z. B. Kolbendichtung). Außen trocken, aber die Last sinkt oder der Zylinder wird langsam.", thema: "hydraulik-lang" },
     { w: "Regelung", e: "Regelgröße x wird gemessen, mit der Führungsgröße w verglichen und über die Stellgröße y angeglichen – geschlossener Wirkungsablauf.", thema: "regelkreis" },
@@ -2118,6 +2121,21 @@ window.THEMEN = [
         e: "Das Dreieck zeigt die Förderrichtung nach außen. Schwarz gefüllt steht für Flüssigkeit (Hydraulik), leer für Luft (Pneumatik)." },
       { k: 5, q: "Wegeventil in gesperrter Mittelstellung, die angehobene Last sinkt trotzdem langsam ab. Außen ist kein Öl zu sehen. Wahrscheinlichste Ursache?", a: ["Druckbegrenzungsventil zu hoch eingestellt","Innere Leckage, z. B. undichte Kolbendichtung","Pumpe fördert zu viel Öl","Rücklauffilter verschmutzt","Saugleitung zieht Luft"], r: 1,
         e: "Öl strömt innen am Kolben (oder am Steuerkolben des Ventils) von einer Kammer in die andere – innere Leckage. Von außen sieht man nichts, die Last sinkt." },
+    ] },
+  { id: "schaben", titel: "Schaben & Tuschieren: geschabte Führung", icon: "🪒", kat: "fertigung", datum: "2026-12-22", video: "", ap: [1], bild: "img/schaben.jpg", bereich: "D", berufe: ["IM","ZM"],
+    fragen: [
+      { k: 0, q: "Warum werden geschliffene Gleitführungen an Werkzeugmaschinen oft zusätzlich geschabt?", a: ["Damit die Fläche zu 100 % trägt","Die Taschen zwischen den Tragpunkten halten Öl, der Schlitten neigt weniger zum Ruckgleiten (Stick-Slip)","Schaben härtet die Oberfläche","Damit die Führung rostfrei bleibt","Weil Schleifen keine ebenen Flächen erzeugt"], r: 1,
+        e: "Eine geschliffene Führung trägt fast vollflächig, der Ölfilm kann abreißen. Die geschabten Taschen halten Schmierstoff – der Schlitten läuft gleichmäßiger." },
+      { k: 1, q: "Du hast das Werkstück auf der eingefärbten Tuschierplatte hin- und herbewegt. Was zeigen die blauen Stellen auf dem Werkstück?", a: ["Die tiefen Stellen, die aufgefüllt werden","Stellen mit Rissen","Die hohen Stellen (Tragpunkte) – sie werden abgeschabt","Die blanken Stellen, die stehen bleiben müssen","Zu weich gehärtete Bereiche"], r: 2,
+        e: "Nur erhabene Stellen berühren die Tuschierplatte und nehmen Farbe an. Genau diese Tragpunkte schabt man ab, dann wird erneut tuschiert." },
+      { k: 2, q: "Auf einem Prüffeld von 50 mm × 50 mm zählst du 64 Tragpunkte. Wie viele Tragpunkte sind das je Quadratzoll (1 Zoll = 25,4 mm)?", a: ["≈ 64","≈ 25,6","≈ 6,4","≈ 16,5","≈ 41"], r: 3,
+        e: "1 Zoll² = 25,4 mm · 25,4 mm ≈ 645 mm². Prüffeld = 2 500 mm². 64 · 645 / 2 500 ≈ 16,5 Tragpunkte je Zoll²." },
+      { k: 3, q: "Warum wechselt man nach jedem Schabdurchgang die Schabrichtung um etwa 90°?", a: ["Sonst wird die Fläche wellig","Sonst stumpft der Schaber schneller ab","Damit die Tuschierfarbe besser haftet","Damit alle Riefen parallel zur Bewegungsrichtung liegen","Wegen der Unfallverhütungsvorschrift"], r: 0,
+        e: "Schabt man immer in derselben Richtung, entstehen Wellen. Der Wechsel um 90° (z. B. +45° / −45°) gleicht das aus und ergibt das typische Schabmuster." },
+      { k: 4, q: "Nach dem Tuschieren hat ein Ende der Führung große blaue Flecken, das andere Ende fast keine Farbe. Wie gehst du vor?", a: ["Am farblosen Ende weiterschaben, dort fehlt Material","Fertig – große Flecken bedeuten viel Traganteil","Am Ende mit den großen Flecken weiterschaben, bis das Tragbild gleichmäßig verteilt ist","Am farblosen Ende mehr Tuschierfarbe auftragen","Die Führung neu härten"], r: 2,
+        e: "Große Flecken zeigen: Dieses Ende liegt hoch. Dort wird abgeschabt, bis die Tragpunkte gleichmäßig über die ganze Fläche verteilt sind." },
+      { k: 5, q: "Mit welchem Schaber bearbeitest du die gewölbte Lauffläche einer Gleitlagerschale?", a: ["Flachschaber","Dreikantschaber","Reibahle","Kegelsenker","Flachfeile Hieb 1"], r: 1,
+        e: "Flach- und Ziehschaber sind für ebene Flächen. Für gewölbte Flächen (Rundschaben) nimmt man Dreikant- oder Löffelschaber." },
     ] },
   { id: "elektro-rechnen", titel: "Elektro: Leistung, Arbeit, Schaltungen", icon: "🔋", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["MT","EB","IM"],
     fragen: [
