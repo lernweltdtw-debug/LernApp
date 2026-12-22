@@ -477,3 +477,4 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 
 .repL { display:block; margin:-4px 0 12px; font-size:13px; color:var(--muted, #8b95a1); text-decoration:underline; text-underline-offset:3px; }
 a.btn { text-decoration:none; display:block; text-align:center; margin-top:8px; }
+.item .tTh { width: 72px; height: 51px; object-fit: cover; border-radius: 8px; flex: none; border: 1px solid var(--line); background: #07090c; }

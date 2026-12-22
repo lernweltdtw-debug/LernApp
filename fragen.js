@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 94, stand: "2026-12-22", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 95, stand: "2026-12-22", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -1687,7 +1687,7 @@ window.THEMEN = [
       { k: 15, q: "Welcher Schritt ist beim ersten Einschalten einer neu montierten Pumpe zuerst nötig?", a: ["Dauerlauf mit voller Last starten","Ölstand nach einer Woche prüfen","Kurz einschalten und Drehrichtung prüfen","Schutzhaube für den Test abnehmen","Riemenspannung nach Gefühl erhöhen"], r: 2,
         e: "Erst Tippbetrieb: Drehrichtung prüfen. Eine falsch herum laufende Pumpe fördert nicht richtig und kann beschädigt werden." },
     ] },
-  { id: "rcd", titel: "Fehlerstrom-Schutzschalter (RCD)", icon: "🛑", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["EB","MT"],
+  { id: "rcd", bild: "img/rcd.jpg", titel: "Fehlerstrom-Schutzschalter (RCD)", icon: "🛑", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["EB","MT"],
     fragen: [
       { k: 0, q: "Was wertet ein RCD (FI-Schutzschalter) aus?", a: ["Den Strom im Schutzleiter","Die Spannung zwischen L und N","Die Stromsumme der aktiven Leiter","Die Temperatur der Leitung","Den Widerstand des Erders"], r: 2,
         e: "Im Summenstromwandler laufen alle aktiven Leiter (L und N) durch. Fließt ein Teil des Stroms über Erde/PE ab, ist die Summe nicht mehr null → Auslösung." },
@@ -1702,7 +1702,7 @@ window.THEMEN = [
       { k: 5, q: "Wozu dient die Prüftaste am RCD?", a: ["Sie misst den Isolationswiderstand","Sie prüft den Schutzleiter der Anlage","Sie misst die Schleifenimpedanz","Sie prüft nur die Auslösemechanik","Sie setzt den RCD zurück"], r: 3,
         e: "Die Prüftaste erzeugt intern einen Differenzstrom. So erkennt man festsitzende Mechanik. Ob die Anlage richtig geschützt ist, zeigt nur die Messung (Auslösestrom, Auslösezeit)." },
     ] },
-  { id: "netzsysteme", titel: "Netzsysteme TN-C, TN-S, TT", icon: "🏘️", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
+  { id: "netzsysteme", bild: "img/netzsysteme.jpg", titel: "Netzsysteme TN-C, TN-S, TT", icon: "🏘️", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
     fragen: [
       { k: 0, q: "Wofür steht der erste Buchstabe „T“ in TN-S oder TT?", a: ["Isolierung aller aktiven Teile gegen Erde","Verbindung der Körper mit dem Neutralleiter","Eigener Erder für jeden Körper","Trennung durch einen Transformator","Direkte Erdung eines Punktes der Stromquelle"], r: 4,
         e: "1. Buchstabe = Erdung der Stromquelle (T = direkt geerdet, I = isoliert). 2. Buchstabe = Erdung der Körper (N = über den Schutzleiter mit dem Netz-Erdpunkt, T = eigener Erder)." },
@@ -1717,7 +1717,7 @@ window.THEMEN = [
       { k: 5, q: "Im TN-C-System wird der PEN-Leiter unterbrochen. Welche Gefahr entsteht?", a: ["Gehäuse können Spannung gegen Erde annehmen","Der RCD löst sofort aus","Keine, der Schutzleiter ist noch vorhanden","Alle Verbraucher sind spannungsfrei","Die Sicherung löst sofort aus"], r: 0,
         e: "Hinter der Unterbrechung hängt das Gehäuse (am PEN) über den Verbraucher am Außenleiter. Kein Kurzschluss → keine Abschaltung. Darum Mindestquerschnitte für PEN (Cu ≥ 10 mm²)." },
     ] },
-  { id: "leitungsschutz", titel: "Leitungsschutzschalter & Schleifenimpedanz", icon: "⚡", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
+  { id: "leitungsschutz", bild: "img/leitungsschutz.jpg", titel: "Leitungsschutzschalter & Schleifenimpedanz", icon: "⚡", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
     fragen: [
       { k: 0, q: "In welchem Strombereich löst ein Leitungsschutzschalter B16 unverzögert (magnetisch) aus?", a: ["160 … 320 A","48 … 80 A","16 … 32 A","16 … 18 A","80 … 160 A"], r: 1,
         e: "Charakteristik B: 3 … 5 × In → 48 … 80 A. C: 5 … 10 × In (80 … 160 A beim C16)." },
@@ -1730,7 +1730,7 @@ window.THEMEN = [
       { k: 5, q: "Betriebsstrom Ib = 14 A, Strombelastbarkeit der Leitung Iz = 20 A. Welcher Nennstrom In passt (Ib ≤ In ≤ Iz)?", a: ["16 A","32 A","13 A","10 A","25 A"], r: 0,
         e: "14 A ≤ 16 A ≤ 20 A. 10 A löst im Betrieb aus, 25 A schützt die Leitung nicht mehr." },
     ] },
-  { id: "spannungsfall", titel: "Spannungsfall auf Leitungen berechnen", icon: "📉", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
+  { id: "spannungsfall", bild: "img/spannungsfall.jpg", titel: "Spannungsfall auf Leitungen berechnen", icon: "📉", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
     fragen: [
       { k: 0, q: "Welche Formel gilt für den Spannungsfall bei Wechselstrom (einfache Leitungslänge l)?", a: ["ΔU = κ · A / (2 · l · I)","ΔU = l · I / (2 · κ · A)","ΔU = 2 · l · I · cos φ / (κ · A)","ΔU = √3 · l · I · cos φ / (κ · A)","ΔU = l · I · cos φ / (κ · A)"], r: 2,
         e: "Faktor 2: Der Strom fließt über Hin- und Rückleiter. √3 gilt für Drehstrom (symmetrische Last)." },
@@ -1745,7 +1745,7 @@ window.THEMEN = [
       { k: 5, q: "Die Leitung wird doppelt so lang und der Strom halb so groß. Wie ändert sich ΔU?", a: ["Verdoppelt sich","Viertelt sich","Halbiert sich","Vervierfacht sich","Bleibt gleich"], r: 4,
         e: "ΔU ~ l · I: 2 · 0,5 = 1 → unverändert." },
     ] },
-  { id: "drehstrom", titel: "Drehstrommotor: Stern & Dreieck", icon: "🔺", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["EB","MT","IM"],
+  { id: "drehstrom", bild: "img/drehstrom.jpg", titel: "Drehstrommotor: Stern & Dreieck", icon: "🔺", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["EB","MT","IM"],
     fragen: [
       { k: 0, q: "Netz 400 V (Außenleiterspannung). Welche Spannung liegt in Sternschaltung an einem Strang?", a: ["≈ 690 V","≈ 133 V","≈ 230 V","≈ 566 V","400 V"], r: 2,
         e: "U_Strang = U / √3 = 400 V / 1,732 ≈ 231 V. In Dreieck liegt die volle Außenleiterspannung am Strang." },
@@ -1762,7 +1762,7 @@ window.THEMEN = [
       { k: 6, q: "Wie änderst du die Drehrichtung eines Drehstrommotors?", a: ["Die Netzfrequenz halbieren","N und PE tauschen","Alle drei Außenleiter zyklisch tauschen","Von Stern auf Dreieck umklemmen","Zwei Außenleiter tauschen"], r: 4,
         e: "Tausch von zwei Außenleitern kehrt die Phasenfolge und damit das Drehfeld um." },
     ] },
-  { id: "erstpruefung", titel: "Erstprüfung nach DIN VDE 0100-600", icon: "🔍", kat: "pruefen", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
+  { id: "erstpruefung", bild: "img/erstpruefung.jpg", titel: "Erstprüfung nach DIN VDE 0100-600", icon: "🔍", kat: "pruefen", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
     fragen: [
       { k: 0, q: "Womit beginnt die Erstprüfung einer neuen Anlage?", a: ["Mit dem Erproben unter Last","Mit dem Besichtigen","Mit dem Messen der Schleifenimpedanz","Mit der Isolationsmessung unter Netzspannung","Mit der Auslöseprüfung des RCD"], r: 1,
         e: "Erst besichtigen (spannungsfrei: richtige Betriebsmittel, Beschädigungen, Kennzeichnung), dann erproben und messen." },
@@ -1777,7 +1777,7 @@ window.THEMEN = [
       { k: 5, q: "Was zeigt die Messung „Durchgängigkeit des Schutzleiters“?", a: ["Die Auslösezeit des RCD","Die Trennung zwischen L und N","Den Isolationswiderstand des Neutralleiters","Die niederohmige Verbindung zur Haupterdungsschiene","Die Belastbarkeit der Außenleiter"], r: 3,
         e: "Nur eine niederohmige PE-Verbindung sorgt im Fehlerfall für einen hohen Fehlerstrom und damit für die Abschaltung." },
     ] },
-  { id: "wiso-ausbildung", titel: "Ausbildungsvertrag & Berufsbildung", icon: "🎓", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "wiso-ausbildung", bild: "img/wiso-ausbildung.jpg", titel: "Ausbildungsvertrag & Berufsbildung", icon: "🎓", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Wie lange dauert die Probezeit im Ausbildungsverhältnis nach dem Berufsbildungsgesetz?", a: ["2 Wochen bis 2 Monate","Genau 6 Monate","1 bis 4 Monate","1 bis 12 Monate","3 bis 6 Monate"], r: 2,
         e: "§ 20 BBiG: mindestens einen Monat, höchstens vier Monate." },
@@ -1794,7 +1794,7 @@ window.THEMEN = [
       { k: "n7", q: "Welche beiden Lernorte bilden das duale System der Berufsausbildung?", a: ["Betrieb und Berufsschule","Kammer und Agentur für Arbeit","Betrieb und Kammer","Berufsschule und Hochschule","Betrieb und Gewerkschaft"], r: 0,
         e: "Der Betrieb vermittelt vor allem die Praxis, die Berufsschule Fachtheorie und Allgemeinbildung." },
     ] },
-  { id: "wiso-arbeitsrecht", titel: "Arbeitsvertrag & Kündigung", icon: "📄", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "wiso-arbeitsrecht", bild: "img/wiso-arbeitsrecht.jpg", titel: "Arbeitsvertrag & Kündigung", icon: "📄", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Ein Facharbeiter kündigt nach vier Jahren im Betrieb. Welche gesetzliche Grundkündigungsfrist gilt für ihn?", a: ["4 Wochen zum 15. oder Monatsende","3 Monate zum Monatsende","2 Wochen zum Monatsende","6 Wochen zum Quartalsende","1 Monat zum Quartalsende"], r: 0,
         e: "§ 622 Abs. 1 BGB. Die längeren Fristen nach Betriebszugehörigkeit gelten gesetzlich nur für Kündigungen durch den Arbeitgeber." },
@@ -1811,7 +1811,7 @@ window.THEMEN = [
       { k: "n7", q: "Wie lange zahlt der Arbeitgeber bei Krankheit das Entgelt in der Regel weiter?", a: ["Bis zu 2 Wochen","Bis zu 4 Wochen","Bis zu 6 Wochen","Bis zu 12 Wochen","Bis zu 78 Wochen"], r: 2,
         e: "§ 3 Entgeltfortzahlungsgesetz: bis zu sechs Wochen. Danach zahlt die gesetzliche Krankenkasse Krankengeld." },
     ] },
-  { id: "wiso-arbeitsschutz", titel: "Arbeitszeit, Urlaub & Jugendschutz", icon: "⏱️", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "wiso-arbeitsschutz", bild: "img/wiso-arbeitsschutz.jpg", titel: "Arbeitszeit, Urlaub & Jugendschutz", icon: "⏱️", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Eine 17-jährige Auszubildende arbeitet 8 Stunden am Tag. Wie viel Ruhepause steht ihr mindestens zu?", a: ["15 Minuten","90 Minuten","45 Minuten","30 Minuten","60 Minuten"], r: 4,
         e: "§ 11 JArbSchG: 60 Minuten bei mehr als sechs Stunden Arbeitszeit, 30 Minuten bei mehr als 4,5 bis zu 6 Stunden." },
@@ -1826,7 +1826,7 @@ window.THEMEN = [
       { k: "n6", q: "Wer muss die Schutzausrüstung bezahlen, die eine Gefährdungsbeurteilung vorschreibt?", a: ["Die Krankenkasse","Die Beschäftigten","Der Arbeitgeber","Je zur Hälfte Betrieb und Beschäftigte","Die Gewerkschaft"], r: 2,
         e: "Nach § 3 ArbSchG darf der Arbeitgeber die Kosten für Arbeitsschutzmaßnahmen nicht den Beschäftigten auferlegen." },
     ] },
-  { id: "wiso-betriebsrat", titel: "Betriebsrat, JAV & Tarifvertrag", icon: "🤝", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "wiso-betriebsrat", bild: "img/wiso-betriebsrat.jpg", titel: "Betriebsrat, JAV & Tarifvertrag", icon: "🤝", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Ab wie vielen ständigen wahlberechtigten Beschäftigten kann ein Betriebsrat gewählt werden?", a: ["Ab 50","Ab 5","Ab 20","Ab 3","Ab 10"], r: 1,
         e: "§ 1 BetrVG: mindestens fünf ständige wahlberechtigte Arbeitnehmer, davon drei wählbar." },
@@ -1845,7 +1845,7 @@ window.THEMEN = [
       { k: "n8", q: "Was gilt während der Laufzeit eines Tarifvertrags?", a: ["Friedenspflicht","Kündigungsverbot für alle","Aussperrungsgebot","Verbot von Überstunden","Streikpflicht"], r: 0,
         e: "Solange der Tarifvertrag läuft, dürfen die Parteien über die darin geregelten Punkte keine Arbeitskämpfe führen." },
     ] },
-  { id: "wiso-sozialversicherung", titel: "Sozialversicherung & Lohnabrechnung", icon: "🛟", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "wiso-sozialversicherung", bild: "img/wiso-sozialversicherung.jpg", titel: "Sozialversicherung & Lohnabrechnung", icon: "🛟", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Welcher Zweig der Sozialversicherung wird allein vom Arbeitgeber bezahlt?", a: ["Rentenversicherung","Krankenversicherung","Pflegeversicherung","Arbeitslosenversicherung","Gesetzliche Unfallversicherung"], r: 4,
         e: "Träger sind die Berufsgenossenschaften und Unfallkassen. Die anderen Beiträge teilen sich Arbeitgeber und Beschäftigte." },
@@ -1860,7 +1860,7 @@ window.THEMEN = [
       { k: "n6", q: "Welche Einrichtung ist Träger der gesetzlichen Unfallversicherung in der Metallindustrie?", a: ["Deutsche Rentenversicherung","Berufsgenossenschaft","Agentur für Arbeit","Krankenkasse","Gewerbeaufsichtsamt"], r: 1,
         e: "In der Metallbranche ist das die BGHM. Sie berät zur Unfallverhütung und zahlt Heilbehandlung, Reha und Unfallrenten." },
     ] },
-  { id: "wiso-unternehmen", titel: "Unternehmen, Kosten & Verträge", icon: "🏢", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "wiso-unternehmen", bild: "img/wiso-unternehmen.jpg", titel: "Unternehmen, Kosten & Verträge", icon: "🏢", kat: "wiso", datum: "2026-12-21", video: "", ap: [2], bereich: "P", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Mit welchem Mindeststammkapital wird eine GmbH gegründet?", a: ["25 000 €","10 000 €","1 €","50 000 €","100 000 €"], r: 0,
         e: "§ 5 GmbHG: 25 000 €. Die Unternehmergesellschaft (UG) kann ab 1 € starten, eine AG braucht 50 000 € Grundkapital." },
@@ -1879,7 +1879,7 @@ window.THEMEN = [
       { k: "n8", q: "Welche Kosten entstehen, wenn ein Betrieb Umweltschäden verursacht und die Allgemeinheit dafür zahlt?", a: ["Fixe Kosten","Lohnnebenkosten","Rüstkosten","Kalkulatorische Kosten","Externe Kosten"], r: 4,
         e: "Externe Kosten tauchen nicht in der Rechnung des Verursachers auf. Nachhaltiges Wirtschaften will sie vermeiden." },
     ] },
-  { id: "gefahrstoffe", titel: "Gefahrstoffe, Zeichen & Umweltschutz", icon: "☣️", kat: "sicherheit", datum: "2026-12-21", video: "", ap: [1,2], bereich: "M", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "gefahrstoffe", bild: "img/gefahrstoffe.jpg", titel: "Gefahrstoffe, Zeichen & Umweltschutz", icon: "☣️", kat: "sicherheit", datum: "2026-12-21", video: "", ap: [1,2], bereich: "M", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Welche Form und Farbe haben Warnzeichen?", a: ["Rotes Quadrat","Grünes Rechteck","Rundes blaues Zeichen","Gelbes Dreieck mit schwarzem Rand","Rundes Zeichen mit rotem Rand"], r: 3,
         e: "Warnzeichen: gelbes Dreieck. Gebot: blauer Kreis, Verbot: roter Ring mit Schrägbalken, Rettung: grün, Brandschutz: rot." },
@@ -1898,7 +1898,7 @@ window.THEMEN = [
       { k: "n8", q: "Welche Brandklasse haben brennende Metallspäne, z. B. aus Magnesium?", a: ["Brandklasse F","Brandklasse D","Brandklasse A","Brandklasse B","Brandklasse C"], r: 1,
         e: "Metallbrände löscht man mit Metallbrandpulver oder trockenem Sand. Wasser ist gefährlich, weil sich Knallgas bilden kann." },
     ] },
-  { id: "grafcet", titel: "GRAFCET lesen", icon: "🪜", kat: "steuerung", datum: "2026-12-21", video: "", ap: [2], bereich: "K", berufe: ["IM","MT","EB"],
+  { id: "grafcet", bild: "img/grafcet.jpg", titel: "GRAFCET lesen", icon: "🪜", kat: "steuerung", datum: "2026-12-21", video: "", ap: [2], bereich: "K", berufe: ["IM","MT","EB"],
     fragen: [
       { k: "n1", q: "Wie ist in einem GRAFCET der Anfangsschritt dargestellt?", a: ["Als Raute","Mit einem Pfeil nach unten","Mit doppeltem Rahmen","Mit gestricheltem Rahmen","Als Kreis"], r: 2,
         e: "Der Anfangsschritt (Initialschritt) hat einen doppelten Rahmen. Er ist nach dem Einschalten der Steuerung aktiv." },
@@ -1913,7 +1913,7 @@ window.THEMEN = [
       { k: "n6", q: "Eine Transitionsbedingung lautet „5s/X3“. Was bedeutet das?", a: ["Weiterschalten nach 3 s in Schritt 5","Schritt 3 dauert höchstens 3 s","Fünf Schritte werden übersprungen","Weiterschalten 5 s nach Beginn von Schritt 3","Schritt 3 wird fünfmal wiederholt"], r: 3,
         e: "X3 ist die Schrittvariable von Schritt 3. Sie muss fünf Sekunden lang anstehen, dann ist die Bedingung erfüllt." },
     ] },
-  { id: "sps-programm", titel: "SPS-Programm: Merker, Flanken, Zeiten", icon: "⌨️", kat: "steuerung", datum: "2026-12-21", video: "", ap: [2], bereich: "K", berufe: ["MT","EB","IM"],
+  { id: "sps-programm", bild: "img/sps-programm.jpg", titel: "SPS-Programm: Merker, Flanken, Zeiten", icon: "⌨️", kat: "steuerung", datum: "2026-12-21", video: "", ap: [2], bereich: "K", berufe: ["MT","EB","IM"],
     fragen: [
       { k: "n1", q: "In welcher Reihenfolge arbeitet eine SPS einen Zyklus ab?", a: ["Alle drei Vorgänge laufen genau gleichzeitig","Ausgänge schreiben, Programm löschen, Eingänge lesen","Eingänge lesen, Ausgänge schreiben, Programm bearbeiten","Eingänge lesen, Programm bearbeiten, Ausgänge schreiben","Programm bearbeiten, Eingänge lesen, Ausgänge schreiben"], r: 3,
         e: "Das heißt EVA-Prinzip. Die Eingänge werden im Prozessabbild gespeichert, die Ausgänge erst am Zyklusende ausgegeben." },
@@ -1930,7 +1930,7 @@ window.THEMEN = [
       { k: "n7", q: "Ein Ausgang soll 1 sein, wenn E1 = 1 und E2 = 0 ist. Welche Gleichung passt?", a: ["A = E1 ∨ ¬E2","A = ¬(E1 ∧ E2)","A = E1 ∨ E2","A = ¬E1 ∧ E2","A = E1 ∧ ¬E2"], r: 4,
         e: "∧ bedeutet UND, ∨ ODER und ¬ NICHT. E2 wird negiert und mit E1 UND-verknüpft." },
     ] },
-  { id: "qualitaet", titel: "Qualitätssicherung & Regelkarte", icon: "📊", kat: "pruefen", datum: "2026-12-21", video: "", ap: [2], bereich: "A", berufe: ["IM","ZM","MT","KM"],
+  { id: "qualitaet", bild: "img/qualitaet.jpg", titel: "Qualitätssicherung & Regelkarte", icon: "📊", kat: "pruefen", datum: "2026-12-21", video: "", ap: [2], bereich: "A", berufe: ["IM","ZM","MT","KM"],
     fragen: [
       { k: "n1", q: "Welchen Vorteil hat eine Qualitätsregelkarte?", a: ["Sie sortiert Ausschussteile aus","Sie berechnet die Stückkosten","Sie zeigt Abweichungen, bevor Ausschuss entsteht","Sie legt die Toleranz der Zeichnung fest","Sie ersetzt die Prüfmittel"], r: 2,
         e: "Stichprobenwerte werden über der Zeit eingetragen. So wird ein Trend erkannt und der Prozess rechtzeitig korrigiert." },
@@ -1947,7 +1947,7 @@ window.THEMEN = [
       { k: "n7", q: "Messwerte: 20,02 – 20,05 – 19,99 – 20,04 – 20,00 mm. Wie groß sind Mittelwert und Spannweite?", a: ["20,04 mm und 0,05 mm","20,10 mm und 0,06 mm","20,02 mm und 0,03 mm","20,00 mm und 0,06 mm","20,02 mm und 0,06 mm"], r: 4,
         e: "Mittelwert = 100,10 / 5 = 20,02 mm. Spannweite R = 20,05 − 19,99 = 0,06 mm." },
     ] },
-  { id: "pruefmittel", titel: "Prüfmittel auswählen", icon: "🔎", kat: "pruefen", datum: "2026-12-21", video: "", ap: [1,2], bereich: "A", berufe: ["IM","ZM","MT","KM","MB"],
+  { id: "pruefmittel", bild: "img/pruefmittel.jpg", titel: "Prüfmittel auswählen", icon: "🔎", kat: "pruefen", datum: "2026-12-21", video: "", ap: [1,2], bereich: "A", berufe: ["IM","ZM","MT","KM","MB"],
     fragen: [
       { k: "n1", q: "Worin unterscheiden sich Messen und Lehren?", a: ["Es gibt keinen Unterschied","Lehren ist nur bei Gewinden erlaubt","Lehren liefert einen genaueren Zahlenwert","Messen geht nur mit digitalen Geräten","Messen liefert einen Zahlenwert, Lehren nicht"], r: 4,
         e: "Beim Messen wird mit einer Maßeinheit verglichen. Eine Lehre verkörpert Form oder Grenzmaß und sagt nur gut, Ausschuss oder Nacharbeit." },
@@ -1964,7 +1964,7 @@ window.THEMEN = [
       { k: "n7", q: "Mit welchem Gerät wird der Rundlauf einer Welle zwischen Spitzen geprüft?", a: ["Mit dem Tiefenmaß","Mit der Messuhr am Messstativ","Mit dem Haarwinkel","Mit dem Messschieber","Mit der Grenzrachenlehre"], r: 1,
         e: "Die Messuhr zeigt beim Drehen den Unterschied zwischen größtem und kleinstem Ausschlag an." },
     ] },
-  { id: "gluehen", titel: "Glühen & Oberflächenhärten", icon: "🔥", kat: "werkstoffe", datum: "2026-12-21", video: "", ap: [1,2], bereich: "B", berufe: ["IM","ZM","KM","MB"],
+  { id: "gluehen", bild: "img/gluehen.jpg", titel: "Glühen & Oberflächenhärten", icon: "🔥", kat: "werkstoffe", datum: "2026-12-21", video: "", ap: [1,2], bereich: "B", berufe: ["IM","ZM","KM","MB"],
     fragen: [
       { k: "n1", q: "Welches Glühverfahren baut innere Spannungen ab, z. B. nach dem Schweißen?", a: ["Diffusionsglühen","Normalglühen","Weichglühen","Spannungsarmglühen","Grobkornglühen"], r: 3,
         e: "Stahl wird auf etwa 550 °C bis 650 °C erwärmt und langsam abgekühlt. Gefüge und Festigkeit ändern sich dabei kaum." },
@@ -1979,7 +1979,7 @@ window.THEMEN = [
       { k: "n6", q: "Aus welchen Schritten besteht das Vergüten?", a: ["Härten und Anlassen bei hoher Temperatur","Aufkohlen und Glühen","Normalglühen und Kaltwalzen","Nitrieren und Polieren","Weichglühen und Abschrecken in Öl"], r: 0,
         e: "Angelassen wird bei etwa 450 °C bis 700 °C. Das Ziel ist hohe Festigkeit bei guter Zähigkeit, z. B. für Wellen und Schrauben." },
     ] },
-  { id: "guss-nichteisen", titel: "Gusseisen, Aluminium & Kunststoffe", icon: "🧱", kat: "werkstoffe", datum: "2026-12-21", video: "", ap: [1,2], bereich: "B", berufe: ["IM","ZM","MT","KM","MB"],
+  { id: "guss-nichteisen", bild: "img/guss-nichteisen.jpg", titel: "Gusseisen, Aluminium & Kunststoffe", icon: "🧱", kat: "werkstoffe", datum: "2026-12-21", video: "", ap: [1,2], bereich: "B", berufe: ["IM","ZM","MT","KM","MB"],
     fragen: [
       { k: "n1", q: "Welche Form hat der Grafit im Gusseisen EN-GJL-250?", a: ["Es enthält keinen Grafit","Nadelform aus Zementit","Kugelform","Lamellenform","Würmchenform"], r: 3,
         e: "L steht für Lamellengrafit, S (EN-GJS) für Kugelgrafit. Die Lamellen dämpfen Schwingungen gut, wirken aber wie innere Kerben." },
@@ -1996,7 +1996,7 @@ window.THEMEN = [
       { k: "n7", q: "Welche Eigenschaft macht Polyamid (PA) für Zahnräder und Gleitlager geeignet?", a: ["Beständigkeit bis 600 °C","Keinerlei Feuchtigkeitsaufnahme","Höhere Festigkeit als Vergütungsstahl","Gute Gleiteigenschaften und Verschleißfestigkeit","Sehr hohe elektrische Leitfähigkeit"], r: 3,
         e: "PA läuft leise und mit wenig Schmierung. Zu beachten: Es nimmt Feuchtigkeit auf und quillt dabei leicht." },
     ] },
-  { id: "fraesen-spannen", titel: "Spannen, Teilkopf & Schleifen", icon: "🗜️", kat: "fertigung", datum: "2026-12-21", video: "", ap: [1,2], bereich: "C", berufe: ["IM","ZM","KM"],
+  { id: "fraesen-spannen", bild: "img/fraesen-spannen.jpg", titel: "Spannen, Teilkopf & Schleifen", icon: "🗜️", kat: "fertigung", datum: "2026-12-21", video: "", ap: [1,2], bereich: "C", berufe: ["IM","ZM","KM"],
     fragen: [
       { k: "n1", q: "Mit dem Universalteilkopf (Übersetzung 40:1) sollen 32 Zähne gefräst werden. Wie viele Kurbelumdrehungen sind je Teilung nötig?", a: ["⅘ Umdrehung","1 ½ Umdrehungen","1 ¼ Umdrehungen","4 Umdrehungen","8 Umdrehungen"], r: 2,
         e: "nK = i / T = 40 / 32 = 1,25. Das ist eine volle Umdrehung und z. B. 5 Lochabstände auf dem 20er-Lochkreis." },
@@ -2013,7 +2013,7 @@ window.THEMEN = [
       { k: "n7", q: "Wozu wird eine Schleifscheibe abgerichtet?", a: ["Um sie auszuwuchten","Um ihren Durchmesser zu vergrößern","Um Form und Schärfe wiederherzustellen","Um das Bindemittel auszuhärten","Um die Drehzahl zu begrenzen"], r: 2,
         e: "Der Abrichtdiamant entfernt stumpfe Körner und zugesetzte Poren. Danach läuft die Scheibe wieder rund und schneidet." },
     ] },
-  { id: "cnc-nullpunkt", titel: "CNC: Nullpunkte, Korrektur, G96", icon: "🧭", kat: "fertigung", datum: "2026-12-21", video: "", ap: [2], bereich: "C", berufe: ["ZM","IM"],
+  { id: "cnc-nullpunkt", bild: "img/cnc-nullpunkt.jpg", titel: "CNC: Nullpunkte, Korrektur, G96", icon: "🧭", kat: "fertigung", datum: "2026-12-21", video: "", ap: [2], bereich: "C", berufe: ["ZM","IM"],
     fragen: [
       { k: "n1", q: "Welcher Bezugspunkt wird beim Einrichten von der Fachkraft am Werkstück festgelegt?", a: ["Schlittenbezugspunkt F","Werkstücknullpunkt W","Maschinennullpunkt M","Referenzpunkt R","Werkzeugträgerbezugspunkt T"], r: 1,
         e: "W wird so gewählt, dass die Zeichnungsmaße direkt übernommen werden können. M legt der Hersteller fest, R dient zum Eichen der Wegmesssysteme." },
@@ -2030,7 +2030,7 @@ window.THEMEN = [
       { k: "n7", q: "Ein Fertigteil ist beim Drehen im Durchmesser 0,06 mm zu groß. Um welchen Wert ist die Werkzeugkorrektur in X zu ändern, wenn sie auf den Radius bezogen ist?", a: ["+0,06 mm","+0,03 mm","−0,06 mm","−0,03 mm","−0,12 mm"], r: 3,
         e: "Der Meißel muss näher an die Drehachse. 0,06 mm im Durchmesser sind 0,03 mm im Radius." },
     ] },
-  { id: "umformen-laenge", titel: "Gestreckte Länge & Umformen", icon: "📐", kat: "fertigung", datum: "2026-12-21", video: "", ap: [1], bereich: "E", berufe: ["KM","MB","IM"],
+  { id: "umformen-laenge", bild: "img/umformen-laenge.jpg", titel: "Gestreckte Länge & Umformen", icon: "📐", kat: "fertigung", datum: "2026-12-21", video: "", ap: [1], bereich: "E", berufe: ["KM","MB","IM"],
     fragen: [
       { k: "n1", q: "Ein Flachstahl (t = 10 mm) wird zu einem Halbkreis mit Innenradius 95 mm gebogen. Wie groß ist die gestreckte Länge des Bogens (neutrale Faser in der Mitte)?", a: ["≈ 298 mm","≈ 157 mm","≈ 628 mm","≈ 314 mm","≈ 330 mm"], r: 3,
         e: "Rm = 95 + 5 = 100 mm. l = π · Rm = π · 100 mm = 314,2 mm." },
@@ -2045,7 +2045,7 @@ window.THEMEN = [
       { k: "n6", q: "Welcher Vorteil gilt für das Schmieden gegenüber dem Zerspanen aus dem Vollen?", a: ["Kleinere Toleranzen ohne Nacharbeit","Günstiger Faserverlauf, hohe Festigkeit","Geeignet für Gusseisen mit Lamellengrafit","Keine Erwärmung erforderlich","Bessere Oberfläche ohne Zunder"], r: 1,
         e: "Der Faserverlauf folgt der Form und wird nicht durchtrennt. Dafür entstehen Zunder und größere Toleranzen." },
     ] },
-  { id: "loeten", titel: "Löten: weich und hart", icon: "🫠", kat: "fuegen", datum: "2026-12-21", video: "", ap: [1], bereich: "F", berufe: ["IM","MT","KM","MB","EB"],
+  { id: "loeten", bild: "img/loeten.jpg", titel: "Löten: weich und hart", icon: "🫠", kat: "fuegen", datum: "2026-12-21", video: "", ap: [1], bereich: "F", berufe: ["IM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Bei welcher Arbeitstemperatur liegt die Grenze zwischen Weich- und Hartlöten?", a: ["180 °C","300 °C","650 °C","900 °C","450 °C"], r: 4,
         e: "Weichlöten unter 450 °C, Hartlöten darüber. Hartlötverbindungen halten größere Kräfte aus." },
@@ -2058,7 +2058,7 @@ window.THEMEN = [
       { k: "n5", q: "Welcher Fehler führt zu einer matten, körnigen „kalten Lötstelle“?", a: ["Zu dünner Lötdraht","Zu glatte Oberfläche","Zu viel Flussmittel und zu langes Erwärmen","Zu geringe Temperatur oder Bewegung beim Erstarren","Zu kleine Lötspitze bei hoher Temperatur"], r: 3,
         e: "Das Lot hat nicht richtig benetzt. Die Verbindung hat einen hohen Übergangswiderstand und hält mechanisch schlecht." },
     ] },
-  { id: "berechnung-mechanik", titel: "Kraft, Arbeit & Leistung rechnen", icon: "🧮", kat: "festigkeit", datum: "2026-12-21", video: "", ap: [1,2], bereich: "H", berufe: ["IM","ZM","MT","KM","MB","EB"],
+  { id: "berechnung-mechanik", bild: "img/berechnung-mechanik.jpg", titel: "Kraft, Arbeit & Leistung rechnen", icon: "🧮", kat: "festigkeit", datum: "2026-12-21", video: "", ap: [1,2], bereich: "H", berufe: ["IM","ZM","MT","KM","MB","EB"],
     fragen: [
       { k: "n1", q: "Eine Welle aus Stahl (ρ = 7,85 kg/dm³) hat Ø 60 mm und 500 mm Länge. Wie groß ist ihre Masse?", a: ["≈ 1,1 kg","≈ 5,5 kg","≈ 14,1 kg","≈ 11,1 kg","≈ 44,4 kg"], r: 3,
         e: "V = π / 4 · (0,6 dm)² · 5 dm = 1,414 dm³. m = 1,414 · 7,85 = 11,1 kg." },
@@ -2075,7 +2075,7 @@ window.THEMEN = [
       { k: "n7", q: "Ein Motor nimmt 2,5 kW auf und gibt 2,0 kW ab. Wie groß ist sein Wirkungsgrad?", a: ["75 %","50 %","80 %","20 %","125 %"], r: 2,
         e: "η = Pab / Pzu = 2,0 / 2,5 = 0,80. Ein Wirkungsgrad kann nie größer als 100 % sein." },
     ] },
-  { id: "pneumatik-schaltplan", titel: "Pneumatik: Schaltplan & Logik", icon: "🌀", kat: "pneumatik", datum: "2026-12-21", video: "", ap: [1,2], bereich: "I", berufe: ["IM","ZM","MT","KM","EB"],
+  { id: "pneumatik-schaltplan", bild: "img/pneumatik-schaltplan.jpg", titel: "Pneumatik: Schaltplan & Logik", icon: "🌀", kat: "pneumatik", datum: "2026-12-21", video: "", ap: [1,2], bereich: "I", berufe: ["IM","ZM","MT","KM","EB"],
     fragen: [
       { k: "n1", q: "Welche Bauteile gehören zu einer Wartungseinheit?", a: ["Wegeventil, Drossel und Zylinder","Sensor, Ventilinsel und Netzteil","Filter, Druckregelventil und Manometer","Verdichter, Kühler und Kessel","Pumpe, Tank und Rücklauffilter"], r: 2,
         e: "Dazu kann ein Öler kommen. Die Wartungseinheit reinigt die Druckluft und hält den Betriebsdruck konstant." },
@@ -2090,7 +2090,7 @@ window.THEMEN = [
       { k: "n6", q: "Ein doppeltwirkender Zylinder verbraucht je Doppelhub 1,2 l Luft bei 6 bar Überdruck. Wie viel Luft im Normzustand ist das etwa (Umgebungsdruck 1 bar)?", a: ["≈ 1,2 l","≈ 7,2 l","≈ 8,4 l","≈ 0,2 l","≈ 12 l"], r: 2,
         e: "Absoluter Druck = 6 + 1 = 7 bar. V = 1,2 l · 7 = 8,4 l. Gerechnet wird mit dem absoluten Druck." },
     ] },
-  { id: "hydraulik-anlage", titel: "Hydraulikanlage: Ventile & Störungen", icon: "🛢️", kat: "pneumatik", datum: "2026-12-21", video: "", ap: [2], bereich: "I", berufe: ["IM","MT","KM"],
+  { id: "hydraulik-anlage", bild: "img/hydraulik-anlage.jpg", titel: "Hydraulikanlage: Ventile & Störungen", icon: "🛢️", kat: "pneumatik", datum: "2026-12-21", video: "", ap: [2], bereich: "I", berufe: ["IM","MT","KM"],
     fragen: [
       { k: "n1", q: "Welche Aufgabe hat das Druckbegrenzungsventil an der Pumpe?", a: ["Es steuert die Richtung des Zylinders","Es hält den Druck an einem Verbraucher konstant","Es erhöht den Volumenstrom","Es schützt die Anlage vor zu hohem Druck","Es kühlt das Hydrauliköl"], r: 3,
         e: "Steigt der Druck über den eingestellten Wert, öffnet es und leitet das Öl in den Tank. Einen konstanten Druck am Verbraucher hält das Druckregelventil." },
@@ -2137,7 +2137,7 @@ window.THEMEN = [
       { k: 5, q: "Mit welchem Schaber bearbeitest du die gewölbte Lauffläche einer Gleitlagerschale?", a: ["Flachschaber","Dreikantschaber","Reibahle","Kegelsenker","Flachfeile Hieb 1"], r: 1,
         e: "Flach- und Ziehschaber sind für ebene Flächen. Für gewölbte Flächen (Rundschaben) nimmt man Dreikant- oder Löffelschaber." },
     ] },
-  { id: "elektro-rechnen", titel: "Elektro: Leistung, Arbeit, Schaltungen", icon: "🔋", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["MT","EB","IM"],
+  { id: "elektro-rechnen", bild: "img/elektro-rechnen.jpg", titel: "Elektro: Leistung, Arbeit, Schaltungen", icon: "🔋", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["MT","EB","IM"],
     fragen: [
       { k: "n1", q: "Ein Heizgerät nimmt an 230 V eine Leistung von 2 000 W auf. Wie groß ist der Strom?", a: ["≈ 460 A","≈ 4,3 A","≈ 11,5 A","≈ 8,7 A","≈ 0,12 A"], r: 3,
         e: "I = P / U = 2 000 W / 230 V = 8,7 A." },
@@ -2154,7 +2154,7 @@ window.THEMEN = [
       { k: "n7", q: "R₁ = 20 Ω und R₂ = 30 Ω sind parallel geschaltet. Wie groß ist der Gesamtwiderstand?", a: ["600 Ω","10 Ω","50 Ω","25 Ω","12 Ω"], r: 4,
         e: "R = R₁ · R₂ / (R₁ + R₂) = 600 / 50 = 12 Ω. Er ist immer kleiner als der kleinste Einzelwiderstand." },
     ] },
-  { id: "schutzarten", titel: "Schutzklassen, IP & Wirkung des Stroms", icon: "🧤", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["EB","MT","IM"],
+  { id: "schutzarten", bild: "img/schutzarten.jpg", titel: "Schutzklassen, IP & Wirkung des Stroms", icon: "🧤", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["EB","MT","IM"],
     fragen: [
       { k: "n1", q: "Was bedeutet die Schutzart IP54?", a: ["Strahlwassergeschützt, nicht staubgeschützt","Staubgeschützt und gegen Spritzwasser geschützt","Ohne Schutz gegen Fremdkörper","Nur gegen Tropfwasser geschützt","Staubdicht und zeitweilig untertauchbar"], r: 1,
         e: "Erste Ziffer 5: staubgeschützt. Zweite Ziffer 4: Schutz gegen Spritzwasser aus allen Richtungen." },
@@ -2169,7 +2169,7 @@ window.THEMEN = [
       { k: "n6", q: "Wer darf ohne Aufsicht Reparaturen an elektrischen Anlagen ausführen?", a: ["Jeder Auszubildende im 2. Lehrjahr","Die Sicherheitsbeauftragten","Jede volljährige Person","Eine elektrotechnisch unterwiesene Person allein","Eine Elektrofachkraft"], r: 4,
         e: "Die DGUV Vorschrift 3 verlangt eine Elektrofachkraft oder Arbeiten unter ihrer Leitung und Aufsicht." },
     ] },
-  { id: "eb-motorschutz", titel: "Motorschutz, cos φ & Kompensation", icon: "⚙️", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
+  { id: "eb-motorschutz", bild: "img/eb-motorschutz.jpg", titel: "Motorschutz, cos φ & Kompensation", icon: "⚙️", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["EB","MT"],
     fragen: [
       { k: "n1", q: "Auf welchen Wert wird ein Motorschutzrelais bei Direktanlauf eingestellt?", a: ["Auf den Nennstrom der Vorsicherung","Auf den doppelten Nennstrom","Auf den Anlaufstrom des Motors","Auf den Nennstrom des Motors","Auf den Leerlaufstrom"], r: 3,
         e: "Liegt das Relais bei Stern-Dreieck in der Strangleitung, wird auf 0,58 · IN eingestellt." },
@@ -2184,7 +2184,7 @@ window.THEMEN = [
       { k: "n6", q: "Was passiert, wenn bei einem laufenden Drehstrommotor ein Außenleiter ausfällt?", a: ["Er läuft weiter und überhitzt","Er wechselt die Drehrichtung","Er bleibt sofort ohne Folgen stehen","Er speist Strom ins Netz zurück","Er läuft mit doppelter Drehzahl"], r: 0,
         e: "Die zwei übrigen Leiter müssen die ganze Last übernehmen. Ohne Motorschutz verbrennt die Wicklung." },
     ] },
-  { id: "netzwerk-bus", titel: "Industrienetz & Feldbus", icon: "🌐", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["MT","EB"],
+  { id: "netzwerk-bus", bild: "img/netzwerk-bus.jpg", titel: "Industrienetz & Feldbus", icon: "🌐", kat: "elektro", datum: "2026-12-21", video: "", ap: [2], bereich: "J", berufe: ["MT","EB"],
     fragen: [
       { k: "n1", q: "Ein Gerät hat die Adresse 192.168.10.25 mit der Maske 255.255.255.0. Welches Gerät liegt im selben Netz?", a: ["192.169.10.25","192.168.1.25","192.168.10.200","10.168.10.25","192.168.11.25"], r: 2,
         e: "Die Maske legt fest, dass die ersten drei Zahlen gleich sein müssen. Nur die letzte Zahl ist die Geräteadresse." },
@@ -2197,7 +2197,7 @@ window.THEMEN = [
       { k: "n5", q: "Wozu werden Datenleitungen in der Industrie geschirmt?", a: ["Zur Erhöhung der Zugfestigkeit","Zur Verringerung des Spannungsfalls","Zum Schutz vor Überspannung im Netz","Gegen Wärmeverluste","Gegen elektromagnetische Störungen"], r: 4,
         e: "Der Schirm leitet Störungen von Umrichtern und Motorleitungen ab. Daten- und Leistungskabel verlegt man deshalb auch getrennt." },
     ] },
-  { id: "zeichnung-toleranzen", titel: "Form- und Lagetoleranzen, Oberflächen", icon: "🎯", kat: "zeichnen", datum: "2026-12-21", video: "", ap: [1,2], bereich: "N", berufe: ["IM","ZM","MT","KM"],
+  { id: "zeichnung-toleranzen", bild: "img/zeichnung-toleranzen.jpg", titel: "Form- und Lagetoleranzen, Oberflächen", icon: "🎯", kat: "zeichnen", datum: "2026-12-21", video: "", ap: [1,2], bereich: "N", berufe: ["IM","ZM","MT","KM"],
     fragen: [
       { k: "n1", q: "Was steht im ersten Feld eines Toleranzrahmens?", a: ["Das Symbol der Toleranzart","Der Bezugsbuchstabe","Der Werkstoff","Die Rautiefe","Der Toleranzwert in mm"], r: 0,
         e: "Reihenfolge: Symbol, Toleranzwert, Bezug. Ein Ø vor dem Wert bedeutet eine zylinderförmige Toleranzzone." },
@@ -2214,7 +2214,7 @@ window.THEMEN = [
       { k: "n7", q: "Ein Maß steht in runden Klammern. Was bedeutet das?", a: ["Es ist ein theoretisch genaues Maß","Es ist das Rohmaß","Es ist ein Hilfsmaß","Es ist ein Prüfmaß","Es ist nicht maßstäblich gezeichnet"], r: 2,
         e: "Hilfsmaße dienen nur der Information. Theoretisch genaue Maße stehen im Rechteckrahmen, unmaßstäbliche sind unterstrichen." },
     ] },
-  { id: "instandhaltung-strategie", titel: "Instandhaltungsstrategien & Fehlersuche", icon: "🧩", kat: "instandhaltung", datum: "2026-12-21", video: "", ap: [2], bereich: "L", berufe: ["IM","MT","EB","ZM"],
+  { id: "instandhaltung-strategie", bild: "img/instandhaltung-strategie.jpg", titel: "Instandhaltungsstrategien & Fehlersuche", icon: "🧩", kat: "instandhaltung", datum: "2026-12-21", video: "", ap: [2], bereich: "L", berufe: ["IM","MT","EB","ZM"],
     fragen: [
       { k: "n1", q: "Bauteile werden nach festen Betriebsstunden getauscht, unabhängig vom Zustand. Welche Strategie ist das?", a: ["Ausfallbedingte Instandhaltung","Zustandsabhängige Instandhaltung","Verbesserung","Notinstandsetzung","Vorbeugende Instandhaltung"], r: 4,
         e: "Vorteil: gut planbar. Nachteil: Der Abnutzungsvorrat wird oft nicht ausgeschöpft." },
@@ -2231,7 +2231,7 @@ window.THEMEN = [
       { k: "n7", q: "Mit welchem Verfahren wird ein beginnender Wälzlagerschaden im Betrieb am frühesten erkannt?", a: ["Messen der Netzspannung","Schwingungsmessung","Isolationsmessung am Motor","Sichtprüfung des Gehäuses","Härteprüfung am Gehäuse"], r: 1,
         e: "Schäden an Laufbahnen erzeugen typische Schwingungsfrequenzen. Temperatur und Geräusch steigen meist erst später." },
     ] },
-  { id: "verschleiss", titel: "Verschleiß, Reibungsarten & Gleitlager", icon: "🛞", kat: "instandhaltung", datum: "2026-12-21", video: "", ap: [2], bereich: "L", berufe: ["IM","ZM","MT","KM"],
+  { id: "verschleiss", bild: "img/verschleiss.jpg", titel: "Verschleiß, Reibungsarten & Gleitlager", icon: "🛞", kat: "instandhaltung", datum: "2026-12-21", video: "", ap: [2], bereich: "L", berufe: ["IM","ZM","MT","KM"],
     fragen: [
       { k: "n1", q: "Harte Körner im Öl kratzen Riefen in eine Führungsbahn. Welcher Verschleißmechanismus liegt vor?", a: ["Abrasion","Adhäsion","Oberflächenzerrüttung","Kavitation","Tribochemische Reaktion"], r: 0,
         e: "Abrasion ist Furchung durch harte Teilchen oder raue Gegenkörper. Abhilfe: Öl filtern und Abstreifer prüfen." },
@@ -2246,7 +2246,7 @@ window.THEMEN = [
       { k: "n6", q: "Warum bestehen Lagerschalen aus weicherem Werkstoff als die Welle?", a: ["Die Lagerschale soll sich mitdrehen","Weiche Werkstoffe haben höhere Festigkeit","Weiche Werkstoffe brauchen nie Schmierung","Es verschleißt die günstigere Lagerschale","Die Welle soll sich schneller abnutzen"], r: 3,
         e: "Die Schale lässt sich leicht tauschen. Außerdem bettet weicher Werkstoff Schmutzteilchen ein und schont die Welle." },
     ] },
-  { id: "stahlbau", titel: "Stahlbau: Profile, HV-Schrauben, Kanten", icon: "🏗️", kat: "fuegen", datum: "2026-12-21", video: "", ap: [2], bereich: "F", berufe: ["KM","MB"],
+  { id: "stahlbau", bild: "img/stahlbau.jpg", titel: "Stahlbau: Profile, HV-Schrauben, Kanten", icon: "🏗️", kat: "fuegen", datum: "2026-12-21", video: "", ap: [2], bereich: "F", berufe: ["KM","MB"],
     fragen: [
       { k: "n1", q: "Wofür steht die Bezeichnung „L 60×40×5“?", a: ["U-Profil mit 40 mm Steg","Flachstahl mit 60 mm Breite","Rechteckrohr mit 5 mm Wand","Winkelstahl mit 5 mm Dicke","T-Profil mit 60 mm Höhe"], r: 3,
         e: "Die Schenkel sind 60 mm und 40 mm lang, die Dicke beträgt 5 mm." },
@@ -2261,7 +2261,7 @@ window.THEMEN = [
       { k: "n6", q: "Welcher Korrosionsschutz bildet auf Stahlbauteilen eine Zink-Eisen-Legierungsschicht?", a: ["Phosphatieren","Eloxieren","Pulverbeschichten","Feuerverzinken","Brünieren"], r: 3,
         e: "Beim Tauchen in etwa 450 °C heißes Zink legiert die Grenzschicht. Hohlprofile brauchen vorher Ein- und Auslauföffnungen, sonst droht Explosionsgefahr." },
     ] },
-  { id: "metallbau", titel: "Metallbau: Treppen, Geländer, Dübel", icon: "🚪", kat: "fuegen", datum: "2026-12-21", video: "", ap: [2], bereich: "F", berufe: ["MB","KM"],
+  { id: "metallbau", bild: "img/metallbau.jpg", titel: "Metallbau: Treppen, Geländer, Dübel", icon: "🚪", kat: "fuegen", datum: "2026-12-21", video: "", ap: [2], bereich: "F", berufe: ["MB","KM"],
     fragen: [
       { k: "n1", q: "Eine Treppe überwindet 2 800 mm Geschosshöhe mit 16 Steigungen. Wie groß ist die Steigung s?", a: ["175 mm","280 mm","180 mm","187 mm","165 mm"], r: 0,
         e: "s = 2 800 mm / 16 = 175 mm." },
@@ -2276,7 +2276,7 @@ window.THEMEN = [
       { k: "n6", q: "Wozu dient eine thermische Trennung bei Aluminiumprofilen für Fenster und Türen?", a: ["Sie erhöht die elektrische Leitfähigkeit","Sie verringert den Wärmeverlust","Sie ersetzt die Verglasung","Sie erhöht die Biegesteifigkeit stark","Sie verhindert Kontaktkorrosion"], r: 1,
         e: "Kunststoffstege verbinden Innen- und Außenschale. Aluminium leitet Wärme sehr gut, ohne Trennung gäbe es Kältebrücken und Tauwasser." },
     ] },
-  { id: "abnahme", titel: "Montage, Prüfung & Übergabe", icon: "✅", kat: "elemente", datum: "2026-12-21", video: "", ap: [2], bereich: "O", berufe: ["IM","MT","KM","EB"],
+  { id: "abnahme", bild: "img/abnahme.jpg", titel: "Montage, Prüfung & Übergabe", icon: "✅", kat: "elemente", datum: "2026-12-21", video: "", ap: [2], bereich: "O", berufe: ["IM","MT","KM","EB"],
     fragen: [
       { k: "n1", q: "Welches Dokument zeigt die räumliche Lage und Reihenfolge der Einzelteile für die Montage?", a: ["Arbeitszeitnachweis","Funktionsplan","Stückliste","Explosionszeichnung","Lieferschein"], r: 3,
         e: "In der Explosionszeichnung sind die Teile entlang ihrer Fügeachse auseinandergezogen. Positionsnummern verweisen auf die Stückliste." },
