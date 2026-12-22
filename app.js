@@ -516,6 +516,7 @@
         ${DEV ? `<label>Test-Pro (nur dev)<input type="checkbox" id="sDev" ${S.devPro ? "checked" : ""} /></label>` : ""}
       </div>
       <div class="card"><button class="btn ghost" id="mBackup">Fortschritt sichern</button><button class="btn ghost danger" id="mReset">Fortschritt löschen</button></div>
+      <div class="card"><b>DieTechnikerWelt</b><p class="muted">Zu fast jedem Thema gibt es ein kurzes Erklärvideo.</p><a class="btn ghost" href="https://www.tiktok.com/@dietechnikerwelt" target="_blank" rel="noopener">Videos auf TikTok ansehen</a><a class="btn ghost" href="mailto:lernweltdtw@gmail.com?subject=DTW%20Lernapp%20Feedback">Feedback oder Fehler melden</a></div>
       <p class="foot"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · v${META.version}</p>`;
     $("mBeruf").onclick = berufSheet;
     $("sFocus").value = String(S.focus);
@@ -662,7 +663,7 @@
     if (exam) { setTimeout(next, 250); return; }
     const exp = it.type === "tf" ? `${it.truth ? "Stimmt." : "Stimmt nicht."} Richtig ist: <b>${esc(it.right)}</b>. ${esc(it.e)}` : it.type === "match" ? (ok ? "Alles fehlerfrei zugeordnet!" : "Geschafft – mit kleinen Umwegen.") : esc(it.e);
     const rightTxt = !ok && (it.type === "mc" || it.type === "formula") ? `<span class="expR">Richtig: <b>${"ABCDE"[it.correct]}</b></span>` : "";
-    $("qFoot").innerHTML = `<div class="expP ${ok ? "ok" : "no"}"><div class="expH"><span class="expI">${ok ? ICON.check : ICON.x}</span><b>${ok ? "Richtig" : "Leider falsch"}</b>${rightTxt}</div><p>${exp}</p><button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Zum Ergebnis"}</button></div>`;
+    $("qFoot").innerHTML = `<div class="expP ${ok ? "ok" : "no"}"><div class="expH"><span class="expI">${ok ? ICON.check : ICON.x}</span><b>${ok ? "Richtig" : "Leider falsch"}</b>${rightTxt}</div><p>${exp}</p>${it.t ? `<a class="repL" href="mailto:lernweltdtw@gmail.com?subject=${encodeURIComponent("Fehler in Frage " + it.t.id + "/" + (it.t.fragen[it.i] && it.t.fragen[it.i].k != null ? it.t.fragen[it.i].k : it.i))}&body=${encodeURIComponent("Frage: " + (it.q || "") + "\n\nWas ist falsch?\n")}">Fehler in dieser Frage melden</a>` : ""}<button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Zum Ergebnis"}</button></div>`;
     $("qFoot").classList.add("on");
     $("qNext").onclick = next; $("qNext").focus();
   }
