@@ -305,21 +305,29 @@
     if (kiOn()) runKI(f); else runOCR(f);
   }
   const showLocal = (t) => { scan = { step: "doc", doc: localDoc(t) }; scTab = scan.doc.aufgaben.length ? "loes" : "cards"; card = { i: 0, flip: false }; renderScan(); };
+  const kiSum = (d) => "**" + (d.titel || "Deine Aufgabe") + "**\n" + (d.aufgaben.length ? d.aufgaben.slice(0, 3).map((a, k) => "Aufgabe " + (k + 1) + ": " + (a.ergebnis ? "Ergebnis " + a.ergebnis : a.aufgabe)).join("\n") : (d.zusammenfassung || []).slice(0, 3).join("\n")) + "\n\nDen ganzen Lösungsweg, Karteikarten und ein Quiz findest du hier:";
   async function runKI(file, text) {
-    scan = { step: "busy", st: "Foto wird vorbereitet…", p: 5 }; renderScan();
-    let tick;
+    const c = kiChat; if (c.wait) return;
+    scan = { step: "start" };
+    const um = { role: "user", local: true, content: text ? text.slice(0, 280) + (text.length > 280 ? " …" : "") : "" };
+    const upd = () => { if (cur === "scan" && scan.step === "start") { renderScan(); chatEnd(); } };
+    c.msgs.push(um); c.wait = true; c.st = "Foto wird vorbereitet …"; upd();
     try {
       let img = "";
-      if (file) { const cv = await prepImg(file, true); scan.img = cv.toDataURL("image/jpeg", 0.82); img = scan.img.split(",")[1]; }
-      scan.st = "KI liest deinen Zettel und löst die Aufgaben…"; scan.p = 15; renderScan();
-      tick = setInterval(() => { scan.p = Math.min(94, scan.p + (95 - scan.p) * 0.04); const b = document.querySelector("#v-scan .bar i"); if (b) b.style.width = scan.p + "%"; }, 400);
+      if (file) { const cv = await prepImg(file, true); um.img = cv.toDataURL("image/jpeg", 0.82); img = um.img.split(",")[1]; }
+      c.st = file ? "Ich lese deine Aufgabe und rechne …" : "Ich lese deinen Text und rechne …"; upd();
       const r = await ON.ki({ mode: "scan", image: img, text: text || "", beruf: berufName(S.beruf) });
-      clearInterval(tick);
       const d = { ...r.result, ki: true }; d.topics = analyze(d.text || "").topics.map((x) => x.t.id);
-      scan = { step: "doc", doc: d, img: scan.img, used: r.used, limit: r.limit }; scan.zid = keepZettel(d); scTab = d.aufgaben.length ? "loes" : "sum"; card = { i: 0, flip: false };
-      if (cur === "scan") renderScan();
-    } catch (e) { clearInterval(tick); scan = { step: "start" }; renderScan(); if (e.pro) return kiProSheet(file ? () => runOCR(file) : () => showLocal(text)); sheet(`<h3>KI-Auswertung nicht möglich</h3><p>${esc(e.message)}</p>${file ? `<button class="btn" id="kLoc">Ohne KI auswerten</button>` : ""}<button class="btn ghost" data-close>Schließen</button>`, () => { if ($("kLoc")) $("kLoc").onclick = () => { closeSheet(); runOCR(file); }; }); }
+      const zid = keepZettel(d);
+      c.msgs.push({ role: "assistant", local: true, content: kiSum(d), zid, doc: zid ? null : d });
+      c.ctx = ((d.titel || "") + "\n" + (d.text || "")).slice(0, 8000);
+    } catch (e) {
+      if (e.pro) { c.msgs.pop(); c.wait = false; c.st = ""; upd(); return kiProSheet(file ? () => runOCR(file) : () => showLocal(text)); }
+      c.msgs.push({ role: "assistant", local: true, content: "Das hat leider nicht geklappt: " + e.message });
+    }
+    c.wait = false; c.st = ""; upd();
   }
+  const chatEnd = () => requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight }));
   // Freier Chat + Chat zum Lernzettel teilen sich Ansicht und Senden
   let kiChat = { msgs: [], wait: false };
   const ASK = ["Wie berechne ich die Drehzahl beim Drehen?", "Was bedeutet Ø 25 H7/g6?", "Erklär mir die 5 Sicherheitsregeln", "Wann nehme ich ein Festlager?"];
@@ -328,38 +336,39 @@
   async function askKI(c, q, ctx) {
     q = q.trim(); if (!q || c.wait) return;
     if (!ON.user) return needLogin(); if (!isPro()) return proSheet();
-    const upd = () => { if (cur !== "scan") return; renderScan(); const m = document.querySelectorAll("#chat .msg"), l = m[m.length - (c.wait ? 2 : 1)]; if (l) window.scrollTo({ top: l.getBoundingClientRect().top + window.scrollY - 90 }); };
+    const upd = () => { if (cur !== "scan") return; renderScan(); if (c === kiChat) return chatEnd(); const m = document.querySelectorAll("#chat .msg"), l = m[m.length - (c.wait ? 2 : 1)]; if (l) window.scrollTo({ top: l.getBoundingClientRect().top + window.scrollY - 90 }); };
     c.msgs.push({ role: "user", content: q }); c.wait = true; upd();
-    try { const r = await ON.ki({ mode: "chat", context: ctx, messages: c.msgs.slice(-11) }); c.msgs.push({ role: "assistant", content: r.result.antwort }); } catch (e) { c.msgs.push({ role: "assistant", content: e.message }); }
+    try { const r = await ON.ki({ mode: "chat", context: ctx, messages: (() => { const m = c.msgs.filter((x) => !x.local).slice(-11).map(({ role, content }) => ({ role, content })); while (m[0] && m[0].role !== "user") m.shift(); return m; })() }); c.msgs.push({ role: "assistant", content: r.result.antwort }); } catch (e) { c.msgs.push({ role: "assistant", content: e.message }); }
     c.wait = false; upd();
   }
   const bindChat = (c, ctx) => { if (!$("chGo")) return; const send = () => askKI(c, $("chIn").value, ctx); $("chGo").onclick = send; $("chIn").onkeydown = (e) => { if (e.key === "Enter") send(); }; };
   function keepZettel(D) { S.zettel = S.zettel || []; const old = S.zettel.slice(); if (S.zettel.length >= 30) S.zettel.shift(); const id = Date.now().toString(36); S.zettel.push({ id, d: today(), doc: D }); try { save(); } catch (e) { S.zettel = old; return ""; } return id; }
   function renderScan() {
     const v = $("v-scan"), Z = (S.zettel || []).filter((z) => z.doc);
-    const saved = Z.length ? `<h3 class="sec">Deine gespeicherten Zettel</h3><div class="list">${Z.slice().reverse().map((z) => `<div class="item zRow"><button class="zOpen" data-zo="${z.id}"><span class="mi" style="--c:#40d6be">${ICON.doc}</span><span class="tx"><b>${esc(z.doc.titel)}</b><small>${new Date(z.d).toLocaleDateString("de-DE")} · ${z.doc.karten.length} Karten · ${z.doc.quiz.length} Fragen${z.doc.ki ? " · KI" : ""}</small></span></button><button class="zDel" data-zdel="${z.id}" aria-label="Löschen">${ICON.x}</button></div>`).join("")}</div>` : "";
+    const saved = Z.length ? `<div class="list">${Z.slice().reverse().map((z) => `<div class="item zRow"><button class="zOpen" data-zo="${z.id}"><span class="mi" style="--c:#40d6be">${ICON.doc}</span><span class="tx"><b>${esc(z.doc.titel)}</b><small>${new Date(z.d).toLocaleDateString("de-DE")} · ${z.doc.karten.length} Karten · ${z.doc.quiz.length} Fragen${z.doc.ki ? " · KI" : ""}</small></span></button><button class="zDel" data-zdel="${z.id}" aria-label="Löschen">${ICON.x}</button></div>`).join("")}</div>` : "";
     if (scan.step === "start") {
-      const st = !kiOn() ? "Ohne Konto nutzbar" : isPro() ? "Pro · 40 Scans pro Tag" : kiLocked() ? "Gratis-Scan verbraucht" : `${FREE_KI} Scan gratis`;
-      const how = kiOn() ? [["Foto machen", "von Aufgabe oder Lernzettel"], ["KI löst", "Schritt für Schritt erklärt"], ["Üben", "mit Karteikarten und Quiz"]] : [["Foto machen", "von deinem Lernzettel"], ["Text prüfen", "erkannten Text korrigieren"], ["Üben", "mit Karteikarten und Quiz"]];
-      v.innerHTML = `<div class="kiTop"><span class="meiAv">${meister("idle", "head")}</span><div><h2>${kiOn() ? "DTW KI" : "Lernzettel-Scanner"}</h2><p>${kiOn() ? "Ich löse deine Aufgaben und beantworte deine Fragen." : "Mach aus deinem Lernzettel Karteikarten und ein Quiz."}</p></div></div>
-        <ol class="kiHow">${how.map(([b, s], k) => `<li><span>${k + 1}</span><b>${b}</b><small>${s}</small></li>`).join("")}</ol>
-        <section class="kiOpt"><div class="kiOptH"><span class="kiOptI">${ICON.cam}</span><div><b>${kiOn() ? "Aufgabe lösen lassen" : "Lernzettel auswerten"}</b><small>${kiOn() ? "Fotografiere die Aufgabe. Du bekommst den Lösungsweg, Karteikarten und ein Quiz." : "Fotografiere deinen Zettel. Der Text wird auf deinem Gerät erkannt."}</small></div></div>
-          <label class="btn kiCam"><input type="file" accept="image/*" capture="environment" id="scCam" hidden />${ICON.cam}<span>Foto aufnehmen</span></label>
-          <div class="kiAlt"><label><input type="file" accept="image/*" id="scGal" hidden />${ICON.img}<span>Bild aus Galerie</span></label><button id="scType">${ICON.doc}<span>Text eintippen</span></button></div>
-          <p class="kiSt">${st}</p></section>
-        ${kiOn() ? `<section class="kiOpt"><div class="kiOptH"><span class="kiOptI">${ICON.spark}</span><div><b>Frage stellen ${proTag()}</b><small>Du verstehst etwas nicht? Frag die KI wie deinen Ausbilder.</small></div></div>
-          <button class="askBar" id="kiAsk"><span>${kiChat.msgs.length ? "Chat fortsetzen …" : "Deine Frage eintippen …"}</span><i>${ICON.send}</i></button>
-          <p class="kiEx">Zum Beispiel:</p><div class="askEx">${ASK.slice(0, 3).map((q, k) => `<button data-ask="${k}">${esc(q)}</button>`).join("")}</div></section>` : ""}
-        ${saved}
-        <details class="kiNote"><summary>${ICON.lock}<span>Datenschutz und Hinweise</span></summary><p>${kiOn() ? "Fotos und Fragen gehen zur Auswertung an unseren KI-Dienst (Anthropic Claude) und werden von uns nicht gespeichert. Bitte keine Namen oder privaten Daten. Die KI kann Fehler machen, prüfe wichtige Werte im Tabellenbuch." : "Ohne KI-Dienst: Der Text wird direkt auf deinem Gerät erkannt, nichts wird hochgeladen. Lösungen kommen aus den geprüften App-Fragen."}</p></details>`;
-      if ($("kiAsk")) $("kiAsk").onclick = () => { if (!ON.user) return needLogin(); if (!isPro()) return proSheet(); scan = { step: "chat" }; renderScan(); window.scrollTo(0, 0); $("chIn").focus(); };
-      v.querySelectorAll("[data-ask]").forEach((b) => (b.onclick = () => { if (ON.user && isPro()) scan = { step: "chat" }; askKI(kiChat, ASK[b.dataset.ask], ""); }));
+      const c = kiChat, st = !kiOn() ? "Ohne Konto nutzbar" : isPro() ? "Pro · 40 Fotos pro Tag" : kiLocked() ? "Gratis-Foto verbraucht · mehr mit Pro" : `${FREE_KI} Foto gratis · Fragen mit Pro`;
+      const fmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+      const hi = kiOn() ? "Hallo! Ich bin die <b>DTW KI</b>.<br><br>📷 <b>Schick mir ein Foto</b> von deiner Aufgabe – ich rechne dir den Lösungsweg Schritt für Schritt vor.<br><br>💬 Oder <b>schreib mir</b>, was du nicht verstehst." : "Hallo! Schick mir ein 📷 <b>Foto von deinem Lernzettel</b> oder füge den Text unten ein. Ich mache dir Karteikarten und ein Quiz daraus.";
+      v.innerHTML = `<div class="kiHead"><span class="meiAv sm">${meister("idle", "head")}</span><div class="hT"><b>${kiOn() ? "DTW KI" : "Lernzettel-Scanner"}</b><small>${st}</small></div>${Z.length ? `<button class="kiHB" id="kiZ">${ICON.doc}<span>${Z.length}</span></button>` : ""}${c.msgs.length && !c.wait ? `<button class="kiHB" id="chNew">Neu</button>` : ""}</div>
+        <div class="kiFree"><div class="chat" id="chat" aria-live="polite">
+          <div class="kiRow"><span class="meiAv sm">${meister("explain", "head")}</span><div class="msg assistant">${hi}</div></div>
+          ${c.msgs.length ? "" : `${kiOn() ? `<div class="kiSug"><small>Probier zum Beispiel:</small>${ASK.slice(0, 3).map((q, k) => `<button data-ask="${k}">${esc(q)}</button>`).join("")}</div>` : ""}<details class="kiNote"><summary>${ICON.lock}<span>Datenschutz und Hinweise</span></summary><p>${kiOn() ? "Fotos und Fragen gehen zur Auswertung an unseren KI-Dienst (Anthropic Claude) und werden von uns nicht gespeichert. Bitte keine Namen oder privaten Daten. Die KI kann Fehler machen, prüfe wichtige Werte im Tabellenbuch." : "Ohne KI-Dienst: Der Text wird direkt auf deinem Gerät erkannt, nichts wird hochgeladen. Lösungen kommen aus den geprüften App-Fragen."}</p></details>`}
+          ${c.msgs.map((m, i) => `<div class="msg ${m.role}${m.img ? " pic" : ""}">${m.img ? `<img src="${m.img}" alt="Dein Foto" />` : ""}${m.content ? fmt(m.content) : ""}${m.zid || m.doc ? `<button class="btn sm kiOpen" data-mo="${i}">${ICON.doc} Lösungsweg ansehen</button>` : ""}</div>`).join("")}
+          ${c.wait ? `<div class="msg assistant dots">${c.st ? `<span>${esc(c.st)}</span>` : ""}<i></i><i></i><i></i></div>` : ""}
+        </div>
+        <div class="chatIn"><label class="iconBtn kiPic" aria-label="Foto schicken"><input type="file" accept="image/*" id="scGal" hidden />${ICON.cam}</label><input id="chIn" maxlength="2000" placeholder="${kiOn() ? "Frage schreiben …" : "Text vom Zettel einfügen …"}" aria-label="Nachricht" /><button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.send}</button></div></div>`;
       const pick = (inp) => (inp.onchange = () => { const f = inp.files && inp.files[0]; inp.value = ""; if (f) scanFile(f); });
-      pick($("scCam")); pick($("scGal")); $("scType").onclick = () => { scan = { step: "edit", text: "" }; renderScan(); };
-    } else if (scan.step === "chat") {
-      v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.back}</button><div class="hT"><h2 class="pageT">Frag die KI</h2></div>${kiChat.msgs.length ? `<button class="link" id="chNew">Neuer Chat</button>` : ""}</div><div class="kiFree">${chatHTML(kiChat, `<div class="chEmpty">${meister("explain", "full")}<b>Was möchtest du wissen?</b></div>`)}</div>`;
-      $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); window.scrollTo(0, 0); }; bindChat(kiChat, "");
+      pick($("scGal"));
+      const send = () => { const t = $("chIn").value.trim(); if (!t) return; if (!kiOn()) { if (t.length < 20) return toast("Bitte mehr Text eingeben"); return showLocal(t); } askKI(kiChat, t, kiChat.ctx || ""); };
+      $("chGo").onclick = send; $("chIn").onkeydown = (e) => { if (e.key === "Enter") send(); };
+      v.querySelectorAll("[data-ask]").forEach((b) => (b.onclick = () => askKI(kiChat, ASK[b.dataset.ask], "")));
+      v.querySelectorAll("[data-mo]").forEach((b) => (b.onclick = () => { const m = kiChat.msgs[b.dataset.mo], z = m.zid && (S.zettel || []).find((x) => x.id === m.zid), d = z ? z.doc : m.doc; if (!d) return toast("Zettel nicht mehr gespeichert"); scan = { step: "doc", doc: d, zid: z ? z.id : "" }; scTab = d.aufgaben.length ? "loes" : "sum"; card = { i: 0, flip: false }; renderScan(); window.scrollTo(0, 0); }));
+      if ($("kiZ")) $("kiZ").onclick = () => { scan = { step: "list" }; renderScan(); window.scrollTo(0, 0); };
       if ($("chNew")) $("chNew").onclick = () => { kiChat = { msgs: [], wait: false }; renderScan(); };
+    } else if (scan.step === "list") {
+      v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.back}</button><div class="hT"><h2 class="pageT">Deine Zettel</h2></div></div>${saved || `<p class="note">Noch keine gespeicherten Zettel.</p>`}`;
+      $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); chatEnd(); };
     } else if (scan.step === "busy") {
       v.innerHTML = `<div class="scBusy">${scan.img ? `<figure class="scPrev"><img src="${scan.img}" alt="Dein Foto" /><i class="scanLine"></i></figure>` : ""}${meister("think", "full")}<p class="muted" id="scSt">${esc(scan.st || "")}</p>${bar(scan.p || 0)}</div>`;
     } else if (scan.step === "edit") {
@@ -385,7 +394,7 @@
         ${topics.length ? `<h3 class="sec">Passt zu diesen App-Themen</h3><div class="list">${topics.map((t) => `<button class="item" data-sct="${t.id}">${badge(t.bereich)}<span class="tx"><b>${esc(t.titel)}</b><small>${t.fragen.length} Prüfungsfragen</small></span><span class="go">Üben ›</span></button>`).join("")}</div>` : ""}
         ${scan.zid ? "" : `<button class="btn ghost" id="scSave">${ICON.doc} Lernzettel speichern</button>`}
         <details class="raw"><summary>Erkannter Text</summary><pre>${esc(D.text || "")}</pre></details>`;
-      $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); };
+      $("scBack").onclick = () => { scan = { step: "start" }; renderScan(); chatEnd(); };
       v.querySelectorAll("[data-st]").forEach((b) => (b.onclick = () => { scTab = b.dataset.st; renderScan(); }));
       v.querySelectorAll("[data-sct]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.sct })));
       if ($("fc")) { $("fc").onclick = () => { card.flip = !card.flip; renderScan(); }; $("fcP").onclick = () => { card = { i: (card.i - 1 + D.karten.length) % D.karten.length, flip: false }; renderScan(); }; $("fcN").onclick = () => { card = { i: (card.i + 1) % D.karten.length, flip: false }; renderScan(); }; }

@@ -500,3 +500,19 @@ a.btn { text-decoration:none; display:block; text-align:center; margin-top:8px; 
 details.kiNote { margin-top: 22px; font-size: 12px; color: var(--mut); } details.kiNote summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
 details.kiNote summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; } details.kiNote p { line-height: 1.5; margin: 8px 0 0; }
 .kiGuide { margin: -2px 2px 12px; font-size: 13px; color: var(--mut); line-height: 1.4; }
+
+/* v97: DTW KI als Chat */
+.kiHead { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; margin: -4px -16px 10px; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.kiHead .hT b { display: block; font-size: 16px; } .kiHead .hT small { display: block; color: var(--acc); font: 600 12px "Inter"; }
+.kiHB { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 11px; border: 1px solid var(--line2); font: 700 13px "Inter"; color: var(--tx); background: transparent; }
+.kiHB svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+#v-scan .kiFree { min-height: calc(100dvh - 210px); }
+.kiRow { display: flex; gap: 8px; align-items: flex-end; } .kiRow .msg { max-width: calc(100% - 50px); } .kiRow .meiAv.sm { width: 36px; height: 36px; }
+.kiSug { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-top: 6px; } .kiSug small { color: var(--mut); font-size: 12px; }
+.kiSug button { padding: 9px 13px; border-radius: 16px 16px 4px 16px; border: 1px solid var(--acc); color: var(--acc); background: transparent; font: 600 13.5px "Inter"; text-align: right; max-width: 86%; }
+.msg.pic { padding: 5px; } .msg.pic img { display: block; width: 200px; max-width: 100%; border-radius: 12px; } .msg.pic:not(:has(img + *)) { background: transparent; }
+.msg .kiOpen { display: flex; align-items: center; gap: 7px; margin-top: 10px; } .msg .kiOpen svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.msg.dots { align-items: center; flex-wrap: wrap; } .msg.dots span { width: 100%; font-size: 13px; color: var(--mut); margin-bottom: 4px; }
+.chatIn { align-items: center; } .chatIn .kiPic { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; background: var(--card); border: 1px solid var(--line2); color: var(--acc); cursor: pointer; }
+.chatIn .kiPic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+#v-scan details.kiNote { align-self: center; margin: 10px 0 0; }
