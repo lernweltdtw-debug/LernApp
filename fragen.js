@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 90, stand: "2026-12-21", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 91, stand: "2026-12-22", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,9 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Volumenstrom Pumpe", f: "Q = V · n  (· η_v)", n: "10 cm³ · 1450 1/min = 14 500 cm³/min ≈ 14,5 l/min", thema: "hydraulik-lang" },
+    { t: "Ringfläche Zylinder", f: "A_R = A_K − A_St = π/4 · (D² − d²)", n: "Ø63 / Ø36 → 20,99 cm² · F_ein = p · A_R", thema: "hydraulik-lang" },
+    { t: "Hydraulische Leistung", f: "P = Q · p / 600  (P in kW, Q in l/min, p in bar)", n: "20 l/min · 120 bar → 4 kW", thema: "hydraulik-lang" },
     { t: "Regeldifferenz", f: "e = w − x", n: "w 850 °C, x 838 °C → e = 12 K (positiv: Ist zu niedrig)", thema: "regelkreis" },
     { t: "Abschaltbedingung TN-System", f: "Zs ≤ U₀ / Ia", n: "B16: Ia = 5 · 16 A = 80 A → Zs ≤ 230 V / 80 A ≈ 2,88 Ω", thema: "leitungsschutz" },
     { t: "Spannungsfall Wechselstrom", f: "ΔU = 2 · l · I · cos φ / (κ · A)", n: "Cu κ = 56 m/(Ω·mm²) · 25 m, 16 A, 1,5 mm² → 9,52 V", thema: "spannungsfall" },
@@ -110,6 +113,8 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Gesperrte Mittelstellung", e: "Beim 4/3-Wegeventil sind in der Mitte P, T, A und B zu. Der Zylinder steht, die Pumpe fördert über das DBV in den Tank.", thema: "hydraulik-lang" },
+    { w: "Innere Leckage", e: "Öl strömt innen an Dichtungen vorbei (z. B. Kolbendichtung). Außen trocken, aber die Last sinkt oder der Zylinder wird langsam.", thema: "hydraulik-lang" },
     { w: "Regelung", e: "Regelgröße x wird gemessen, mit der Führungsgröße w verglichen und über die Stellgröße y angeglichen – geschlossener Wirkungsablauf.", thema: "regelkreis" },
     { w: "Störgröße z", e: "Äußere Einwirkung, die die Regelgröße ungewollt verändert (z. B. offene Ofentür, kaltes Werkstück).", thema: "regelkreis" },
     { w: "Bleibende Regelabweichung", e: "Restabweichung beim reinen P-Regler an Strecken mit Ausgleich; ein I-Anteil (PI-Regler) regelt sie aus.", thema: "regelkreis" },
@@ -2098,6 +2103,21 @@ window.THEMEN = [
         e: "Pab = Q · p / 600 = 30 · 150 / 600 = 7,5 kW. Pzu = 7,5 / 0,85 = 8,8 kW." },
       { k: "n7", q: "Was ist vor dem Lösen einer Hydraulikverschraubung zuerst zu tun?", a: ["Druckbegrenzungsventil höher einstellen","Pumpe abschalten und Druck vollständig abbauen","Verschraubung mit dem Lappen festhalten","Öltemperatur auf 60 °C bringen","Ölstand auffüllen"], r: 1,
         e: "Öl unter Druck kann die Haut durchdringen. Auch Speicher und angehobene Lasten müssen gesichert und druckentlastet sein." },
+    ] },
+  { id: "hydraulik-lang", titel: "Hydraulik erklärt: Pumpe, DBV, Wegeventil, Zylinder", icon: "🛢️", kat: "pneumatik", datum: "2026-12-22", video: "", ap: [2], bild: "img/hydraulik-lang.jpg", bereich: "I", berufe: ["IM","MT","KM"],
+    fragen: [
+      { k: 0, q: "Ein 4/3-Wegeventil mit gesperrter Mittelstellung steht in der Mitte, die Pumpe läuft weiter. Wohin fließt ihr Volumenstrom?", a: ["Über A in den Zylinder","Er staut sich, die Pumpe bleibt stehen","Über P nach T drucklos in den Tank","Über das Druckbegrenzungsventil in den Tank","In den Rücklauffilter über B"], r: 3,
+        e: "In der gesperrten Mittelstellung sind P, T, A und B zu. Der Druck steigt bis zum Öffnungsdruck des DBV, dann fließt der ganze Volumenstrom über das DBV in den Tank. Drucklos P → T wäre eine Umlauf-Mittelstellung." },
+      { k: 1, q: "Zylinder: Kolben-Ø 63 mm, Stangen-Ø 36 mm, Druck 100 bar. Wie groß ist die Einfahrkraft (ohne Reibung)?", a: ["≈ 31,2 kN","≈ 21,0 kN","≈ 10,2 kN","≈ 2,1 kN","≈ 41,4 kN"], r: 1,
+        e: "Beim Einfahren wirkt nur die Ringfläche: A_R = π/4 · (6,3² − 3,6²) ≈ 20,99 cm². F = 1 000 N/cm² · 20,99 cm² ≈ 21 000 N. 31,2 kN wäre die Kolbenfläche, 10,2 kN die Stangenfläche." },
+      { k: 2, q: "Derselbe Zylinder (Kolben-Ø 63 mm, Stange Ø 36 mm) bekommt 20 l/min. Wie schnell fährt er ein?", a: ["≈ 6,4 m/min","≈ 19,6 m/min","≈ 0,95 m/min","≈ 95 m/min","≈ 9,5 m/min"], r: 4,
+        e: "v = Q / A_R = 20 000 cm³/min / 20,99 cm² ≈ 953 cm/min ≈ 9,5 m/min. Ausfahren (ganze Kolbenfläche) wäre langsamer: ≈ 6,4 m/min." },
+      { k: 3, q: "Der Zylinder steht am Anschlag, 20 l/min laufen bei 120 bar über das Druckbegrenzungsventil. Welche Leistung wird dort in Wärme umgesetzt?", a: ["≈ 0,4 kW","≈ 2,4 kW","≈ 4 kW","≈ 6 kW","≈ 40 kW"], r: 2,
+        e: "P = Q · p / 600 = 20 l/min · 120 bar / 600 = 4 kW. Diese Leistung heizt das Öl auf – deshalb das DBV nicht dauernd überströmen lassen." },
+      { k: 4, q: "Woran unterscheidest du im Schaltplan nach DIN ISO 1219 eine Hydropumpe von einem Kompressor?", a: ["Hydraulik: Pfeil zeigt nach innen","Hydraulik: Kreis mit Quadrat","Hydraulik: Dreieck schwarz gefüllt, Pneumatik: Dreieck leer","Hydraulik: zwei Kreise ineinander","Pneumatik: Dreieck schwarz gefüllt"], r: 2,
+        e: "Das Dreieck zeigt die Förderrichtung nach außen. Schwarz gefüllt steht für Flüssigkeit (Hydraulik), leer für Luft (Pneumatik)." },
+      { k: 5, q: "Wegeventil in gesperrter Mittelstellung, die angehobene Last sinkt trotzdem langsam ab. Außen ist kein Öl zu sehen. Wahrscheinlichste Ursache?", a: ["Druckbegrenzungsventil zu hoch eingestellt","Innere Leckage, z. B. undichte Kolbendichtung","Pumpe fördert zu viel Öl","Rücklauffilter verschmutzt","Saugleitung zieht Luft"], r: 1,
+        e: "Öl strömt innen am Kolben (oder am Steuerkolben des Ventils) von einer Kammer in die andere – innere Leckage. Von außen sieht man nichts, die Last sinkt." },
     ] },
   { id: "elektro-rechnen", titel: "Elektro: Leistung, Arbeit, Schaltungen", icon: "🔋", kat: "elektro", datum: "2026-12-21", video: "", ap: [1,2], bereich: "J", berufe: ["MT","EB","IM"],
     fragen: [
