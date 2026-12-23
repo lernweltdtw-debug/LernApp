@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 98, stand: "2026-12-23", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 99, stand: "2026-12-23", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Sehne statt Durchmesser", f: "s = 2 · √(r² − e²)", n: "Ø 32, 2,5 mm außermittig → 31,6 mm (Innenmessung zu klein)", thema: "messschieber2" },
     { t: "Kettendurchhang (Richtwert)", f: "f ≈ 1–2 % · a", n: "a = 500 mm → f ≈ 5–10 mm (laut Herstellern, im Leertrum)", thema: "kettentrieb" },
     { t: "Kettenlängung", f: "Längung = (L_gemessen / (n · p) − 1) · 100 %", n: "08B, 10 Teilungen: Soll 127 mm, bei 3 % ≈ 130,8 mm → tauschen", thema: "kettentrieb" },
     { t: "Tragpunktdichte", f: "Punkte je Zoll² = Punkte / A_Feld · 645 mm²", n: "64 Punkte auf 50 × 50 mm → 64 / 2 500 · 645 ≈ 16,5 je Zoll²", thema: "schaben" },
@@ -116,6 +117,8 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Messschneiden", e: "Die oberen, gekreuzten Schnäbel des Messschiebers für Innenmaße (Bohrungen, Nuten). Größtes Maß suchen = Durchmesser.", thema: "messschieber2" },
+    { w: "Tiefenmessstange", e: "Fährt beim Öffnen hinten aus der Schiene. Stirnseite der Schiene plan auf die Oberkante, Stange senkrecht bis zum Grund.", thema: "messschieber2" },
     { w: "Lasttrum / Leertrum", e: "Lasttrum = ziehendes, gespanntes Kettentrum; Leertrum = lose Seite mit Durchhang. Günstig: Lasttrum oben, Leertrum unten.", thema: "kettentrieb" },
     { w: "Fluchten", e: "Kettenräder liegen in einer Ebene. Prüfen: Lineal an die Planflächen beider Räder – es muss an beiden anliegen.", thema: "kettentrieb" },
     { w: "Tuschieren", e: "Tuschierfarbe dünn auf Tuschierplatte oder -lineal, Werkstück auflegen und bewegen: nur die hohen Stellen (Tragpunkte) werden farbig – das Tragbild.", thema: "schaben" },
@@ -2324,5 +2327,20 @@ window.THEMEN = [
         e: "Zeigt die offene Seite nach vorn, kann sie an Führungen oder Zähnen hängen bleiben und die Klammer abstreifen. Daher: geschlossenes Ende vorn, offene Seite nach hinten." },
       { k: 5, q: "Rollenkette 08B (Teilung 12,7 mm), einfacher Antrieb, Austauschgrenze 3 % Längung. Über 10 Teilungen misst du 131,5 mm. Was gilt?", a: ["127 mm Sollmaß – 131,5 mm ist noch in Ordnung","Längung ≈ 0,35 % – kein Handlungsbedarf","Längung ≈ 3,5 % – die Kette muss getauscht werden","Längung ≈ 4,5 % – nur nachspannen","Längung ≈ 1,0 % – nur schmieren"], r: 2,
         e: "Soll: 10 · 12,7 mm = 127 mm. Grenze: 127 mm · 1,03 ≈ 130,8 mm. Gemessen 131,5 mm → (131,5 / 127 − 1) · 100 % ≈ 3,5 % > 3 % → tauschen (Kettenräder auf Verschleiß prüfen)." },
+    ] },
+  { id: "messschieber2", titel: "Messschieber Teil 2: innen & Tiefe", icon: "📏", kat: "pruefen", datum: "2026-12-23", video: "", ap: [1], bild: "img/messschieber2.jpg", bereich: "A", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "Mit welchem Teil des Messschiebers misst du den Durchmesser einer Bohrung?", a: ["Mit den Außenmessschenkeln unten","Mit der Tiefenmessstange","Mit den Messschneiden oben","Mit der Stirnseite der Schiene","Mit dem Daumenrad"], r: 2,
+        e: "Für Innenmaße gibt es die Messschneiden (Kreuzschnäbel) oben. Abgelesen wird wie beim Außenmaß: ganze mm am Nullstrich, Rest am Nonius." },
+      { k: 1, q: "Bei einer Innenmessung sitzen die Messschneiden nicht in der Mitte der Bohrung. Was zeigt der Messschieber an?", a: ["Ein zu großes Maß","Ein zu kleines Maß, weil nur eine Sehne gemessen wird","Das richtige Maß – die Lage ist egal","Ein zu großes Maß, weil die Schneiden kippen","Je nach Seite mal zu groß, mal zu klein"], r: 1,
+        e: "Außerhalb der Mitte misst man eine Sehne – sie ist immer kürzer als der Durchmesser. Darum leicht schwenken und das größte Maß suchen." },
+      { k: 2, q: "Bohrung Ø 40 mm. Die Messschneiden liegen 3 mm neben der Mitte. Welches Maß zeigt der Messschieber ungefähr?", a: ["37,00 mm","40,23 mm","39,55 mm","34,00 mm","39,89 mm"], r: 2,
+        e: "Sehne s = 2 · √(r² − e²) = 2 · √(20² − 3²) = 2 · √391 ≈ 39,55 mm – also rund 0,45 mm zu klein." },
+      { k: 3, q: "Bei der Tiefenmessung steht der Messschieber schief auf dem Werkstück. Was passiert?", a: ["Das Maß wird zu groß, weil die Stange schräg eintaucht","Das Maß wird zu klein","Nichts, die Stange gleicht das aus","Der Nonius zeigt einen halben Millimeter weniger","Das Maß stimmt, nur der Parallaxenfehler steigt"], r: 0,
+        e: "Die Stange legt schräg einen längeren Weg bis zum Grund zurück – die Anzeige ist größer als die wirkliche Tiefe." },
+      { k: 4, q: "Tiefenmessung: Der Nonius-Nullstrich steht zwischen 12 und 13 mm, der 15. Teilstrich nach dem Nullstrich fluchtet (1/20-Nonius). Wie tief ist die Bohrung?", a: ["12,15 mm","13,50 mm","12,75 mm","12,015 mm","27,00 mm"], r: 2,
+        e: "15 · 0,05 mm = 0,75 mm. Dazu 12 mm vom Hauptmaßstab: 12,75 mm." },
+      { k: 5, q: "Wie setzt du den Messschieber für eine Tiefenmessung richtig an?", a: ["Messschenkel unten auf den Rand drücken","Stirnseite der Schiene plan auf die Oberkante, Stange senkrecht bis zum Grund","Schiene leicht kippen, bis die Stange anschlägt","Messschneiden in die Vertiefung stecken","Stange zuerst ganz ausfahren, dann Schiene aufsetzen und festschrauben"], r: 1,
+        e: "Die Stirnseite der Schiene ist die Bezugsfläche: plan auflegen, Stange senkrecht ohne Druck bis zum Grund schieben, dann ablesen." },
     ] },
 ];
