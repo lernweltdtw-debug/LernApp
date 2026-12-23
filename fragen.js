@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 97, stand: "2026-12-22", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 98, stand: "2026-12-23", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,8 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Kettendurchhang (Richtwert)", f: "f ≈ 1–2 % · a", n: "a = 500 mm → f ≈ 5–10 mm (laut Herstellern, im Leertrum)", thema: "kettentrieb" },
+    { t: "Kettenlängung", f: "Längung = (L_gemessen / (n · p) − 1) · 100 %", n: "08B, 10 Teilungen: Soll 127 mm, bei 3 % ≈ 130,8 mm → tauschen", thema: "kettentrieb" },
     { t: "Tragpunktdichte", f: "Punkte je Zoll² = Punkte / A_Feld · 645 mm²", n: "64 Punkte auf 50 × 50 mm → 64 / 2 500 · 645 ≈ 16,5 je Zoll²", thema: "schaben" },
     { t: "Volumenstrom Pumpe", f: "Q = V · n  (· η_v)", n: "10 cm³ · 1450 1/min = 14 500 cm³/min ≈ 14,5 l/min", thema: "hydraulik-lang" },
     { t: "Ringfläche Zylinder", f: "A_R = A_K − A_St = π/4 · (D² − d²)", n: "Ø63 / Ø36 → 20,99 cm² · F_ein = p · A_R", thema: "hydraulik-lang" },
@@ -114,6 +116,8 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Lasttrum / Leertrum", e: "Lasttrum = ziehendes, gespanntes Kettentrum; Leertrum = lose Seite mit Durchhang. Günstig: Lasttrum oben, Leertrum unten.", thema: "kettentrieb" },
+    { w: "Fluchten", e: "Kettenräder liegen in einer Ebene. Prüfen: Lineal an die Planflächen beider Räder – es muss an beiden anliegen.", thema: "kettentrieb" },
     { w: "Tuschieren", e: "Tuschierfarbe dünn auf Tuschierplatte oder -lineal, Werkstück auflegen und bewegen: nur die hohen Stellen (Tragpunkte) werden farbig – das Tragbild.", thema: "schaben" },
     { w: "Stick-Slip", e: "Ruckgleiten: Ein Schlitten haftet, reißt los und haftet wieder. Geschabte Öltaschen in Gleitführungen wirken dagegen.", thema: "schaben" },
     { w: "Gesperrte Mittelstellung", e: "Beim 4/3-Wegeventil sind in der Mitte P, T, A und B zu. Der Zylinder steht, die Pumpe fördert über das DBV in den Tank.", thema: "hydraulik-lang" },
@@ -2305,5 +2309,20 @@ window.THEMEN = [
         e: "Kleine Schaltdifferenz = engeres Temperaturband, aber mehr Schaltspiele (Verschleiß am Schütz). Konstant bleibt die Temperatur beim Zweipunktregler nie." },
       { k: 5, q: "Ein Ofen mit reinem P-Regler bleibt dauerhaft bei 838 °C statt 850 °C. Was hilft?", a: ["Thermoelement tiefer einbauen","Den Sollwert auf 838 °C senken","Einen I-Anteil ergänzen (PI-Regler)","Die Tür öfter öffnen","Auf eine Steuerung umbauen"], r: 2,
         e: "Der P-Regler braucht eine Regeldifferenz, um überhaupt Heizleistung auszugeben – es bleibt eine Regelabweichung. Der I-Anteil summiert sie auf und regelt sie aus." },
+    ] },
+  { id: "kettentrieb", titel: "Kettentrieb: 3 Montagefehler", icon: "⛓️", kat: "elemente", datum: "2026-12-23", video: "", ap: [2], bild: "img/kettentrieb.jpg", bereich: "O", berufe: ["IM","MT","KM"],
+    fragen: [
+      { k: 0, q: "Eine neue Rollenkette läuft sichtbar schräg auf das große Kettenrad auf und ist nach kurzer Zeit seitlich an den Laschen blank gescheuert. Was ist die wahrscheinlichste Ursache?", a: ["Zu viel Durchhang im Leertrum","Die Kettenräder fluchten nicht","Das Kettenschloss sitzt falsch herum","Die Kette ist zu wenig geschmiert","Die Kette hat die falsche Teilung"], r: 1,
+        e: "Fluchten die Räder nicht, läuft die Kette schräg auf, reibt seitlich an den Zähnen und verschleißt schnell. Prüfen: Lineal an die Planflächen beider Räder – es muss an beiden anliegen." },
+      { k: 1, q: "Wie prüfst du in der Werkstatt einfach, ob zwei Kettenräder fluchten?", a: ["Kette straff spannen und auf Geräusche hören","Teilkreisdurchmesser beider Räder messen","Ein langes Lineal an die Planflächen beider Räder legen – es muss an beiden sauber anliegen","Wellendrehzahlen mit dem Drehzahlmesser vergleichen","Achsabstand an beiden Wellenenden mit dem Maßband messen"], r: 2,
+        e: "Liegt das Lineal an einem Rad an und steht am anderen ein Spalt, sind die Räder axial versetzt oder schief – dann ein Rad nachstellen, bis beide Planflächen anliegen." },
+      { k: 2, q: "Achsabstand eines Kettentriebs: 650 mm. Der Hersteller empfiehlt im Leertrum einen Durchhang von 1,5 % des Achsabstands. Welcher Durchhang ist einzustellen?", a: ["≈ 6,5 mm","≈ 9,8 mm","≈ 13 mm","≈ 1,5 mm","≈ 97,5 mm"], r: 1,
+        e: "Durchhang = 1,5 % · 650 mm = 0,015 · 650 mm ≈ 9,8 mm. (6,5 mm wären 1 %, 13 mm wären 2 %.)" },
+      { k: 3, q: "Ein Monteur spannt eine Rollenkette ohne jeden Durchhang „schön stramm“. Welche Folge ist zu erwarten?", a: ["Die Kette springt über die Zähne","Gelenke und Lager stehen dauernd unter Zug – die Kette längt sich schneller, die Lager verschleißen","Die Kette läuft leiser und hält länger","Das Kettenschloss kann sich nicht mehr lösen","Nur die Übersetzung ändert sich"], r: 1,
+        e: "Ohne Durchhang wirkt eine dauernde Zusatzkraft auf Kettengelenke und Wellenlager. Richtwert laut Herstellern: etwa 1–2 % des Achsabstands Durchhang im Leertrum." },
+      { k: 4, q: "Wie muss die Federklammer eines Kettenschlosses eingebaut sein?", a: ["Offene Seite in Laufrichtung","Offene Seite entgegen der Laufrichtung (geschlossenes Ende läuft vorn)","Offene Seite zum Kettenrad hin","Die Richtung ist egal, Hauptsache eingerastet","Offene Seite nach oben, unabhängig von der Laufrichtung"], r: 1,
+        e: "Zeigt die offene Seite nach vorn, kann sie an Führungen oder Zähnen hängen bleiben und die Klammer abstreifen. Daher: geschlossenes Ende vorn, offene Seite nach hinten." },
+      { k: 5, q: "Rollenkette 08B (Teilung 12,7 mm), einfacher Antrieb, Austauschgrenze 3 % Längung. Über 10 Teilungen misst du 131,5 mm. Was gilt?", a: ["127 mm Sollmaß – 131,5 mm ist noch in Ordnung","Längung ≈ 0,35 % – kein Handlungsbedarf","Längung ≈ 3,5 % – die Kette muss getauscht werden","Längung ≈ 4,5 % – nur nachspannen","Längung ≈ 1,0 % – nur schmieren"], r: 2,
+        e: "Soll: 10 · 12,7 mm = 127 mm. Grenze: 127 mm · 1,03 ≈ 130,8 mm. Gemessen 131,5 mm → (131,5 / 127 − 1) · 100 % ≈ 3,5 % > 3 % → tauschen (Kettenräder auf Verschleiß prüfen)." },
     ] },
 ];
