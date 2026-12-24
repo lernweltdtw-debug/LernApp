@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 101, stand: "2026-12-24", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 102, stand: "2026-12-24", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,7 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Bohrungsänderung beim Anwärmen", f: "Δd = α · d · ΔT", n: "Stahl α ≈ 0,000012 1/K · 40 mm, 90 K → ≈ 0,043 mm · muss größer sein als das Übermaß", thema: "lager-anwaermen" },
     { t: "Sehne statt Durchmesser", f: "s = 2 · √(r² − e²)", n: "Ø 32, 2,5 mm außermittig → 31,6 mm (Innenmessung zu klein)", thema: "messschieber2" },
     { t: "Kettendurchhang (Richtwert)", f: "f ≈ 1–2 % · a", n: "a = 500 mm → f ≈ 5–10 mm (laut Herstellern, im Leertrum)", thema: "kettentrieb" },
     { t: "Kettenlängung", f: "Längung = (L_gemessen / (n · p) − 1) · 100 %", n: "08B, 10 Teilungen: Soll 127 mm, bei 3 % ≈ 130,8 mm → tauschen", thema: "kettentrieb" },
@@ -118,6 +119,8 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Induktives Anwärmgerät", e: "Erwärmt das Lager über einen Eisenkern mit Joch gleichmäßig und geregelt. Der Temperaturfühler sitzt am Innenring.", thema: "lager-anwaermen" },
+    { w: "Übermaß", e: "Die Welle ist vor dem Fügen größer als die Bohrung. Erst durch Erwärmen (oder Einpressen) lassen sich die Teile fügen.", thema: "lager-anwaermen" },
     { w: "Messschneiden", e: "Die oberen, gekreuzten Schnäbel des Messschiebers für Innenmaße (Bohrungen, Nuten). Größtes Maß suchen = Durchmesser.", thema: "messschieber2" },
     { w: "Tiefenmessstange", e: "Fährt beim Öffnen hinten aus der Schiene. Stirnseite der Schiene plan auf die Oberkante, Stange senkrecht bis zum Grund.", thema: "messschieber2" },
     { w: "Lasttrum / Leertrum", e: "Lasttrum = ziehendes, gespanntes Kettentrum; Leertrum = lose Seite mit Durchhang. Günstig: Lasttrum oben, Leertrum unten.", thema: "kettentrieb" },
@@ -2359,5 +2362,20 @@ window.THEMEN = [
         e: "v_f = f · n: 190 mm/min bzw. 60 mm/min. 30 mm brauchen damit ≈ 9,5 s bzw. 30 s. Zu langsam geht, kostet aber mehr als dreimal so viel Zeit." },
       { k: 5, q: "Du wechselst von Ø 10 mm auf Ø 20 mm, Werkstoff und Schneidstoff bleiben gleich. Was machst du mit der Drehzahl?", a: ["Verdoppeln","Gleich lassen","Auf ein Viertel senken","Vervierfachen","Halbieren"], r: 4,
         e: "Bei gleicher Schnittgeschwindigkeit gilt n ~ 1/d: doppelter Durchmesser, halbe Drehzahl (≈ 955 → ≈ 477 1/min bei vc = 30 m/min)." },
+    ] },
+  { id: "lager-anwaermen", titel: "Lager anwärmen: wie heiß?", icon: "🔥", kat: "elemente", datum: "2026-12-24", video: "", ap: [2], bild: "img/lager-anwaermen.jpg", bereich: "O", berufe: ["IM","MT","ZM"],
+    fragen: [
+      { k: 0, q: "Ein Lager mit 60 mm Bohrung hat 0,04 mm Übermaß zur Welle. Werkstatt 20 °C, α = 0,000012 1/K. Ab welcher Lagertemperatur ist das Übermaß gerade ausgeglichen?", a: ["≈ 56 °C","≈ 96 °C","≈ 45 °C","≈ 76 °C","≈ 120 °C"], r: 3,
+        e: "ΔT = 0,04 / (0,000012 · 60) ≈ 56 K. Dazu kommen die 20 °C der Werkstatt: ≈ 76 °C. In der Praxis erwärmt man etwas höher, weil das Lager beim Aufschieben schon abkühlt." },
+      { k: 1, q: "Ein Lagerinnenring mit 80 mm Bohrung wird von 20 °C auf 100 °C erwärmt (α = 0,000012 1/K). Um wie viel wird die Bohrung größer?", a: ["≈ 0,096 mm","≈ 0,077 mm","≈ 0,008 mm","≈ 0,019 mm","≈ 0,77 mm"], r: 1,
+        e: "Δd = α · d · ΔT = 0,000012 · 80 · 80 ≈ 0,077 mm. Gerechnet wird mit der Temperaturdifferenz 80 K, nicht mit 100 °C." },
+      { k: 2, q: "Nach dem Warmaufziehen passt eine Fühlerlehre zwischen Innenring und Wellenschulter. Was ist die wahrscheinlichste Ursache?", a: ["Das Lager wurde beim Abkühlen nicht an die Schulter gedrückt","Das Lager wurde zu langsam erwärmt","Der Temperaturfühler saß am Innenring","Die Welle war kälter als das Lager","Das Lager wurde induktiv statt im Ölbad erwärmt"], r: 0,
+        e: "Beim Abkühlen wird der Ring auch schmaler und kann sich von der Schulter wegziehen. Deshalb andrücken, bis er fest sitzt." },
+      { k: 3, q: "Wo setzt du beim induktiven Anwärmen den Temperaturfühler an?", a: ["Am Außenring","Am Joch des Geräts","Am Innenring","An der Welle","Am Käfig"], r: 2,
+        e: "Der Innenring sitzt am nächsten am Kern, wird zuerst warm und muss sich weiten. Seine Temperatur entscheidet." },
+      { k: 4, q: "Statt das Lager zu erwärmen, kühlst du die Welle (Ø 50 mm, 20 °C). Bis auf welche Temperatur musst du, um 0,03 mm Übermaß auszugleichen (α = 0,000012 1/K)?", a: ["≈ −50 °C","≈ −5 °C","≈ 0 °C","≈ −80 °C","≈ −30 °C"], r: 4,
+        e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
+      { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner","Das Lager wird örtlich und unkontrolliert zu heiß – Gefüge und Härte können sich ändern","Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt","Das Lager wird durch die Flamme magnetisch","Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1,
+        e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
     ] },
 ];
