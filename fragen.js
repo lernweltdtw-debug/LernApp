@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 99, stand: "2026-12-23", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 100, stand: "2026-12-24", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -88,6 +88,7 @@ window.WISSEN = {
     { t: "Messschieber ablesen (Nonius 1/20)", f: "Maß = mm am Nullstrich + Strich × 0,05 mm", n: "Beispiel: 23 mm + 7 × 0,05 mm = 23,35 mm", thema: "messschieber" },
     { t: "Schutzgasmenge MAG (Faustregel)", f: "Gas (l/min) ≈ 10 × d_Draht (mm)", n: "1,0-mm-Draht → ≈ 10 l/min · 1,2 mm → ≈ 12 l/min", thema: "mag" },
     { t: "Kernloch (metrisches Regelgewinde)", f: "d_Kern ≈ D − P", n: "D Nenndurchmesser · P Steigung – M10: 10 − 1,5 = 8,5 mm · M8: 8 − 1,25 = 6,8 mm", thema: "gewindebohren" },
+    { t: "Schnittgeschwindigkeit Bohren", f: "vc = π · d · n / 1000", n: "vc in m/min · d in mm · n in 1/min · HSS in Baustahl: Richtwert ≈ 30 m/min (Herstellerangabe beachten)", thema: "bohrer-drehzahl" },
     { t: "Drehzahl beim Fräsen/Drehen", f: "n = vc · 1000 / (π · d)", n: "n in 1/min · vc Schnittgeschwindigkeit in m/min · d Durchmesser in mm", thema: "drehzahl" },
     { t: "Umfangsgeschwindigkeit (z. B. Flex-Scheibe)", f: "v = π · d · n / 60.000", n: "v in m/s · d in mm · n in 1/min – 125 mm bei 11.000 1/min ≈ 72 m/s", thema: "flex" },
     { t: "Übersetzung", f: "i = z₂ / z₁ = n₁ / n₂", n: "z Zähnezahl · n Drehzahl · Drehmoment am Abtrieb ≈ M₁ · i (ohne Verluste)", thema: "uebersetzung" },
@@ -275,6 +276,7 @@ window.WISSEN = {
     { w: "Schraffur", e: "Schmale Volllinien (meist 45°) auf Schnittflächen. Ein Teil = überall gleiche Schraffur, Nachbarteile anders.", thema: "zeichnung-schnitt" },
     { w: "Schnittverlauf", e: "Strichpunktlinie mit dicken Enden, Pfeilen (Blickrichtung) und Buchstaben, z. B. A–A.", thema: "zeichnung-schnitt" },
     { w: "Anlassen", e: "Erneutes Erwärmen nach dem Härten (z. B. 200–300 °C). Macht den Stahl zäher und weniger spröde.", thema: "haerten" },
+    { w: "Anlauffarben am Bohrer", e: "Dünne Oxidschicht auf dem heißen Stahl, z. B. blau: Zeichen für zu viel Wärme beim Schneiden. Drehzahl, Kühlung und Schneide prüfen.", thema: "bohrer-drehzahl" },
     { w: "Aufbauschneide", e: "Werkstoff klebt an der Schneide fest – typisch bei zu niedriger Schnittgeschwindigkeit.", thema: "drehzahl" },
     { w: "Bindefehler", e: "Schweißgut ist nicht mit dem Grundwerkstoff verschmolzen. Ursache: zu wenig Strom oder zu schnell.", thema: "bindefehler" },
     { w: "Einbrand", e: "Wie tief der Lichtbogen den Grundwerkstoff aufschmilzt. Richtig: bis in die Wurzel.", thema: "bindefehler" },
@@ -2342,5 +2344,20 @@ window.THEMEN = [
         e: "15 · 0,05 mm = 0,75 mm. Dazu 12 mm vom Hauptmaßstab: 12,75 mm." },
       { k: 5, q: "Wie setzt du den Messschieber für eine Tiefenmessung richtig an?", a: ["Messschenkel unten auf den Rand drücken","Stirnseite der Schiene plan auf die Oberkante, Stange senkrecht bis zum Grund","Schiene leicht kippen, bis die Stange anschlägt","Messschneiden in die Vertiefung stecken","Stange zuerst ganz ausfahren, dann Schiene aufsetzen und festschrauben"], r: 1,
         e: "Die Stirnseite der Schiene ist die Bezugsfläche: plan auflegen, Stange senkrecht ohne Druck bis zum Grund schieben, dann ablesen." },
+    ] },
+  { id: "bohrer-drehzahl", titel: "Bohrer-Drehzahl: 10 mm in Stahl", icon: "🔩", kat: "fertigung", datum: "2026-12-24", video: "", ap: [1], bild: "img/bohrer-drehzahl.jpg", bereich: "C", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "HSS-Bohrer Ø 12 mm, Baustahl, Richtwert vc = 30 m/min. Welche Drehzahl stellst du ungefähr ein?", a: ["≈ 400 1/min","≈ 1 130 1/min","≈ 800 1/min","≈ 2 500 1/min","≈ 360 1/min"], r: 2,
+        e: "n = vc · 1000 / (π · d) = 30 · 1000 / (π · 12) ≈ 796 1/min, also rund 800 1/min." },
+      { k: 1, q: "Ein HSS-Bohrer Ø 10 mm läuft in Baustahl mit 3 000 1/min. Wie groß ist die Schnittgeschwindigkeit an der Schneidenecke?", a: ["≈ 30 m/min","≈ 94 m/min","≈ 47 m/min","≈ 300 m/min","≈ 188 m/min"], r: 1,
+        e: "vc = π · d · n / 1000 = π · 10 · 3000 / 1000 ≈ 94 m/min – rund das Dreifache des Richtwerts von 30 m/min." },
+      { k: 2, q: "Beim Bohren in Baustahl qualmt es, Späne und Bohrerspitze laufen blau an. Was änderst du zuerst?", a: ["Drehzahl erhöhen, damit der Bohrer schneller durch ist","Vorschub wegnehmen und den Bohrer reiben lassen","Mit derselben Drehzahl weiterbohren und danach kühlen","Drehzahl nach Formel senken, Kühlschmierstoff zuführen, Schneiden prüfen","Einen längeren Bohrer einspannen"], r: 3,
+        e: "Blaue Anlauffarben zeigen zu viel Wärme. Meist ist die Schnittgeschwindigkeit zu hoch oder die Schneide schon stumpf – deshalb Drehzahl rechnen, kühlen und den Bohrer prüfen." },
+      { k: 3, q: "Die Bohrmaschine hat nur die Stufen 500 / 710 / 1 000 / 1 400 / 2 000 1/min. HSS-Bohrer Ø 8 mm, vc höchstens 30 m/min. Welche Stufe wählst du?", a: ["500 1/min","710 1/min","1 000 1/min","1 400 1/min","2 000 1/min"], r: 2,
+        e: "n = 30 · 1000 / (π · 8) ≈ 1 194 1/min. 1 400 1/min ergäbe ≈ 35 m/min und läge über der Grenze – also die nächstkleinere Stufe 1 000 1/min (≈ 25 m/min)." },
+      { k: 4, q: "Ø 10 mm, Vorschub 0,2 mm je Umdrehung: Wie lange dauern 30 mm Vorschubweg bei 950 1/min und bei 300 1/min?", a: ["≈ 9,5 s und ≈ 30 s","≈ 30 s und ≈ 9,5 s","≈ 1,9 s und ≈ 6 s","≈ 9,5 s in beiden Fällen","≈ 19 s und ≈ 60 s"], r: 0,
+        e: "v_f = f · n: 190 mm/min bzw. 60 mm/min. 30 mm brauchen damit ≈ 9,5 s bzw. 30 s. Zu langsam geht, kostet aber mehr als dreimal so viel Zeit." },
+      { k: 5, q: "Du wechselst von Ø 10 mm auf Ø 20 mm, Werkstoff und Schneidstoff bleiben gleich. Was machst du mit der Drehzahl?", a: ["Verdoppeln","Gleich lassen","Auf ein Viertel senken","Vervierfachen","Halbieren"], r: 4,
+        e: "Bei gleicher Schnittgeschwindigkeit gilt n ~ 1/d: doppelter Durchmesser, halbe Drehzahl (≈ 955 → ≈ 477 1/min bei vc = 30 m/min)." },
     ] },
 ];
