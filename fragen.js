@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 103, stand: "2026-12-24", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 104, stand: "2026-12-25", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -24,6 +24,8 @@ window.KATEGORIEN = [
 // Wissen: Formelsammlung + Begriffe (alles aus den DTW-Videos). thema = id aus THEMEN (Knopf „Fragen dazu“).
 window.WISSEN = {
   formeln: [
+    { t: "Weg pro Umdrehung", f: "s = n · P", n: "M8 (P = 1,25 mm): 8 Umdrehungen → 10 mm", thema: "gewinde-geschichte" },
+    { t: "Flankendurchmesser ISO-Gewinde", f: "d₂ = d − 0,6495 · P", n: "M10: 10 − 0,6495 · 1,5 ≈ 9,03 mm (≈ Rohling zum Gewindewalzen)", thema: "gewinde-geschichte" },
     { t: "Bohrungsänderung beim Anwärmen", f: "Δd = α · d · ΔT", n: "Stahl α ≈ 0,000012 1/K · 40 mm, 90 K → ≈ 0,043 mm · muss größer sein als das Übermaß", thema: "lager-anwaermen" },
     { t: "Sehne statt Durchmesser", f: "s = 2 · √(r² − e²)", n: "Ø 32, 2,5 mm außermittig → 31,6 mm (Innenmessung zu klein)", thema: "messschieber2" },
     { t: "Kettendurchhang (Richtwert)", f: "f ≈ 1–2 % · a", n: "a = 500 mm → f ≈ 5–10 mm (laut Herstellern, im Leertrum)", thema: "kettentrieb" },
@@ -119,6 +121,8 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Gewindeformer (Gewindefurcher)", e: "Werkzeug ohne Schneiden. Seine Kanten drücken den Werkstoff in Form: spanlos, aber mehr Drehmoment und gute Schmierung nötig.", thema: "gewindeformen" },
+    { w: "Feingewinde", e: "Kleinere Steigung als das Regelgewinde, wird mit angegeben: M8 × 1. Regelgewinde M8 hat P = 1,25 mm.", thema: "gewinde-geschichte" },
     { w: "Induktives Anwärmgerät", e: "Erwärmt das Lager über einen Eisenkern mit Joch gleichmäßig und geregelt. Der Temperaturfühler sitzt am Innenring.", thema: "lager-anwaermen" },
     { w: "Übermaß", e: "Die Welle ist vor dem Fügen größer als die Bohrung. Erst durch Erwärmen (oder Einpressen) lassen sich die Teile fügen.", thema: "lager-anwaermen" },
     { w: "Messschneiden", e: "Die oberen, gekreuzten Schnäbel des Messschiebers für Innenmaße (Bohrungen, Nuten). Größtes Maß suchen = Durchmesser.", thema: "messschieber2" },
@@ -2377,5 +2381,33 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner","Das Lager wird örtlich und unkontrolliert zu heiß – Gefüge und Härte können sich ändern","Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt","Das Lager wird durch die Flamme magnetisch","Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1,
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "gewindeformen", titel: "Gewindeformen statt Schneiden", icon: "🔩", kat: "fertigung", datum: "2026-12-25", video: "", ap: [1, 2], bild: "img/gewindeformen.jpg", bereich: "C", berufe: ["IM","ZM","MT","KM"],
+    fragen: [
+      { k: 0, q: "Ein Innengewinde M8 soll geformt statt geschnitten werden. Welche Aussage zum Kernloch ist richtig?", a: ["Es bleibt bei Ø 6,8 mm, weil das Nennmaß gleich ist","Es wird kleiner, etwa Ø 6,4 mm, damit genug Werkstoff da ist","Es wird größer, rund Ø 7,4 mm, weil der Werkstoff nach innen wächst","Es wird mit Ø 8,0 mm gebohrt, weil keine Späne entstehen","Es entfällt, der Former bohrt selbst vor"], r: 2,
+        e: "Beim Formen verschwindet kein Werkstoff, er wird verdrängt und fließt in die Lücken des Werkzeugs. Deshalb ist das Kernloch größer als beim Schneiden (6,8 mm). Genaues Maß: Angabe des Werkzeugherstellers." },
+      { k: 1, q: "In ein Kernloch Ø 6,8 mm für M8 wird versehentlich ein Gewindeformer eingesetzt. Was ist die wahrscheinlichste Folge?", a: ["Das Gewinde wird zu flach ausgeformt","Es entstehen lange Fließspäne","Die Steigung wird kleiner als 1,25 mm","Das Drehmoment steigt stark, das Werkzeug kann brechen","Das Gewinde wird automatisch zum Feingewinde"], r: 3,
+        e: "Es wird zu viel Werkstoff verdrängt, der keinen Platz hat. Das Drehmoment steigt und der Former ist bruchgefährdet." },
+      { k: 2, q: "Welcher Werkstoff ist zum Gewindeformen am wenigsten geeignet?", a: ["EN-GJL-250","S235JR","EN AW-6082","11SMn30 geglüht","C15"], r: 0,
+        e: "Gusseisen mit Lamellengrafit lässt sich kaum plastisch dehnen und würde ausbrechen. Als Richtwert sollte die Bruchdehnung mindestens etwa 10 % betragen." },
+      { k: 3, q: "Beim Gewindebohren in ein tiefes Sackloch klemmt der Bohrer kurz vor dem Grund. Was ist die typische Ursache?", a: ["Das Kernloch wurde angesenkt","Späne stauen sich in den Nuten und am Bohrungsgrund","Die Steigung des Bohrers ist zu klein","Der Werkstoff verfestigt sich durch die Kühlung","Das Werkstück ist zu dick"], r: 1,
+        e: "Im Sackloch können die Späne nicht nach unten weg. Abhilfe: Bohrer mit Spänetransport nach oben, tieferes Kernloch, Entspanen – oder spanlos formen." },
+      { k: 4, q: "Warum ist ein geformtes Gewinde tragfähiger als ein geschnittenes?", a: ["Weil die Gewindetiefe doppelt so groß ist","Weil der Flankenwinkel auf 55° sinkt","Weil das Gewinde nachträglich gehärtet wird","Weil mehr Gänge pro Millimeter entstehen","Weil der Faserverlauf nicht durchtrennt und der Rand kaltverfestigt wird"], r: 4,
+        e: "Beim Schneiden werden die Fasern durchtrennt. Beim Formen folgen sie der Gewindekontur, und die Randschicht verfestigt sich durch die Kaltumformung." },
+      { k: 5, q: "Zum Gewindeschneiden werden 8 N·m gebraucht. Beim Formen ist mit dem 1,5- bis 2,5-Fachen zu rechnen. Auf welches Drehmoment muss die Maschine mindestens ausgelegt sein, damit es in jedem Fall reicht?", a: ["12 N·m","16 N·m","20 N·m","10,5 N·m","3,2 N·m"], r: 2,
+        e: "Maßgebend ist der ungünstigste Fall: 8 N·m · 2,5 = 20 N·m." },
+    ] },
+  { id: "gewinde-geschichte", titel: "Gewinde: Winkel, Steigung, Herstellung", icon: "📜", kat: "fertigung", datum: "2026-12-25", video: "", ap: [1, 2], bild: "img/gewinde-geschichte.jpg", bereich: "C", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "Eine Mutter wird auf eine Schraube M12 (P = 1,75 mm) 14 mm weit aufgeschraubt. Wie viele Umdrehungen sind das?", a: ["8","7","24,5","12","6,9"], r: 0,
+        e: "Pro Umdrehung wandert die Mutter um eine Steigung: 14 mm / 1,75 mm = 8 Umdrehungen." },
+      { k: 1, q: "Eine Schraube mit Whitworth-Gewinde wird in eine metrische Mutter gedreht, die zufällig fast gleiche Maße hat. Warum ist das unzulässig?", a: ["Whitworth-Gewinde sind immer Linksgewinde","Das metrische Gewinde hat keinen Flankenwinkel","Die Schraube hätte dann zwei Steigungen","Flankenwinkel 55° und 60° passen nicht: die Flanken liegen nicht richtig an","Whitworth-Schrauben bestehen immer aus Messing"], r: 3,
+        e: "Whitworth: 55°, metrisches ISO-Gewinde: 60°. Die Flanken tragen nicht auf ganzer Fläche – die Verbindung klemmt oder hält nicht." },
+      { k: 2, q: "Auf der Zeichnung steht M8 × 1. Was bedeutet das?", a: ["Regelgewinde mit 8 mm Länge","Zwei Gewindegänge pro Umdrehung","Feingewinde: Außendurchmesser 8 mm, Steigung 1 mm","Kerndurchmesser 8 mm, Gewindetiefe 1 mm","M8 mit 1 mm Aufmaß"], r: 2,
+        e: "Beim Regelgewinde M8 (P = 1,25 mm) wird die Steigung nicht angegeben. Steht sie dabei, ist es ein Feingewinde." },
+      { k: 3, q: "Ein Außengewinde M10 (P = 1,5 mm) soll gewalzt werden. Der Rohling hat etwa den Flankendurchmesser d₂ = d − 0,6495 · P. Wie groß ist er?", a: ["≈ 10,00 mm","≈ 9,03 mm","≈ 8,50 mm","≈ 8,16 mm","≈ 9,35 mm"], r: 1,
+        e: "d₂ = 10 − 0,6495 · 1,5 ≈ 9,03 mm. Der Werkstoff wird aus dem Gewindegrund nach außen in die Spitzen gedrückt, darum ist der Rohling kleiner als 10 mm." },
+      { k: 4, q: "Beim Gewindedrehen eines Gewindes mit P = 2,5 mm läuft die Spindel mit 80 1/min. Mit welcher Vorschubgeschwindigkeit bewegt die Leitspindel den Schlitten?", a: ["32 mm/min","80 mm/min","125 mm/min","250 mm/min","200 mm/min"], r: 4,
+        e: "Pro Umdrehung ein Vorschub von einer Steigung: v_f = n · P = 80 · 2,5 = 200 mm/min." },
     ] },
 ];
