@@ -160,7 +160,7 @@
       ${crop === "full" ? `<path d="M-43 -152H-9L-13 -14H-43ZM43 -152H9L13 -14H43Z" fill="#4d5866" stroke="${L}" stroke-width="5"/><ellipse cx="-38" cy="-8" rx="30" ry="13" fill="#1b1f24" stroke="#3a414b" stroke-width="3"/><ellipse cx="38" cy="-8" rx="30" ry="13" fill="#1b1f24" stroke="#3a414b" stroke-width="3"/>` : ""}
       <g class="meiB">${crop === "head" ? "" : `<path d="M-60 -282Q-64 -290 -50 -292H50Q64 -290 60 -282L54 -146Q52 -136 40 -136H-40Q-52 -136 -54 -146Z" fill="#2e3d4f" stroke="#5d7189" stroke-width="4"/><path d="M-18 -292 0 -268 18 -292" stroke="#40d6be" stroke-width="5"/><rect x="16" y="-248" width="24" height="22" rx="4" stroke="#40d6be" stroke-width="3"/>${arm(-58, lu, lf, "")}`}
       <g transform="rotate(${hd} 0 -296)"><path d="M-11 -306h22v22h-22z" fill="${K}" stroke="${L}" stroke-width="4"/><g transform="translate(0 -296) scale(1.2) translate(0 296)"><circle cy="-364" r="62" fill="${K}" stroke="${L}" stroke-width="5"/><path d="M-60 -376Q-58 -432 0 -434Q58 -432 60 -376Z" fill="url(#${id})" stroke="${L}" stroke-width="5"/><path d="M40 -382Q86 -386 104 -372Q86 -364 52 -368Z" fill="#1f6fd1" stroke="${L}" stroke-width="5"/><text y="-391" text-anchor="middle" class="meiT">DTW</text>
-      <g class="meiE"><ellipse cx="-21" cy="-354" rx="6.5" ry="9.5" fill="${L}"/><ellipse cx="21" cy="-354" rx="6.5" ry="9.5" fill="${L}"/></g>${M[mouth]}</g></g>${crop === "head" ? "" : arm(58, ru, rf, "meiA")}</g></svg>`;
+      <g class="meiE"><ellipse cx="-21" cy="-354" rx="6.5" ry="9.5" fill="${L}"/><ellipse cx="21" cy="-354" rx="6.5" ry="9.5" fill="${L}"/></g><g class="meiM">${M[mouth]}</g></g></g>${crop === "head" ? "" : arm(58, ru, rf, "meiA")}</g></svg>`;
   }
   const meiRow = (pose, html, cls) => `<div class="meiR ${cls || ""}">${meister(pose, "full")}<div class="bub">${html}</div></div>`;
   // Was der Meister auf der Startseite sagt: kurz, passend zum Stand, mit genau einer Aktion
@@ -355,7 +355,7 @@
     if (!ON.user) return needLogin(); if (!isPro()) return proSheet();
     const upd = () => { if (cur !== "scan") return; renderScan(); if (c === kiChat) return chatEnd(); const m = document.querySelectorAll("#chat .msg"), l = m[m.length - (c.wait ? 2 : 1)]; if (l) window.scrollTo({ top: l.getBoundingClientRect().top + window.scrollY - 90 }); };
     c.msgs.push({ role: "user", content: q }); c.wait = true; upd();
-    try { const r = await ON.ki({ mode: "chat", context: ctx, messages: (() => { const m = c.msgs.filter((x) => !x.local).slice(-11).map(({ role, content }) => ({ role, content })); while (m[0] && m[0].role !== "user") m.shift(); return m; })() }); c.msgs.push({ role: "assistant", content: r.result.antwort }); } catch (e) { c.msgs.push({ role: "assistant", content: e.message }); }
+    try { const r = await ON.ki({ mode: "chat", context: ctx, messages: (() => { const m = c.msgs.filter((x) => !x.local).slice(-11).map(({ role, content }) => ({ role, content })); while (m[0] && m[0].role !== "user") m.shift(); return m; })() }); c.msgs.push({ role: "assistant", content: r.result.antwort }); } catch (e) { c.msgs.push({ role: "assistant", content: e.message, fehl: 1 }); }
     c.wait = false; upd();
   }
   const bindChat = (c, ctx) => { if (!$("chGo")) return; const send = () => askKI(c, $("chIn").value, ctx); $("chGo").onclick = send; $("chIn").onkeydown = (e) => { if (e.key === "Enter") send(); }; };
@@ -371,11 +371,11 @@
       v.innerHTML = `<div class="kiHead"><span class="meiAv sm">${meister("idle", "head")}</span><div class="hT"><b>${kiOn() ? "DTW KI" : "Lernzettel-Scanner"}</b><small>${st}</small></div>${Z.length ? `<button class="kiHB" id="kiZ">${ICON.doc}<span>${Z.length}</span></button>` : ""}${c.msgs.length && !c.wait ? `<button class="kiHB" id="chNew">Neu</button>` : ""}</div>
         <div class="kiFree"><div class="chat" id="chat" aria-live="polite">
           <div class="kiRow"><span class="meiAv sm">${meister("explain", "head")}</span><div class="msg assistant">${hi}</div></div>
-          ${c.msgs.length ? "" : `${kiOn() ? `<div class="kiSug"><small>Probier zum Beispiel:</small>${ASK.slice(0, 3).map((q, k) => `<button data-ask="${k}">${esc(q)}</button>`).join("")}</div>` : ""}<details class="kiNote"><summary>${ICON.lock}<span>Datenschutz und Hinweise</span></summary><p>${kiOn() ? "Fotos und Fragen gehen zur Auswertung an unseren KI-Dienst (Anthropic Claude) und werden von uns nicht gespeichert. Bitte keine Namen oder privaten Daten. Die KI kann Fehler machen, prüfe wichtige Werte im Tabellenbuch." : "Ohne KI-Dienst: Der Text wird direkt auf deinem Gerät erkannt, nichts wird hochgeladen. Lösungen kommen aus den geprüften App-Fragen."}</p></details>`}
+          ${c.msgs.length ? "" : `${kiOn() ? `${redenKann() ? `<button class="btn tkGo" id="chTalk">${MIK} Mit mir sprechen</button>` : ""}<div class="kiSug"><small>Probier zum Beispiel:</small>${ASK.slice(0, 3).map((q, k) => `<button data-ask="${k}">${esc(q)}</button>`).join("")}</div>` : ""}<details class="kiNote"><summary>${ICON.lock}<span>Datenschutz und Hinweise</span></summary><p>${kiOn() ? "Fotos und Fragen gehen zur Auswertung an unseren KI-Dienst (Anthropic Claude) und werden von uns nicht gespeichert. Bitte keine Namen oder privaten Daten. Die KI kann Fehler machen, prüfe wichtige Werte im Tabellenbuch." : "Ohne KI-Dienst: Der Text wird direkt auf deinem Gerät erkannt, nichts wird hochgeladen. Lösungen kommen aus den geprüften App-Fragen."}</p></details>`}
           ${c.msgs.map((m, i) => `<div class="msg ${m.role}${m.img ? " pic" : ""}">${m.img ? `<img src="${m.img}" alt="Dein Foto" />` : ""}${m.content ? fmt(m.content) : ""}${m.zid || m.doc ? `<button class="btn sm kiOpen" data-mo="${i}">${ICON.doc} Lösungsweg ansehen</button>` : ""}</div>`).join("")}
           ${c.wait ? `<div class="msg assistant dots">${c.st ? `<span>${esc(c.st)}</span>` : ""}<i></i><i></i><i></i></div>` : ""}
         </div>
-        <div class="chatIn"><label class="iconBtn kiPic" aria-label="Foto schicken"><input type="file" accept="image/*" id="scGal" hidden />${ICON.cam}</label><input id="chIn" maxlength="2000" placeholder="${kiOn() ? "Frage schreiben …" : "Text vom Zettel einfügen …"}" aria-label="Nachricht" /><button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.send}</button></div></div>`;
+        <div class="chatIn"><label class="iconBtn kiPic" aria-label="Foto schicken"><input type="file" accept="image/*" id="scGal" hidden />${ICON.cam}</label><input id="chIn" maxlength="2000" placeholder="${kiOn() ? "Frage schreiben …" : "Text vom Zettel einfügen …"}" aria-label="Nachricht" />${redenKann() ? `<button class="iconBtn tkB" id="chMic" aria-label="Mit der KI sprechen">${MIK}</button>` : ""}<button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.send}</button></div></div>`;
       const pick = (inp) => (inp.onchange = () => { const f = inp.files && inp.files[0]; inp.value = ""; if (f) scanFile(f); });
       pick($("scGal"));
       const send = () => { const t = $("chIn").value.trim(); if (!t) return; if (!kiOn()) { if (t.length < 20) return toast("Bitte mehr Text eingeben"); return showLocal(t); } askKI(kiChat, t, kiChat.ctx || ""); };
@@ -383,6 +383,7 @@
       v.querySelectorAll("[data-ask]").forEach((b) => (b.onclick = () => askKI(kiChat, ASK[b.dataset.ask], "")));
       v.querySelectorAll("[data-mo]").forEach((b) => (b.onclick = () => { const m = kiChat.msgs[b.dataset.mo], z = m.zid && (S.zettel || []).find((x) => x.id === m.zid), d = z ? z.doc : m.doc; if (!d) return toast("Zettel nicht mehr gespeichert"); scan = { step: "doc", doc: d, zid: z ? z.id : "" }; scTab = d.aufgaben.length ? "loes" : "sum"; card = { i: 0, flip: false }; renderScan(); window.scrollTo(0, 0); }));
       if ($("kiZ")) $("kiZ").onclick = () => { scan = { step: "list" }; renderScan(); window.scrollTo(0, 0); };
+      ["chTalk", "chMic"].forEach((k) => $(k) && ($(k).onclick = () => { if (!kiChat.wait) reden(kiChat); }));
       if ($("chNew")) $("chNew").onclick = () => { kiChat = { msgs: [], wait: false }; renderScan(); };
     } else if (scan.step === "list") {
       v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.back}</button><div class="hT"><h2 class="pageT">Deine Zettel</h2></div></div>${saved || `<p class="note">Noch keine gespeicherten Zettel.</p>`}`;
@@ -521,8 +522,12 @@
       .replace(/\s?[·×]\s?/g, " mal ").replace(/\s?≈\s?/g, " ungefähr ").replace(/\s?≤\s?/g, " kleiner gleich ").replace(/\s?≥\s?/g, " größer gleich ").replace(/ = /g, " gleich ").replace(/π/g, "Pi").replace(/√/g, "Wurzel aus ").replace(/²/g, " Quadrat").replace(/³/g, " hoch drei").replace(/→/g, ", ").replace(/ \/ /g, " geteilt durch ").replace(/[„“•]/g, "").replace(/\s+/g, " ").trim();
   }
   const still = () => { if (VOR) speechSynthesis.cancel(); };
+  // Beste deutsche Stimme zuerst; ohne eigene Wahl nur Stimmen, die auf dem Gerät laufen
+  const stimmen = () => speechSynthesis.getVoices().filter((x) => /^de/i.test(x.lang)).map((x, i) => [x, (/premium|natural|neural/i.test(x.name + x.voiceURI) ? 4 : /enhanced|erweitert|siri/i.test(x.name + x.voiceURI) ? 3 : 0) + (/de.DE/i.test(x.lang) ? 2 : 0) - (/compact|eloquence|espeak/i.test(x.voiceURI) ? 1 : 0) - i / 100]).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+  const stimme = () => { const L = stimmen(); return L.find((x) => x.voiceURI === S.stimme) || L.find((x) => x.localService) || null; };
+  if (VOR) speechSynthesis.getVoices();
   function sprich(t) {
-    if (!VOR) return; still(); const st = speechSynthesis.getVoices().filter((x) => /^de/i.test(x.lang)), v = st.find((x) => /de.DE/i.test(x.lang) && x.localService) || st.find((x) => x.localService) || null;
+    if (!VOR) return; still(); const v = stimme();
     [].concat(t).flatMap((x) => aussprache(x).match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?]+|$)/g) || []).reduce((a, x) => { const l = a[a.length - 1]; x = x.trim(); if (l && (l + x).length < 150) a[a.length - 1] = l + " " + x; else if (x) a.push(x); return a; }, []).forEach((x) => { const u = new SpeechSynthesisUtterance(x); u.lang = "de-DE"; if (v) u.voice = v; u.rate = 1; speechSynthesis.speak(u); });
   }
   function liesFrage(it) {
@@ -562,7 +567,7 @@
     if (fach) { scan = { step: "fach" }; go("scan"); return; }
     if (!ON.user) return needLogin(); if (!isPro()) return proSheet();
     const g = Object.keys(BER).filter((k) => pool({ ber: k, ap: S.focus }).length >= 5);
-    sheet(`<h3>Fachgespräch üben</h3><p>Die KI stellt dir 5 Fragen wie ein Prüfer und hakt nach. Antworte in ganzen Sätzen. Am Ende bekommst du eine Rückmeldung.</p><label class="fl">Thema<select class="search" id="fB"><option value="">Quer durch alles</option>${g.map((k) => `<option value="${k}">${BER[k]}</option>`).join("")}</select></label><button class="btn" id="fGo">Gespräch starten</button><button class="btn ghost" data-close>Abbrechen</button>`, () => ($("fGo").onclick = () => { const ber = $("fB").value; closeSheet(); fachStart(ber); }));
+    sheet(`<h3>Fachgespräch üben</h3><p>Die KI stellt dir 5 Fragen wie ein Prüfer und hakt nach. Antworte in ganzen Sätzen. Am Ende bekommst du eine Rückmeldung.</p><label class="fl">Thema<select class="search" id="fB"><option value="">Quer durch alles</option>${g.map((k) => `<option value="${k}">${BER[k]}</option>`).join("")}</select></label>${VOR ? `<button class="btn tkGo" id="fGoM">${MIK} Mündlich</button><button class="btn ghost" id="fGo">Schriftlich</button>` : `<button class="btn" id="fGo">Gespräch starten</button>`}<button class="btn ghost" data-close>Abbrechen</button>`, () => ($("fGo").onclick = () => { const ber = $("fB").value; closeSheet(); fachStart(ber); }, $("fGoM") && ($("fGoM").onclick = () => { const ber = $("fB").value; closeSheet(); fachStart(ber); reden(fach); })));
   }
   function fachStart(ber) {
     const seen = new Set(), f = shuffle(pool({ ap: S.focus, ...(ber ? { ber } : {}) })).filter((x) => !x.t.fragen[x.i].img && !seen.has(x.t.id) && seen.add(x.t.id)).slice(0, 6);
@@ -584,13 +589,85 @@ ${stoff}`;
     const fmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
     v.innerHTML = `<div class="kiHead"><button class="iconBtn" id="fX" aria-label="Zurück zur Prüfung">${ICON.x}</button><div class="hT"><b>Fachgespräch</b><small>${c.ber ? BER[c.ber] : "Quer durch alles"}</small></div>${VOR ? `<button class="iconBtn vor${S.vor ? " on" : ""}" id="fV" aria-label="Vorlesen" aria-pressed="${!!S.vor}">${LAUT}</button>` : ""}${c.wait ? "" : `<button class="kiHB" id="fNeu">Neu</button>`}</div>
       <div class="chat" id="chat" aria-live="polite">${c.msgs.map((m) => (m.role === "user" ? `<div class="msg user">${fmt(m.content)}</div>` : `<div class="kiRow"><span class="meiAv sm">${meister("idle", "head")}</span><div class="msg assistant">${fmt(m.content)}</div></div>`)).join("")}${c.wait ? `<div class="msg assistant dots"><i></i><i></i><i></i></div>` : ""}</div>
-      ${ende ? `<button class="btn" id="fNoch">Neues Fachgespräch</button><button class="btn ghost" id="fExam">Zur Prüfung</button>` : `<div class="chatIn"><textarea id="chIn" rows="2" maxlength="1800" placeholder="Deine Antwort …" aria-label="Deine Antwort"></textarea><button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.send}</button></div>`}
+      ${ende ? `<button class="btn" id="fNoch">Neues Fachgespräch</button><button class="btn ghost" id="fExam">Zur Prüfung</button>` : `<div class="chatIn"><textarea id="chIn" rows="2" maxlength="1800" placeholder="Deine Antwort …" aria-label="Deine Antwort"></textarea>${redenKann() ? `<button class="iconBtn tkB" id="fMic" aria-label="Mündlich antworten">${MIK}</button>` : ""}<button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.send}</button></div>`}
       <p class="foot">Die KI kann sich irren. Die Punktzahl ist nur eine Schätzung.</p>`;
     const neu = () => { fach = null; still(); go("exam"); fachSheet(); };
     $("fX").onclick = () => { still(); go("exam"); }; if ($("fNeu")) $("fNeu").onclick = neu; if ($("fNoch")) $("fNoch").onclick = neu; if ($("fExam")) $("fExam").onclick = () => { fach = null; go("exam"); };
     if ($("fV")) $("fV").onclick = () => { S.vor = !S.vor; save(); $("fV").classList.toggle("on", S.vor); $("fV").setAttribute("aria-pressed", S.vor); if (S.vor && l && l.role === "assistant") sprich(l.content.replace(/\*/g, "")); else still(); };
+    if ($("fMic")) $("fMic").onclick = () => reden(c);
     if ($("chGo")) { if (entwurf && l && l.role === "assistant") $("chIn").value = ""; $("chGo").onclick = () => { const t = $("chIn").value.trim(); if (!t || c.wait) return; const n = c.msgs.length; c.msgs.push({ role: "user", content: t }); const ctx = fachCtx(); c.msgs.length = n; askKI(c, t, ctx); }; }
-    if (c.msgs.length > fachN && l.role === "assistant") { if (S.vor) sprich(l.content.replace(/\*/g, "")); if (ende && !c.xp) { c.xp = 1; gain(40); toast("+40 XP fürs Fachgespräch"); } } fachN = c.msgs.length;
+    if (c.msgs.length > fachN && l.role === "assistant") { if (S.vor && !RED) sprich(l.content.replace(/\*/g, "")); if (ende && !c.xp) { c.xp = 1; gain(40); toast("+40 XP fürs Fachgespräch"); } } fachN = c.msgs.length;
+  }
+
+  // ---------------- SPRECHEN MIT DER KI: zuhören → denken → antworten → wieder zuhören, ohne Tippen ----------------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const MIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  const STIL = `Sprachgespräch: Deine Antwort wird laut vorgelesen, der Nutzer spricht mit dir. Rede wie ein freundlicher Kollege in der Werkstatt, der sich Zeit nimmt: locker, per Du, in ganzen gesprochenen Sätzen. Höchstens drei kurze Sätze, nur ein Gedanke auf einmal. Geh auf das ein, was der Nutzer gerade gesagt hat, frag nach, wenn etwas unklar ist, und gib das Gespräch meistens mit einer kurzen Frage zurück. Keine Listen, keine Überschriften, keine Emojis, Formeln in Worten. Der Text kommt aus einer Spracherkennung: Offensichtliche Hörfehler stillschweigend richtig verstehen. Fachlich genau bleiben, nichts erfinden. Wenn du gefragt wirst, sag ehrlich, dass du eine KI bist.`;
+  let RED = null;
+  const redenKann = () => VOR && kiOn();
+  function reden(c) {
+    if (!kiOn()) return toast("Dafür brauchst du die Online-Version");
+    if (!ON.user) return needLogin(); if (!isPro()) return proSheet(); if (RED) return;
+    still(); const el = document.createElement("div"), R = (RED = { c, el, st: "", lauf: 0, txt: "" });
+    el.className = "talk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Gespräch mit der DTW KI");
+    el.innerHTML = `<div class="tkTop"><button class="iconBtn" id="tkX" aria-label="Gespräch beenden">${ICON.x}</button><b>${c === fach ? "Fachgespräch" : "DTW KI"}</b><button class="kiHB" id="tkS">Stimme</button></div>
+      <div class="tkMid"><div class="tkFig"><i></i><i></i>${meister("explain", "bust")}</div><p class="tkSt" id="tkSt" role="status"></p><p class="tkTx" id="tkTx"></p></div>
+      <div class="tkBot"><button class="tkMic" id="tkM"></button><small id="tkH"></small><form class="chatIn hidden" id="tkF"><input id="tkI" maxlength="1800" placeholder="Hier schreiben oder diktieren …" aria-label="Deine Nachricht" /><button class="iconBtn send" aria-label="Senden">${ICON.send}</button></form><button class="link" id="tkT">Lieber tippen</button></div>`;
+    document.body.appendChild(el); document.documentElement.classList.add("talkAn");
+    $("tkX").onclick = redenEnde; $("tkM").onclick = redenKnopf; $("tkS").onclick = stimmSheet;
+    $("tkT").onclick = () => { $("tkF").classList.remove("hidden"); $("tkT").classList.add("hidden"); hoerStop(); $("tkI").focus(); };
+    $("tkF").onsubmit = (e) => { e.preventDefault(); const t = $("tkI").value.trim(); if (!t || c.wait) return; $("tkI").value = ""; redenSenden(t); };
+    if (!SR) { $("tkF").classList.remove("hidden"); $("tkT").classList.add("hidden"); }
+    $("tkM").focus();
+    // Erster Satz direkt beim Antippen: Handys geben die Sprachausgabe nur so frei
+    const l = c.msgs[c.msgs.length - 1], name = (ON.profile && ON.profile.name) || S.name || "";
+    if (c.wait) redenSprich("Einen Moment bitte.", redenWarte);
+    else if (c === fach && l && l.role === "assistant") redenSprich(l.content);
+    else redenSprich(c.msgs.length ? "Da bin ich wieder. Wo machen wir weiter?" : `Hallo${name ? " " + name : ""}! Schön, dass du da bist. Woran arbeitest du gerade?`);
+  }
+  function redenStand(st, hint) {
+    const R = RED; if (!R) return; R.st = st; R.el.dataset.st = st;
+    $("tkSt").textContent = { hoert: "Ich höre dir zu", denkt: "Ich überlege", spricht: "", pause: "Pause" }[st];
+    $("tkM").innerHTML = st === "spricht" ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>' : st === "hoert" ? ICON.send : MIK;
+    $("tkM").setAttribute("aria-label", { hoert: "Fertig, absenden", denkt: "Bitte warten", spricht: "Unterbrechen und selbst sprechen", pause: "Sprechen" }[st]); $("tkM").disabled = st === "denkt" || (!SR && st === "pause");
+    $("tkH").textContent = hint || { hoert: "Sprich einfach los. Nach einer Pause antworte ich.", denkt: "", spricht: "Tippen, um mich zu unterbrechen", pause: SR ? "Tippen und sprechen" : "" }[st];
+  }
+  function redenKnopf() { const R = RED; if (!R) return; if (R.st === "hoert") { if (R.txt.trim()) hoerFertig(); else { hoerStop(); redenStand("pause"); } } else if (R.st === "spricht" || R.st === "pause") { R.lauf++; still(); if (SR) { $("tkF").classList.add("hidden"); $("tkT").classList.remove("hidden"); hoeren(); } else redenStand("pause"); } }
+  function redenSprich(t, dann) {
+    const R = RED; if (!R) return; const lauf = ++R.lauf; hoerStop(); t = t.replace(/\*/g, ""); redenStand("spricht"); $("tkTx").textContent = t; $("tkTx").scrollTop = 0; sprich(t);
+    // „onend“ kommt nicht auf jedem Handy an, deshalb nachsehen, ob noch gesprochen wird
+    let ruhe = 0, an = false, n = 0; clearInterval(R.uhr);
+    R.uhr = setInterval(() => { if (RED !== R || R.lauf !== lauf) return clearInterval(R.uhr); n++; if (speechSynthesis.speaking || speechSynthesis.pending) { an = true; ruhe = 0; } else ruhe++; if ((an && ruhe >= 2) || (!an && n >= 12)) { clearInterval(R.uhr); (dann || redenDran)(); } }, 200);
+  }
+  function redenDran() { const R = RED; if (!R) return; if (R.c === fach && fachEnde()) return redenStand("pause", "Geschafft. Schließe das Gespräch, um die Auswertung zu lesen."); if (R.fehl) { R.fehl = false; return redenStand("pause"); } if (!SR || !$("tkF").classList.contains("hidden")) return redenStand("pause", "Du bist dran"); hoeren(); }
+  function hoerStop() { const R = RED; if (!R) return; clearTimeout(R.still); const r = R.rec; R.rec = null; if (r) { r.onresult = r.onend = r.onerror = null; try { r.abort(); } catch (e) {} } }
+  function hoerFertig() { const R = RED, t = R.txt.trim(); hoerStop(); if (t) redenSenden(t); else redenStand("pause"); }
+  function hoeren() {
+    const R = RED; if (!R || !SR) return; hoerStop(); R.txt = ""; $("tkTx").textContent = ""; const r = (R.rec = new SR());
+    r.lang = "de-DE"; r.interimResults = true; r.maxAlternatives = 1; r.continuous = !/Android/i.test(navigator.userAgent); // Android wiederholt im Dauerbetrieb Wörter und erkennt das Satzende selbst
+    r.onresult = (e) => { if (R.rec !== r) return; R.txt = Array.from(e.results).map((x) => x[0].transcript.trim()).join(" "); $("tkTx").textContent = R.txt; $("tkTx").scrollTop = 9999; clearTimeout(R.still); R.still = setTimeout(hoerFertig, R.c === fach ? 3000 : 2000); };
+    r.onerror = (e) => { if (R.rec !== r) return; if (e.error === "no-speech" || e.error === "aborted") return; hoerStop();
+      const nein = e.error === "not-allowed" || e.error === "service-not-allowed"; if (nein || e.error === "audio-capture") { $("tkF").classList.remove("hidden"); $("tkT").classList.add("hidden"); }
+      redenStand("pause", nein ? "Das Mikrofon ist gesperrt. Erlaube es im Browser, oder nutze das Mikrofon auf deiner Tastatur." : e.error === "audio-capture" ? "Kein Mikrofon gefunden. Du kannst auch tippen." : e.error === "network" ? "Die Spracherkennung braucht Internet. Tippe, um es noch einmal zu versuchen." : "Das hat nicht geklappt. Tippe, um es noch einmal zu versuchen."); };
+    r.onend = () => { if (R.rec !== r) return; if (R.txt.trim()) hoerFertig(); else { R.rec = null; redenStand("pause", "Ich habe nichts gehört. Tippen und sprechen."); } };
+    try { r.start(); redenStand("hoert"); } catch (e) { R.rec = null; redenStand("pause"); }
+  }
+  function redenSenden(t) {
+    const R = RED, c = R.c; if (c.wait) return; R.lauf++; still(); hoerStop(); $("tkTx").textContent = t; let ctx;
+    if (c === fach) { const n = c.msgs.length; c.msgs.push({ role: "user", content: t }); ctx = fachCtx() + "\nDas Gespräch läuft gerade mündlich: kurze gesprochene Sätze, keine Listen."; c.msgs.length = n; } else ctx = `(${STIL})` + (c.ctx ? "\n" + c.ctx : "");
+    askKI(c, t, ctx); redenWarte();
+  }
+  async function redenWarte() {
+    const R = RED; if (!R) return; const lauf = ++R.lauf; redenStand("denkt");
+    while (R.c.wait) { await new Promise((r) => setTimeout(r, 120)); if (RED !== R || R.lauf !== lauf) return; }
+    const l = R.c.msgs[R.c.msgs.length - 1]; if (l && l.role === "assistant") { R.fehl = !!l.fehl; redenSprich(l.content); } else redenStand("pause");
+  }
+  function redenEnde() { const R = RED; if (!R) return; hoerStop(); clearInterval(R.uhr); still(); RED = null; R.el.remove(); document.documentElement.classList.remove("talkAn"); if (cur === "scan") { renderScan(); chatEnd(); } }
+  document.addEventListener("visibilitychange", () => { if (document.hidden && RED && RED.st !== "denkt") { RED.lauf++; hoerStop(); still(); redenStand("pause"); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && RED && !$("stL")) redenEnde(); });
+  function stimmSheet() {
+    const L = stimmen(), R = RED; if (R) { R.lauf++; hoerStop(); still(); redenStand("pause"); } const a = stimme();
+    sheet(`<h3>Stimme wählen</h3>${L.length ? `<div class="list stL" id="stL">${L.map((x, i) => `<button class="item${x === a ? " on" : ""}" data-st="${i}"><span class="tx"><b>${esc(x.name.replace(/^(Microsoft|Google)\s/, "").replace(/\s-\s.*$/, ""))}</b><small>${x.localService ? "auf deinem Gerät" : "online, klingt meist natürlicher"}</small></span></button>`).join("")}</div>` : `<p id="stL">Dein Gerät nennt keine deutsche Stimme.</p>`}<p class="small">Bei Online-Stimmen geht der gesprochene Text an den Anbieter deines Browsers. Auf dem iPhone kannst du unter Einstellungen › Bedienungshilfen bessere deutsche Stimmen laden.</p><button class="btn" data-close>Fertig</button>`, () => document.querySelectorAll("#stL button").forEach((b) => (b.onclick = () => { const x = L[b.dataset.st]; S.stimme = x.voiceURI; save(); document.querySelectorAll("#stL button").forEach((y) => y.classList.toggle("on", y === b)); sprich("Hallo, so klinge ich."); })));
   }
 
   // ---------------- KLASSEN-LIGA + WOCHENFLUG ----------------
