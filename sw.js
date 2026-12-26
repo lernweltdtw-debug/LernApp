@@ -15,5 +15,5 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   // Bilder (img/) beim ersten Laden mit in den Offline-Speicher legen
-  e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => { if ((url.pathname.includes("/img/") || url.pathname.includes("/vendor/")) && r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); } return r; })));
+  e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request).then((r) => { if ((url.pathname.includes("/img/") || url.pathname.includes("/vendor/") || url.pathname.includes("/pause/")) && r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); } return r; })));
 });

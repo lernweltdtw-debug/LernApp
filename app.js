@@ -132,7 +132,7 @@
     bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>', mix: '<svg viewBox="0 0 24 24"><path d="M4 7h4l8 10h4M4 17h4l2.5-3M14 10l2-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>',
     tf: '<svg viewBox="0 0 24 24"><path d="m4 12 4 4 8-9"/><path d="m14 14 6 6M20 14l-6 6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
     fx: '<svg viewBox="0 0 24 24"><path d="M4 18c2 0 3-1 3.5-3l2-8C10 5 11 4 13 4M6 10h6M14 9l6 8M20 9l-6 8"/></svg>', redo: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>',
-    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', sword: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-3-3L17 7M4 14l6 6M3 21l3-3"/></svg>',
+    prop: '<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5.5c0 3-1 5.5-3 5.5-1.700 0-2.500-3-4-3H9c-1.500 0-2.300 3-4 3-2 0-3-2.500-3-5.500A5 5 0 0 1 7 7z"/><path d="M8 9.500v3M6.500 11h3M15.500 10h.01M17.500 12h.01"/></svg>', lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', sword: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6L9 21l-3-3L17 7M4 14l6 6M3 21l3-3"/></svg>',
     x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', check: '<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
     spark: '<svg viewBox="0 0 24 24"><path d="M11 3.5 13 9l5.5 2-5.5 2-2 5.5L9 13l-5.5-2L9 9z"/><path d="M18.5 15.5v5M16 18h5"/></svg>', img: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 3 2.5 4-4.5 4.5 5"/></svg>', send: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>', back: '<svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg>',
     cam: '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>',
@@ -211,15 +211,28 @@
       <h3 class="sec">Prüfungsreife</h3>
       <div class="card rdyC${S.focus ? " one" : ""}">${S.focus !== 2 ? ready(1) : ""}${S.focus !== 1 ? ready(2) : ""}</div>
       <h3 class="sec">Schnelltraining<button class="secLink" id="hAll">Alle</button></h3>
-      <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}</div>`;
+      <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}<button class="qk" id="hPause" style="--c:#2bb3ff"><span class="mi">${ICON.prop}</span><b>Lernpause</b></button></div>`;
     drawMei();
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
+    $("hPause").onclick = lernpause;
     $("hAll").onclick = () => { learnTab = "train"; go("learn"); };
-    $("v-home").querySelectorAll(".qk").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
+    $("v-home").querySelectorAll(".qk[data-m]").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
     $("v-home").querySelectorAll(".rdy").forEach((b) => (b.onclick = () => go("exam")));
     const hp = $("hPro"); if (hp) hp.onclick = (e) => { e.preventDefault(); proSheet(); };
   }
   function tile(m, ic, t, s, col, extra, pro) { const locked = pro && !isPro(); return `<button class="mode${locked ? " locked" : ""}" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b><small>${s}</small>${locked ? proTag() : ""}</button>`; }
+
+  // ---------------- LERNPAUSE: Spiel „Flugmeister“ (pause/, eigene Seite im Vollbild-Rahmen) ----------------
+  const flugStand = () => { try { return JSON.parse(localStorage.getItem("dtw-flug") || "{}"); } catch (e) { return {}; } };
+  function pauseRow(id) { const d = flugStand(), n = Math.min(10, d.frei || 1); return `<button class="item pauseRow" id="${id}"><span class="mi" style="--c:#40d6be">${ICON.prop}</span><span class="tx"><b>Lernpause</b><small>Flugmeister · ${d.frei > 10 ? "alle Levels geschafft" : "Level " + n + " von 10"}</small></span><span class="go">›</span></button>`; }
+  function lernpause() {
+    if ($("flug")) return; const el = document.createElement("div"); el.id = "flug"; el.className = "flug"; el.innerHTML = `<iframe src="pause/index.html" title="Lernpause: Flugmeister"></iframe>`;
+    let it = null; const zurueck = () => zu(true), alt = document.activeElement;
+    function zu(ausVerlauf) { if (!el.isConnected) return; removeEventListener("popstate", zurueck); delete window.FLUG; el.remove(); document.body.style.overflow = ""; if (ausVerlauf !== true) history.back(); renderTop(); if (cur === "home") renderHome(); if (cur === "learn") renderLearn(); if (alt && alt.isConnected) alt.focus({ preventScroll: true }); }
+    // Weiterfliegen nur mit richtiger Prüfungsfrage: zählt für den Lernstand, aber nicht gegen das Gratis-Limit
+    window.FLUG = { ton: () => S.sound, frage: () => { const p = pickWeighted(pool({ ap: S.focus }).filter((x) => !x.t.fragen[x.i].img), 1); if (!p.length) return null; it = mkMC(p[0]); return { q: it.q, opts: it.opts, correct: it.correct, e: it.e }; }, antwort: (ok) => { if (!it) return; record({ ...it, src: "Lernpause" }, ok); if (ok) gain(10); it = null; }, zu };
+    history.pushState({ flug: 1 }, ""); addEventListener("popstate", zurueck); document.body.style.overflow = "hidden"; document.body.appendChild(el); el.firstChild.onload = () => el.firstChild.contentWindow.focus();
+  }
 
   // ---------------- LERNZETTEL-SCANNER (v79) ----------------
   // Texterkennung läuft komplett auf dem Gerät (Tesseract.js, Apache-2.0). Kein Foto verlässt das Handy.
@@ -436,6 +449,7 @@
     } else if (learnTab === "train") {
       const wn = pool({ ap: learnAP, wrong: true }).length;
       body = `<div class="modes two2">${tile("mix", ICON.mix, "Mix", "Alle Fragetypen", "#2bb3ff")}${tile("blitz", ICON.bolt, "Blitzrunde", S.best.blitz ? "Rekord " + S.best.blitz : "60 Sekunden", "#ffc21a")}${tile("tf", ICON.tf, "Richtig/\u200bFalsch", "Schnell entscheiden", "#40d6be")}${tile("wrong", ICON.redo, "Fehlertrainer", wn ? wn + " offen" : "Nichts offen", "#ff4a6e", "", true)}${tile("match", ICON.link, "Zuordnen", "Begriffe", "#a78bfa", "", true)}${tile("formula", ICON.fx, "Formel-Check", "Formeln", "#ff8a3d", "", true)}</div>
+        ${pauseRow("lPause")}
         <button class="item duelRow" id="lDuel"><span class="mi" style="--c:#ff4a6e">${ICON.sword}</span><span class="tx"><b>Duell</b><small>Gegen Freunde</small></span><span class="go">›</span></button>`;
     } else {
       const q = learnQ.toLowerCase(), F = W.formeln.filter((x) => !q || (x.t + x.f + x.n).toLowerCase().includes(q)), Bg = W.begriffe.filter((x) => !q || (x.w + x.e).toLowerCase().includes(q));
@@ -444,6 +458,7 @@
         <h3 class="sec">Begriffe (${Bg.length})</h3><div class="list">${Bg.slice(0, 80).map((x) => `<div class="card fm"><b>${esc(x.w)}</b><small>${esc(x.e)}</small></div>`).join("")}</div>`;
     }
     v.innerHTML = `<h2 class="pageT">Lernen</h2>${tabs}${learnTab !== "wissen" ? seg : ""}<div id="lBody">${body}</div>`;
+    if ($("lPause")) $("lPause").onclick = lernpause;
     v.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { learnAP = +b.dataset.ap; renderLearn(); }));
     v.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { learnTab = b.dataset.t; renderLearn(); }));
     v.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { learnOpen = learnOpen === b.dataset.b ? "" : b.dataset.b; renderLearn(); }));
@@ -713,10 +728,11 @@
       <div class="card resStats"><div><b class="okA">${r.ok}</b><small>richtig</small></div><div><b class="noA">${wrongN}</b><small>falsch</small></div><div><b>${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}</b><small>Minuten</small></div><div><b>+${r.xp}</b><small>XP</small></div></div>
       <div class="lvlLine"><span>Level ${L}</span>${bar(((S.xp - a) / (b - a)) * 100)}<span>${L + 1}</span></div>
       ${extra}
-      <button class="btn" id="rAgain">${ICON.redo} Nochmal</button>${wrongN && r.mode !== "match" && r.mode !== "formula" ? `<button class="btn ghost" id="rWrong">Fehler wiederholen (${pool({ wrong: true }).length})</button>` : ""}<button class="btn ghost" id="rHome">Zur Startseite</button>
+      <button class="btn" id="rAgain">${ICON.redo} Nochmal</button>${wrongN && r.mode !== "match" && r.mode !== "formula" ? `<button class="btn ghost" id="rWrong">Fehler wiederholen (${pool({ wrong: true }).length})</button>` : ""}<button class="btn ghost" id="rPause">${ICON.prop} Kurze Lernpause</button><button class="btn ghost" id="rHome">Zur Startseite</button>
       ${review ? `<h3 class="sec">Deine Fehler – kurz erklärt</h3>${review}` : ""}`;
     show("result"); window.scrollTo(0, 0);
     $("rAgain").onclick = () => startMode(r.mode, r.mode === "duel" ? { seed: ((Math.random() * 1e9) | 0) * 10 + (r.o.ap || 0) } : r.o);
+    $("rPause").onclick = lernpause;
     $("rHome").onclick = () => go("home"); $("rX").onclick = () => go("home");
     if ($("rWrong")) $("rWrong").onclick = () => startMode("wrong", {});
     const ds = $("dShare"); if (ds) ds.onclick = async () => { const txt = `⚔️ DTW-Duell: Ich habe ${r.ok}/10 Prüfungsfragen geschafft. Schaffst du mehr?`; try { if (navigator.share) await navigator.share({ title: "DTW-Duell", text: txt, url: r.link }); else { await navigator.clipboard.writeText(txt + " " + r.link); toast("Link kopiert"); } } catch (e) {} };
