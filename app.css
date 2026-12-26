@@ -433,13 +433,13 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 /* ================= Startseite reduziert (v86) ================= */
 .hi { font: 700 28px/1.15 "Inter"; letter-spacing: -.02em; margin: 10px 2px 18px; }
 #v-home .cta { padding: 22px 20px; } #v-home .cta b { font-size: 23px; margin: 0 0 14px; }
-#v-home .sec { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--tx); margin: 22px 2px 10px; }
-.rdyC { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 0; margin: 0; } .rdyC.one { grid-template-columns: 1fr; }
-.rdy { display: flex; align-items: center; justify-content: center; gap: 12px; } .rdy + .rdy { border-left: 1px solid var(--line2); }
-.rdy .ringIn b { font-size: 16px; } .rdy .ringIn i { font-style: normal; font-size: 10px; color: var(--mut); margin-left: 1px; } .rdy > span { font-weight: 700; font-size: 14px; }
+#v-home .sec { font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--tx); margin: 30px 2px 12px; }
+.rdyC { display: grid; grid-template-columns: 1fr 1fr; padding: 20px 0; margin: 0; } .rdyC.one { grid-template-columns: 1fr; }
+.rdy { display: flex; flex-direction: column; align-items: center; gap: 10px; } .rdy + .rdy { border-left: 1px solid var(--line2); }
+.rdy .ringIn b { font-size: 23px; } .rdy .ringIn i { font-style: normal; font-size: 13px; color: var(--mut); margin-left: 1px; } .rdy > span { font-weight: 700; font-size: 14px; }
 .qks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.qk { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 4px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-align: center; } .qk b { font-size: 13.5px; line-height: 1.25; }
-.qk .mi { width: 34px; height: 34px; border-radius: 11px; flex: none; } .qk .mi svg { width: 19px; height: 19px; }
+.qk { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 16px 6px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-align: center; } .qk b { font-size: 13.5px; line-height: 1.25; }
+.qk .mi { width: 42px; height: 42px; border-radius: 13px; } .qk .mi svg { width: 22px; height: 22px; }
 .qkL { position: absolute; top: 9px; right: 9px; color: var(--gold); } .qkL svg { display: block; width: 13px; height: 13px; }
 .modes.two2 { grid-template-columns: 1fr 1fr; } .two2 .mode { padding: 14px; }
 
@@ -520,8 +520,8 @@ details.kiNote summary svg { width: 15px; height: 15px; fill: none; stroke: curr
 /* Lernpause (Spiel im Vollbild) */
 .flug { position: fixed; inset: 0; z-index: 90; background: #0a0f15; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .flug iframe { display: block; width: 100%; height: 100%; border: 0; }
-.pauseRow { margin-top: 12px; }
-.pauseC { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; height: 108px; margin-top: 12px; padding: 13px 16px; border-radius: 18px; overflow: hidden; text-align: left; color: #fff; border: 1px solid #ffffff2e; background: linear-gradient(90deg, #0a0f15f0 0%, #0a0f15b8 42%, #0a0f1500 66%), #1a222b url(pause/karte.webp) right center / auto 100%; }
-.pauseC b { display: flex; align-items: center; gap: 8px; font-size: 19px; line-height: 1.2; } .pauseC small { display: block; margin-top: 2px; font-size: 13px; color: #cfd8e0; }
+.pauseC { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; height: 168px; margin-top: 8px; padding: 18px; border-radius: 18px; overflow: hidden; text-align: left; color: #fff; border: 1px solid #ffffff2e; background: linear-gradient(90deg, #0a0f15f0 0%, #0a0f15a8 38%, #0a0f1500 60%), #1a222b url(pause/karte.webp) right -14px center / auto 100%; }
+.pauseC b { display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 1.2; } .pauseC small { display: block; margin-top: 2px; font-size: 13px; color: #cfd8e0; }
 .pauseC em { font: 700 10.5px/1 "Inter"; letter-spacing: .05em; padding: 4px 7px; border-radius: 8px; background: #ffc21a; color: #1a1000; }
 .pauseC i { font: 700 13.5px/1 "Inter"; padding: 9px 16px; border-radius: 10px; background: #ffc21a; color: #1a1000; } .pauseC:active { transform: scale(.985); } .pauseC:focus-visible { outline: 3px solid var(--acc2); outline-offset: 2px; }
+#tabs button.neu svg { overflow: visible; } #tabs button.neu { position: relative; } #tabs button.neu::after { content: ""; position: absolute; top: 5px; left: calc(50% + 9px); width: 9px; height: 9px; border-radius: 50%; background: #ffc21a; border: 2px solid var(--bg); }

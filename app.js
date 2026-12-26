@@ -183,7 +183,7 @@
   }
   // Rundgang: Meister zeigt nacheinander auf die Bereiche
   function tour() {
-    const ST = [["#tabs [data-v=learn]", "wave", "Lernen", "Alle Themen, Training und Formeln."], ["#tabs [data-v=scan]", "thumb", "DTW KI", "Aufgabe fotografieren, ich erkläre dir den Weg."], ["#tabs [data-v=exam]", "think", "Prüfung", "AP1 und AP2 üben wie in echt, mit Note."], ["#tabs [data-v=rank]", "cheer", "Ranking", "Miss dich mit anderen Azubis."], ["#tMe", "idle", "Profil", "Dein Fortschritt und die Einstellungen."]];
+    const ST = [["#tabs [data-v=learn]", "wave", "Lernen", "Alle Themen, Training und Formeln."], ["#tabs [data-v=scan]", "thumb", "DTW KI", "Aufgabe fotografieren, ich erkläre dir den Weg."], ["#tabs [data-v=exam]", "think", "Prüfung", "AP1 und AP2 üben wie in echt, mit Note."], ["#tabs [data-v=rank]", "cheer", "Spielen", "Kurze Pause, Duelle und Rangliste."], ["#tMe", "idle", "Profil", "Dein Fortschritt und die Einstellungen."]];
     if (cur !== "home") go("home"); window.scrollTo(0, 0);
     const old = $("tour"); if (old) old.remove();
     const el = document.createElement("div"); el.id = "tour"; el.className = "tour"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Rundgang"); document.body.appendChild(el);
@@ -200,22 +200,20 @@
 
   // ---------------- START ----------------
   function renderHome() {
-    renderTop(); const goal = S.goal || 20, left = freeLeft(), dayPct = Math.min(100, (S.day.ok / goal) * 100);
+    renderTop(); spielPunkt(); const goal = S.goal || 20, left = freeLeft(), dayPct = Math.min(100, (S.day.ok / goal) * 100);
     const wrongN = pool({ wrong: true }).length;
-    const ready = (ap) => { const m = mastery(pool({ ap })); return `<button class="rdy" data-ap="${ap}" aria-label="Prüfungsreife AP${ap}: ${m} Prozent">${ring(m, 62, 6, `var(--ap${ap})`, `<b>${m}<i>%</i></b>`)}<span>AP${ap}</span></button>`; };
+    const ready = (ap) => { const m = mastery(pool({ ap })); return `<button class="rdy" data-ap="${ap}" aria-label="Prüfungsreife AP${ap}: ${m} Prozent">${ring(m, 92, 8, `var(--ap${ap})`, `<b>${m}<i>%</i></b>`)}<span>AP${ap}</span></button>`; };
     const quick = (m, ic, t, col, pro) => `<button class="qk" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b>${pro && !isPro() ? `<i class="qkL">${ICON.lock}</i>` : ""}</button>`;
     $("v-home").innerHTML = `
       <div class="meiR home" id="hMei"></div>
       <button class="cta" id="hGo"><span class="ctaTx"><b>Weiter lernen</b><span class="ctaGoal"><span class="ctaBar"><i style="width:${dayPct}%"></i></span>${Math.min(S.day.ok, goal)} / ${goal} heute</span></span>${ICON.play}</button>
       ${!isPro() && left <= 5 ? `<p class="freeNote">${left > 0 ? `Noch <b>${left}</b> Gratis-Fragen heute` : "Gratis-Limit für heute erreicht"} · <a href="#" id="hPro">Pro</a></p>` : ""}
-      ${pauseCard("hPause")}
       <h3 class="sec">Prüfungsreife</h3>
       <div class="card rdyC${S.focus ? " one" : ""}">${S.focus !== 2 ? ready(1) : ""}${S.focus !== 1 ? ready(2) : ""}</div>
       <h3 class="sec">Schnelltraining<button class="secLink" id="hAll">Alle</button></h3>
       <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}</div>`;
     drawMei();
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
-    $("hPause").onclick = lernpause;
     $("hAll").onclick = () => { learnTab = "train"; go("learn"); };
     $("v-home").querySelectorAll(".qk[data-m]").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
     $("v-home").querySelectorAll(".rdy").forEach((b) => (b.onclick = () => go("exam")));
@@ -225,12 +223,12 @@
 
   // ---------------- LERNPAUSE: Spiel „Flugmeister“ (pause/, eigene Seite im Vollbild-Rahmen) ----------------
   const flugStand = () => { try { return JSON.parse(localStorage.getItem("dtw-flug") || "{}"); } catch (e) { return {}; } };
+  const spielPunkt = () => { const b = document.querySelector("#tabs [data-v=rank]"); if (b) b.classList.toggle("neu", !flugStand().sterne); };
   function pauseCard(id) { const d = flugStand(), n = Math.min(10, d.frei || 1), neu = !d.sterne; return `<button class="pauseC" id="${id}"><span><b>Lernpause${neu ? "<em>NEU</em>" : ""}</b><small>${d.frei > 10 ? "Alle Levels geschafft" : "Flugmeister · Level " + n}</small></span><i>Spielen</i></button>`; }
-  function pauseRow(id) { const d = flugStand(), n = Math.min(10, d.frei || 1); return `<button class="item pauseRow" id="${id}"><span class="mi" style="--c:#40d6be">${ICON.prop}</span><span class="tx"><b>Lernpause</b><small>Flugmeister · ${d.frei > 10 ? "alle Levels geschafft" : "Level " + n + " von 10"}</small></span><span class="go">›</span></button>`; }
   function lernpause() {
     if ($("flug")) return; const el = document.createElement("div"); el.id = "flug"; el.className = "flug"; el.innerHTML = `<iframe src="pause/index.html" title="Lernpause: Flugmeister"></iframe>`;
     let it = null; const zurueck = () => zu(true), alt = document.activeElement;
-    function zu(ausVerlauf) { if (!el.isConnected) return; removeEventListener("popstate", zurueck); delete window.FLUG; el.remove(); document.body.style.overflow = ""; if (ausVerlauf !== true) history.back(); renderTop(); if (cur === "home") renderHome(); if (cur === "learn") renderLearn(); if (alt && alt.isConnected) alt.focus({ preventScroll: true }); }
+    function zu(ausVerlauf) { if (!el.isConnected) return; removeEventListener("popstate", zurueck); delete window.FLUG; el.remove(); document.body.style.overflow = ""; if (ausVerlauf !== true) history.back(); renderTop(); spielPunkt(); if (cur === "home") renderHome(); if (cur === "rank") renderRank(); if (alt && alt.isConnected) alt.focus({ preventScroll: true }); }
     // Weiterfliegen nur mit richtiger Prüfungsfrage: zählt für den Lernstand, aber nicht gegen das Gratis-Limit
     window.FLUG = { ton: () => S.sound, frage: () => { const p = pickWeighted(pool({ ap: S.focus }).filter((x) => !x.t.fragen[x.i].img), 1); if (!p.length) return null; it = mkMC(p[0]); return { q: it.q, opts: it.opts, correct: it.correct, e: it.e }; }, antwort: (ok) => { if (!it) return; record({ ...it, src: "Lernpause" }, ok); if (ok) gain(10); it = null; }, zu };
     history.pushState({ flug: 1 }, ""); addEventListener("popstate", zurueck); document.body.style.overflow = "hidden"; document.body.appendChild(el); el.firstChild.onload = () => el.firstChild.contentWindow.focus();
@@ -451,7 +449,6 @@
     } else if (learnTab === "train") {
       const wn = pool({ ap: learnAP, wrong: true }).length;
       body = `<div class="modes two2">${tile("mix", ICON.mix, "Mix", "Alle Fragetypen", "#2bb3ff")}${tile("blitz", ICON.bolt, "Blitzrunde", S.best.blitz ? "Rekord " + S.best.blitz : "60 Sekunden", "#ffc21a")}${tile("tf", ICON.tf, "Richtig/\u200bFalsch", "Schnell entscheiden", "#40d6be")}${tile("wrong", ICON.redo, "Fehlertrainer", wn ? wn + " offen" : "Nichts offen", "#ff4a6e", "", true)}${tile("match", ICON.link, "Zuordnen", "Begriffe", "#a78bfa", "", true)}${tile("formula", ICON.fx, "Formel-Check", "Formeln", "#ff8a3d", "", true)}</div>
-        ${pauseRow("lPause")}
         <button class="item duelRow" id="lDuel"><span class="mi" style="--c:#ff4a6e">${ICON.sword}</span><span class="tx"><b>Duell</b><small>Gegen Freunde</small></span><span class="go">›</span></button>`;
     } else {
       const q = learnQ.toLowerCase(), F = W.formeln.filter((x) => !q || (x.t + x.f + x.n).toLowerCase().includes(q)), Bg = W.begriffe.filter((x) => !q || (x.w + x.e).toLowerCase().includes(q));
@@ -460,7 +457,6 @@
         <h3 class="sec">Begriffe (${Bg.length})</h3><div class="list">${Bg.slice(0, 80).map((x) => `<div class="card fm"><b>${esc(x.w)}</b><small>${esc(x.e)}</small></div>`).join("")}</div>`;
     }
     v.innerHTML = `<h2 class="pageT">Lernen</h2>${tabs}${learnTab !== "wissen" ? seg : ""}<div id="lBody">${body}</div>`;
-    if ($("lPause")) $("lPause").onclick = lernpause;
     v.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { learnAP = +b.dataset.ap; renderLearn(); }));
     v.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { learnTab = b.dataset.t; renderLearn(); }));
     v.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { learnOpen = learnOpen === b.dataset.b ? "" : b.dataset.b; renderLearn(); }));
@@ -498,12 +494,13 @@
   async function renderRank() {
     const v = $("v-rank"), lg = leagueOf(S.week.xp), nx = LEAGUES[LEAGUES.indexOf(lg) + 1];
     const leagueCard = `<div class="card league" style="--c:${lg.c}"><div class="lgBadge"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></div><div class="tx"><b>Liga ${lg.n}</b><small>${S.week.xp} XP diese Woche${nx ? ` · noch ${nx.x - S.week.xp} XP bis ${nx.n}` : " · höchste Liga!"}</small>${bar(nx ? ((S.week.xp - lg.x) / (nx.x - lg.x)) * 100 : 100)}</div></div>`;
-    const duel = `<h3 class="sec">Duell</h3><button class="card duelCard" id="rDuel">${ICON.sword}<div><b>Freunde herausfordern</b><small>Link teilen – gleiche 10 Fragen, Ergebnis wird verglichen.</small></div></button>`;
+    const kopf = `<h2 class="pageT">Spielen</h2>${pauseCard("rSpiel")}`, duel = `<h3 class="sec">Duell</h3><button class="card duelCard" id="rDuel">${ICON.sword}<div><b>Freunde herausfordern</b><small>Link teilen – gleiche 10 Fragen, Ergebnis wird verglichen.</small></div></button>`;
     if (!ON.enabled) {
-      v.innerHTML = `<h2 class="pageT">Rangliste</h2>${leagueCard}<div class="card soon"><b>Online-Rangliste</b><p>Bald kannst du dich mit deiner E-Mail registrieren und dich mit allen Azubis messen – Wochen- und Gesamtrangliste.</p></div>${duel}`;
-      $("rDuel").onclick = duelSheet; return;
+      v.innerHTML = `${kopf}${duel}<h3 class="sec">Rangliste</h3>${leagueCard}<div class="card soon"><b>Online-Rangliste</b><p>Bald kannst du dich mit deiner E-Mail registrieren und dich mit allen Azubis messen – Wochen- und Gesamtrangliste.</p></div>`;
+      $("rSpiel").onclick = lernpause; $("rDuel").onclick = duelSheet; return;
     }
-    v.innerHTML = `<h2 class="pageT">Rangliste</h2>${leagueCard}<div class="seg">${[["week", "Diese Woche"], ["all", "Gesamt"]].map(([k, l]) => `<button data-k="${k}" class="${rankKind === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="rList" class="list"><div class="card muted">Lade Rangliste …</div></div>${duel}`;
+    v.innerHTML = `${kopf}${duel}<h3 class="sec">Rangliste</h3>${leagueCard}<div class="seg">${[["week", "Diese Woche"], ["all", "Gesamt"]].map(([k, l]) => `<button data-k="${k}" class="${rankKind === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="rList" class="list"><div class="card muted">Lade Rangliste …</div></div>`;
+    $("rSpiel").onclick = lernpause;
     v.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { rankKind = b.dataset.k; renderRank(); })); $("rDuel").onclick = duelSheet;
     await ON.init(); if (ON.user) await ON.sync(syncData());
     const rows = await ON.leaderboard(rankKind, weekId()); const me = ON.user && ON.user.id;
