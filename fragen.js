@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 117, stand: "2026-12-26", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 118, stand: "2026-12-26", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -121,6 +121,7 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Ablegereife", e: "Zustand, ab dem ein Anschlagmittel nicht mehr benutzt werden darf. Bei Ketten zum Beispiel: mehr als 10 % dünner, mehr als 5 % länger, angerissen oder verbogen.", thema: "ablegereife" },
     { w: "Kontern", e: "Zwei Muttern werden gegeneinander verspannt. Die flache sitzt innen am Bauteil, die äußere trägt die Last.", thema: "kontermutter" },
     { w: "Gewindeformer (Gewindefurcher)", e: "Werkzeug ohne Schneiden. Seine Kanten drücken den Werkstoff in Form: spanlos, aber mehr Drehmoment und gute Schmierung nötig.", thema: "gewindeformen" },
     { w: "Feingewinde", e: "Kleinere Steigung als das Regelgewinde, wird mit angegeben: M8 × 1. Regelgewinde M8 hat P = 1,25 mm.", thema: "gewinde-geschichte" },
@@ -2382,6 +2383,21 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner", "Örtliche Überhitzung, die Härte kann leiden", "Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt", "Das Lager wird durch die Flamme magnetisch", "Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1, img: "img/q/lager-anwaermen-5.svg",
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "ablegereife", titel: "Anschlagkette: wann muss sie weg?", icon: "⛓️", kat: "sicherheit", datum: "2026-12-26", video: "", ap: [1, 2], bild: "img/ablegereife.jpg", bereich: "M", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "Eine Anschlagkette hat die Nenndicke 13 mm. Bei welcher gemessenen Glieddicke muss sie ausgesondert werden?", a: ["12,8 mm","12,4 mm","12,0 mm","11,8 mm","11,5 mm"], r: 4, img: "img/q/ablegereife-0.svg",
+        e: "Grenze: mehr als 10 % dünner. 13 mm · 0,9 = 11,7 mm. 11,5 mm liegt darunter, 11,8 mm noch knapp darüber." },
+      { k: 1, q: "Ein neues Kettenglied misst innen 39 mm. Ab welcher Innenlänge ist die zulässige Längung überschritten?", a: ["Über 39,5 mm","Über 40,95 mm","Über 42,9 mm","Über 44 mm","Über 46,8 mm"], r: 1, img: "img/q/ablegereife-1.svg",
+        e: "Zulässig sind höchstens 5 % Längung: 39 mm · 1,05 = 40,95 mm. 42,9 mm wären schon 10 %." },
+      { k: 2, q: "Bei einer Kette mit 60 Gliedern ist nur ein einziges Glied angerissen. Was ist zu tun?", a: ["Die Kette mit halber Last weiter benutzen","Den Riss mit einer Schweißraupe schließen","Die Kette sofort der Benutzung entziehen","Das Glied mit Draht sichern und markieren","Bis zur nächsten Jahresprüfung beobachten"], r: 2, img: "img/q/ablegereife-2.svg",
+        e: "Das schwächste Glied bestimmt die Tragfähigkeit. Ketten mit angerissenem Glied werden sofort ausgesondert und nicht mehr verwendet." },
+      { k: 3, q: "An welcher Stelle nutzt sich eine Anschlagkette durch das Tragen von Lasten am stärksten ab?", a: ["Innen im Bogen, wo sich die Glieder berühren","Außen an den geraden Schenkeln der Glieder","An der Schweißstelle in der Schenkelmitte","Am Rand des Kennzeichnungsanhängers","Außen am Scheitel des Gliedbogens"], r: 0, img: "img/q/ablegereife-3.svg",
+        e: "Dort reiben die Glieder unter Last aufeinander. Deshalb wird die Dicke im Bogen gemessen und nicht am Schenkel." },
+      { k: 4, q: "In welchen Abständen wird eine Anschlagkette bei normalem Einsatz mindestens geprüft?", a: ["Nur nach einem Unfall, sonst gar nicht","Alle 2 Jahre durch die befähigte Person","Alle 5 Jahre durch den Hersteller","Jährlich, dazu spätestens alle 3 Jahre auf Risse","Monatlich durch die Berufsgenossenschaft"], r: 3, img: "img/q/ablegereife-4.svg",
+        e: "Mindestens einmal im Jahr prüft eine befähigte Person, spätestens alle drei Jahre kommt die Rissprüfung dazu. Außerdem wird die Kette arbeitstäglich angesehen." },
+      { k: 5, q: "Eine 10-mm-Kette zeigt: kleinste Glieddicke 9,2 mm, größte Innenlänge eines Gliedes 31,8 mm (neu 30 mm), keine Risse. Wie lautet das Urteil?", a: ["Weiter verwendbar, beide Werte sind zulässig","Ablegereif wegen der Dicke","Ablegereif wegen der Dicke und der Länge","Weiter verwendbar, aber nur bis 60° Neigung","Ablegereif wegen der Länge"], r: 4, img: "img/q/ablegereife-5.svg",
+        e: "Dicke: 9,2 mm liegt über 9,0 mm, das ist zulässig. Länge: Grenze 30 mm · 1,05 = 31,5 mm. 31,8 mm sind zu viel, also muss die Kette weg." },
     ] },
   { id: "kontermutter", titel: "Kontern: flache Mutter richtig setzen", icon: "🔩", kat: "fuegen", datum: "2026-12-26", video: "https://www.tiktok.com/@dietechnikerwelt/video/7723629397445545255", ap: [1, 2], bild: "img/kontermutter.jpg", bereich: "F", berufe: ["IM","MT","KM","MB"],
     fragen: [
