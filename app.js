@@ -202,16 +202,17 @@
   function renderHome() {
     renderTop(); const goal = S.goal || 20, left = freeLeft(), dayPct = Math.min(100, (S.day.ok / goal) * 100);
     const wrongN = pool({ wrong: true }).length;
-    const ready = (ap) => { const m = mastery(pool({ ap })); return `<button class="rdy" data-ap="${ap}" aria-label="Prüfungsreife AP${ap}: ${m} Prozent">${ring(m, 92, 8, `var(--ap${ap})`, `<b>${m}<i>%</i></b>`)}<span>AP${ap}</span></button>`; };
+    const ready = (ap) => { const m = mastery(pool({ ap })); return `<button class="rdy" data-ap="${ap}" aria-label="Prüfungsreife AP${ap}: ${m} Prozent">${ring(m, 62, 6, `var(--ap${ap})`, `<b>${m}<i>%</i></b>`)}<span>AP${ap}</span></button>`; };
     const quick = (m, ic, t, col, pro) => `<button class="qk" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b>${pro && !isPro() ? `<i class="qkL">${ICON.lock}</i>` : ""}</button>`;
     $("v-home").innerHTML = `
       <div class="meiR home" id="hMei"></div>
       <button class="cta" id="hGo"><span class="ctaTx"><b>Weiter lernen</b><span class="ctaGoal"><span class="ctaBar"><i style="width:${dayPct}%"></i></span>${Math.min(S.day.ok, goal)} / ${goal} heute</span></span>${ICON.play}</button>
       ${!isPro() && left <= 5 ? `<p class="freeNote">${left > 0 ? `Noch <b>${left}</b> Gratis-Fragen heute` : "Gratis-Limit für heute erreicht"} · <a href="#" id="hPro">Pro</a></p>` : ""}
+      ${pauseCard("hPause")}
       <h3 class="sec">Prüfungsreife</h3>
       <div class="card rdyC${S.focus ? " one" : ""}">${S.focus !== 2 ? ready(1) : ""}${S.focus !== 1 ? ready(2) : ""}</div>
       <h3 class="sec">Schnelltraining<button class="secLink" id="hAll">Alle</button></h3>
-      <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}<button class="qk" id="hPause" style="--c:#2bb3ff"><span class="mi">${ICON.prop}</span><b>Lernpause</b></button></div>`;
+      <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}</div>`;
     drawMei();
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
     $("hPause").onclick = lernpause;
@@ -224,6 +225,7 @@
 
   // ---------------- LERNPAUSE: Spiel „Flugmeister“ (pause/, eigene Seite im Vollbild-Rahmen) ----------------
   const flugStand = () => { try { return JSON.parse(localStorage.getItem("dtw-flug") || "{}"); } catch (e) { return {}; } };
+  function pauseCard(id) { const d = flugStand(), n = Math.min(10, d.frei || 1), neu = !d.sterne; return `<button class="pauseC" id="${id}"><span><b>Lernpause${neu ? "<em>NEU</em>" : ""}</b><small>${d.frei > 10 ? "Alle Levels geschafft" : "Flugmeister · Level " + n}</small></span><i>Spielen</i></button>`; }
   function pauseRow(id) { const d = flugStand(), n = Math.min(10, d.frei || 1); return `<button class="item pauseRow" id="${id}"><span class="mi" style="--c:#40d6be">${ICON.prop}</span><span class="tx"><b>Lernpause</b><small>Flugmeister · ${d.frei > 10 ? "alle Levels geschafft" : "Level " + n + " von 10"}</small></span><span class="go">›</span></button>`; }
   function lernpause() {
     if ($("flug")) return; const el = document.createElement("div"); el.id = "flug"; el.className = "flug"; el.innerHTML = `<iframe src="pause/index.html" title="Lernpause: Flugmeister"></iframe>`;
