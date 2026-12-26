@@ -878,6 +878,12 @@ ${stoff}`;
     const right = run.end ? `<span class="timer" id="qTimer"></span>` : `<span class="combo ${run.combo >= 3 ? "on" : ""}">${run.combo >= 3 ? "Kombo ×" + run.combo : ""}</span>`;
     return `<div class="qTop"><button class="iconBtn" id="qX" aria-label="Beenden">${ICON.x}</button><div class="qProg"><div class="qLbl"><b>${M.t}${run.o.ap ? " · AP" + run.o.ap : ""}</b>${blitz ? `<span>${run.ok} richtig</span>` : `<span>Frage ${run.pos + 1} von ${N}</span>`}</div>${segs}</div>${right}${VOR && !blitz ? `<button class="iconBtn vor${S.vor ? " on" : ""}" id="qVor" aria-label="Vorlesen" aria-pressed="${!!S.vor}">${LAUT}</button>` : ""}</div>`;
   }
+  // Lösungsbild (img/l/<thema>-<nr>.svg): dieselbe Zeichnung mit eingetragener Lösung
+  const loesBild = (it) => (it.t && /\.svg$/.test(it.img || "") ? `img/l/${it.t.id}-${it.i}.svg` : "");
+  function zeigLoesung(v, it) {
+    const f = v.querySelector(".qImg"), src = loesBild(it); if (!f || !src) return;
+    const n = new Image(); n.onload = () => { const b = f.querySelector("img"); if (!b) return; b.src = src; b.alt = "Bild mit eingetragener Lösung"; f.classList.add("loes"); f.insertAdjacentHTML("beforeend", `<em class="loesTag">Lösung</em>`); }; n.src = src;
+  }
   // Bild zur Frage: so weit verkleinern, dass alle Antworten sichtbar sind; Antippen = groß
   function bildPassend(v) {
     const f = v.querySelector(".qImg"); if (!f) return;
@@ -898,7 +904,7 @@ ${stoff}`;
     else if (it.type === "match") body = `<div class="qKind">Zuordnen</div><h2 class="qText">Tippe einen Begriff und dann die passende Erklärung.</h2>
       <div class="match"><div class="mL">${it.pairs.map((p) => `<button class="mB" data-l="${p.id}">${esc(p.w)}</button>`).join("")}</div><div class="mR">${it.right.map((id) => `<button class="mD" data-r="${id}">${esc(it.pairs[id].d)}</button>`).join("")}</div></div>`;
     v.innerHTML = qHead() + `<div class="qBody">${body}</div><div class="qFoot" id="qFoot"></div>`;
-    bildPassend(v);
+    bildPassend(v); if (run.mode !== "exam" && run.mode !== "blitz" && loesBild(it)) new Image().src = loesBild(it);
     $("qX").onclick = () => (run.pos > 0 ? sheet(`<h3>Runde beenden?</h3><p>Bisher beantwortete Fragen bleiben gespeichert.</p><button class="btn" id="qEnd">Beenden</button><button class="btn ghost" data-close>Weiter spielen</button>`, () => ($("qEnd").onclick = () => { closeSheet(); finish(); })) : (stopTimer(), (run = null), go("home")));
     if (run.end) tick();
     if ($("qVor")) $("qVor").onclick = () => { S.vor = !S.vor; save(); $("qVor").classList.toggle("on", S.vor); $("qVor").setAttribute("aria-pressed", S.vor); if (S.vor) { if (!run.answered) liesFrage(it); else sprich("Vorlesen ist an."); } else still(); };
@@ -941,6 +947,7 @@ ${stoff}`;
     } else if (btn) btn.classList.add("picked");
     if (run.mode === "blitz") { setTimeout(next, ok ? 350 : 900); return; }
     if (exam) { setTimeout(next, 250); return; }
+    zeigLoesung(v, it);
     const exp = it.type === "tf" ? `${it.truth ? "Stimmt." : "Stimmt nicht."} Richtig ist: <b>${esc(it.right)}</b>. ${esc(it.e)}` : it.type === "match" ? (ok ? "Alles fehlerfrei zugeordnet!" : "Geschafft – mit kleinen Umwegen.") : esc(it.e);
     const rightTxt = !ok && (it.type === "mc" || it.type === "formula") ? `<span class="expR">Richtig: <b>${"ABCDE"[it.correct]}</b></span>` : "";
     $("qFoot").innerHTML = `<div class="expP ${ok ? "ok" : "no"}"><div class="expH"><span class="expI">${ok ? ICON.check : ICON.x}</span><b>${ok ? "Richtig" : "Leider falsch"}</b>${rightTxt}</div><p>${exp}</p>${it.t ? `<a class="repL" href="mailto:lernweltdtw@gmail.com?subject=${encodeURIComponent("Fehler in Frage " + it.t.id + "/" + (it.t.fragen[it.i] && it.t.fragen[it.i].k != null ? it.t.fragen[it.i].k : it.i))}&body=${encodeURIComponent("Frage: " + (it.q || "") + "\n\nWas ist falsch?\n")}">Fehler in dieser Frage melden</a>` : ""}<button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Zum Ergebnis"}</button></div>`;
@@ -970,7 +977,7 @@ ${stoff}`;
       extra += `<div class="card"><b>Fordere jemanden heraus</b><p class="muted small">Gleiche Fragen, dein Ergebnis (${r.ok}/10) steht im Link.</p><button class="btn" id="dShare">${ICON.link} Duell-Link teilen</button></div>`;
       r.link = link;
     }
-    const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev">${it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span></div>` : `<div class="qMeta"><span>${esc(it.src || "Formel-Check")}</span></div>`}<b>${esc(it.q)}</b>
+    const review = r.wrong.filter((w) => w.it.type !== "match").slice(0, 15).map(({ it, k }) => `<div class="card rev">${it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${esc(it.t.titel)}</span></div>` : `<div class="qMeta"><span>${esc(it.src || "Formel-Check")}</span></div>`}<b>${esc(it.q)}</b>${loesBild(it) ? `<img class="revImg" src="${loesBild(it)}" alt="Bild mit eingetragener Lösung" loading="lazy" onerror="this.remove()" />` : ""}
       ${it.type === "tf" ? `<p class="ans no"><i>Behauptung</i>${esc(it.claim)} – ${it.truth ? "stimmte" : "stimmte nicht"}</p><p class="ans ok"><i>Richtig</i>${esc(it.right)}</p>` : `${k != null ? `<p class="ans no"><i>Deine Antwort</i>${esc(it.opts[k])}</p>` : `<p class="ans no"><i>Deine Antwort</i>keine (Zeit abgelaufen)</p>`}<p class="ans ok"><i>Richtig</i>${esc(it.opts[it.correct])}</p>`}<p class="muted small">${esc(it.e)}</p></div>`).join("");
     const L = levelOf(S.xp), a = lvlXP(L), b = lvlXP(L + 1), time = Math.round((Date.now() - r.t0) / 1000);
     $("v-result").innerHTML = `<div class="resTop"><button class="iconBtn" id="rX" aria-label="Schließen">${ICON.x}</button></div><div class="resHead">${head}</div>${meiRow(...meiRes(r, pct))}
