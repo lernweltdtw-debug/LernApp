@@ -62,8 +62,13 @@ window.Online = (function () {
     q = kind === "week" ? q.eq("week", week).order("weekly_xp", { ascending: false }) : q.order("xp", { ascending: false });
     const { data, error } = await q; if (error) { console.warn(error); return []; } return data || [];
   }
+  // Serverfunktionen (Klassen, Wochenflug). Fehlt die Funktion noch in der Datenbank → Fehler mit .fehlt = true
+  async function rpc(fn, args) {
+    await init(); if (!sb) throw new Error("Keine Verbindung."); const { data, error } = await sb.rpc(fn, args || {});
+    if (error) { const e = new Error(errText(error)); e.fehlt = error.code === "PGRST202" || error.code === "42883"; throw e; } return data;
+  }
   return {
-    enabled, init, signUp, signIn, signOut, resetPassword, sync, rename, leaderboard,
+    enabled, init, rpc, signUp, signIn, signOut, resetPassword, sync, rename, leaderboard,
     onChange: (f) => listeners.push(f),
     get user() { return user; }, get profile() { return profile; },
     get isPro() { return !!(profile && profile.is_pro && (!profile.pro_until || new Date(profile.pro_until) > new Date())); },

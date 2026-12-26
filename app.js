@@ -120,6 +120,7 @@
     VIEWS.forEach((x) => $("v-" + x).classList.toggle("hidden", x !== v)); cur = v;
     document.querySelectorAll("#tabs button").forEach((b) => { const on = b.dataset.v === v; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); $("tMe").classList.toggle("on", v === "me");
     const full = v === "quiz" || v === "start"; $("tabs").classList.toggle("hidden", full); document.querySelector(".top").classList.toggle("hidden", full);
+    if (v !== "quiz") still();
     window.scrollTo(0, 0);
   }
   function go(v) { stopTimer(); ({ scan: renderScan, home: renderHome, learn: renderLearn, exam: renderExam, rank: renderRank, me: renderMe }[v] || renderHome)(); show(v); }
@@ -168,6 +169,7 @@
     const goal = S.goal || 20, rest = Math.max(0, goal - S.day.ok), wrongN = pool({ ap: S.focus, wrong: true }).length, st = streak(), out = [];
     const tried = Object.keys(BER).map((k) => ({ k, it: pool({ ber: k, ap: S.focus }) })).filter((g) => g.it.some((x) => S.q[kOf(x.t, x.i)])).map((g) => ({ ...g, m: mastery(g.it) })).filter((g) => g.m < 60).sort((a, b) => a.m - b.m)[0];
     if (!S.tour) out.push(["wave", "Soll ich dir kurz die App zeigen?", "Rundgang", tour]);
+    if (S.tour && !planTage() && (S.planFrage || []).length < 4) { const f = (S.planFrage = S.planFrage || []); if (!f.includes(today())) { f.push(today()); save(); } if (f.length < 4) out.push(["explain", "Wann ist deine Prüfung? Ich mache dir einen Lernplan.", "Eintragen", terminSheet]); }
     if (!rest) out.push(["cheer", "Tagesziel geschafft. Noch eine Blitzrunde?", "Los", () => startMode("blitz", { ap: S.focus })]);
     else if (!S.day.ok && st > 1) out.push(["thumb", `${st} Tage am Stück. Heute weitermachen?`, "Weiter", () => startMode("mix", { ap: S.focus })]);
     else out.push(["explain", `Noch ${rest} ${rest === 1 ? "Frage" : "Fragen"} bis zum Tagesziel.`, "Los", () => startMode("mix", { ap: S.focus })]);
@@ -206,6 +208,7 @@
     const quick = (m, ic, t, col, pro) => `<button class="qk" data-m="${m}" style="--c:${col}"><span class="mi">${ic}</span><b>${t}</b>${pro && !isPro() ? `<i class="qkL">${ICON.lock}</i>` : ""}</button>`;
     $("v-home").innerHTML = `
       <div class="meiR home" id="hMei"></div>
+      ${planZeile()}
       <button class="cta" id="hGo"><span class="ctaTx"><b>Weiter lernen</b><span class="ctaGoal"><span class="ctaBar"><i style="width:${dayPct}%"></i></span>${Math.min(S.day.ok, goal)} / ${goal} heute</span></span>${ICON.play}</button>
       ${!isPro() && left <= 5 ? `<p class="freeNote">${left > 0 ? `Noch <b>${left}</b> Gratis-Fragen heute` : "Gratis-Limit für heute erreicht"} · <a href="#" id="hPro">Pro</a></p>` : ""}
       <h3 class="sec">Prüfungsreife</h3>
@@ -213,6 +216,7 @@
       <h3 class="sec">Schnelltraining<button class="secLink" id="hAll">Alle</button></h3>
       <div class="qks">${quick("blitz", ICON.bolt, "Blitz", "#ffc21a")}${quick("tf", ICON.tf, "Richtig/\u200bFalsch", "#40d6be")}${quick("wrong", ICON.redo, wrongN ? `Fehler (${wrongN})` : "Fehler", "#ff4a6e", true)}</div>`;
     drawMei();
+    if ($("hPlan")) $("hPlan").onclick = planLos;
     $("hGo").onclick = () => startMode("mix", { ap: S.focus });
     $("hAll").onclick = () => { learnTab = "train"; go("learn"); };
     $("v-home").querySelectorAll(".qk[data-m]").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: S.focus })));
@@ -225,12 +229,12 @@
   const flugStand = () => { try { return JSON.parse(localStorage.getItem("dtw-flug") || "{}"); } catch (e) { return {}; } };
   const spielPunkt = () => { const b = document.querySelector("#tabs [data-v=rank]"); if (b) b.classList.toggle("neu", !flugStand().sterne); };
   function pauseCard(id) { const d = flugStand(), n = Math.min(10, d.frei || 1), neu = !d.sterne; return `<button class="pauseC" id="${id}"><span><b>Lernpause${neu ? "<em>NEU</em>" : ""}</b><small>${d.frei > 10 ? "Alle Levels geschafft" : "Flugmeister · Level " + n}</small></span><i>Spielen</i></button>`; }
-  function lernpause() {
-    if ($("flug")) return; const el = document.createElement("div"); el.id = "flug"; el.className = "flug"; el.innerHTML = `<iframe src="pause/index.html" title="Lernpause: Flugmeister"></iframe>`;
+  function lernpause(woche) {
+    if ($("flug")) return; const el = document.createElement("div"); el.id = "flug"; el.className = "flug"; el.innerHTML = `<iframe src="pause/index.html${woche === true ? "?woche" : ""}" title="Lernpause: Flugmeister"></iframe>`;
     let it = null; const zurueck = () => zu(true), alt = document.activeElement;
     function zu(ausVerlauf) { if (!el.isConnected) return; removeEventListener("popstate", zurueck); delete window.FLUG; el.remove(); document.body.style.overflow = ""; if (ausVerlauf !== true) history.back(); renderTop(); spielPunkt(); if (cur === "home") renderHome(); if (cur === "rank") renderRank(); if (alt && alt.isConnected) alt.focus({ preventScroll: true }); }
     // Weiterfliegen nur mit richtiger Prüfungsfrage: zählt für den Lernstand, aber nicht gegen das Gratis-Limit
-    window.FLUG = { ton: () => S.sound, frage: () => { const p = pickWeighted(pool({ ap: S.focus }).filter((x) => !x.t.fragen[x.i].img), 1); if (!p.length) return null; it = mkMC(p[0]); return { q: it.q, opts: it.opts, correct: it.correct, e: it.e }; }, antwort: (ok) => { if (!it) return; record({ ...it, src: "Lernpause" }, ok); if (ok) gain(10); it = null; }, zu };
+    window.FLUG = { ton: () => S.sound, frage: () => { const p = pickWeighted(pool({ ap: S.focus }).filter((x) => !x.t.fragen[x.i].img), 1); if (!p.length) return null; it = mkMC(p[0]); return { q: it.q, opts: it.opts, correct: it.correct, e: it.e }; }, antwort: (ok) => { if (!it) return; record({ ...it, src: "Lernpause" }, ok); if (ok) gain(10); it = null; }, zu, woche: (w) => flugMelden(w) };
     history.pushState({ flug: 1 }, ""); addEventListener("popstate", zurueck); document.body.style.overflow = "hidden"; document.body.appendChild(el); el.firstChild.onload = () => el.firstChild.contentWindow.focus();
   }
 
@@ -357,6 +361,7 @@
   const bindChat = (c, ctx) => { if (!$("chGo")) return; const send = () => askKI(c, $("chIn").value, ctx); $("chGo").onclick = send; $("chIn").onkeydown = (e) => { if (e.key === "Enter") send(); }; };
   function keepZettel(D) { S.zettel = S.zettel || []; const old = S.zettel.slice(); if (S.zettel.length >= 30) S.zettel.shift(); const id = Date.now().toString(36); S.zettel.push({ id, d: today(), doc: D }); try { save(); } catch (e) { S.zettel = old; return ""; } return id; }
   function renderScan() {
+    if (scan.step === "fach") return renderFach();
     const v = $("v-scan"), Z = (S.zettel || []).filter((z) => z.doc);
     const saved = Z.length ? `<div class="list">${Z.slice().reverse().map((z) => `<div class="item zRow"><button class="zOpen" data-zo="${z.id}"><span class="mi" style="--c:#40d6be">${ICON.doc}</span><span class="tx"><b>${esc(z.doc.titel)}</b><small>${new Date(z.d).toLocaleDateString("de-DE")} · ${z.doc.karten.length} Karten · ${z.doc.quiz.length} Fragen${z.doc.ki ? " · KI" : ""}</small></span></button><button class="zDel" data-zdel="${z.id}" aria-label="Löschen">${ICON.x}</button></div>`).join("")}</div>` : "";
     if (scan.step === "start") {
@@ -439,7 +444,7 @@
   function renderLearn() {
     const v = $("v-learn");
     const seg = `<div class="seg">${[[0, "Alle"], [1, "AP1"], [2, "AP2"]].map(([k, l]) => `<button data-ap="${k}" class="${learnAP === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    const tabs = `<div class="seg small">${[["ber", "Themen"], ["train", "Training"], ["wissen", "Formeln & Begriffe"]].map(([k, l]) => `<button data-t="${k}" class="${learnTab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    const tabs = `<div class="seg small">${[["ber", "Themen"], ["train", "Training"], ["wissen", "Formeln"], ["rechner", "Rechner"]].map(([k, l]) => `<button data-t="${k}" class="${learnTab === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
     let body = "";
     if (learnTab === "ber") {
       const groups = Object.keys(BER).map((k) => ({ k, items: pool({ ap: learnAP, ber: k }) })).filter((g) => g.items.length);
@@ -450,21 +455,171 @@
       const wn = pool({ ap: learnAP, wrong: true }).length;
       body = `<div class="modes two2">${tile("mix", ICON.mix, "Mix", "Alle Fragetypen", "#2bb3ff")}${tile("blitz", ICON.bolt, "Blitzrunde", S.best.blitz ? "Rekord " + S.best.blitz : "60 Sekunden", "#ffc21a")}${tile("tf", ICON.tf, "Richtig/\u200bFalsch", "Schnell entscheiden", "#40d6be")}${tile("wrong", ICON.redo, "Fehlertrainer", wn ? wn + " offen" : "Nichts offen", "#ff4a6e", "", true)}${tile("match", ICON.link, "Zuordnen", "Begriffe", "#a78bfa", "", true)}${tile("formula", ICON.fx, "Formel-Check", "Formeln", "#ff8a3d", "", true)}</div>
         <button class="item duelRow" id="lDuel"><span class="mi" style="--c:#ff4a6e">${ICON.sword}</span><span class="tx"><b>Duell</b><small>Gegen Freunde</small></span><span class="go">›</span></button>`;
-    } else {
+    } else if (learnTab === "rechner") body = rechnerHTML();
+    else {
       const q = learnQ.toLowerCase(), F = W.formeln.filter((x) => !q || (x.t + x.f + x.n).toLowerCase().includes(q)), Bg = W.begriffe.filter((x) => !q || (x.w + x.e).toLowerCase().includes(q));
       body = `<input class="search" id="lSearch" placeholder="Suchen: z. B. Drehmoment, Passung …" value="${esc(learnQ)}" />
         <h3 class="sec">Formeln (${F.length})</h3><div class="list">${F.slice(0, 60).map((x) => `<div class="card fm"><b>${esc(x.t)}</b><code>${esc(x.f)}</code><small>${esc(x.n)}</small></div>`).join("")}</div>
         <h3 class="sec">Begriffe (${Bg.length})</h3><div class="list">${Bg.slice(0, 80).map((x) => `<div class="card fm"><b>${esc(x.w)}</b><small>${esc(x.e)}</small></div>`).join("")}</div>`;
     }
-    v.innerHTML = `<h2 class="pageT">Lernen</h2>${tabs}${learnTab !== "wissen" ? seg : ""}<div id="lBody">${body}</div>`;
+    v.innerHTML = `<h2 class="pageT">Lernen</h2>${tabs}${learnTab === "ber" || learnTab === "train" ? seg : ""}<div id="lBody">${body}</div>`;
     v.querySelectorAll("[data-ap]").forEach((b) => (b.onclick = () => { learnAP = +b.dataset.ap; renderLearn(); }));
     v.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => { learnTab = b.dataset.t; renderLearn(); }));
     v.querySelectorAll("[data-b]").forEach((b) => (b.onclick = () => { learnOpen = learnOpen === b.dataset.b ? "" : b.dataset.b; renderLearn(); }));
     v.querySelectorAll("[data-topic]").forEach((b) => (b.onclick = () => startMode("train", { topic: b.dataset.topic })));
     v.querySelectorAll("[data-trainber]").forEach((b) => (b.onclick = () => startMode("train", { ber: b.dataset.trainber, ap: learnAP })));
     v.querySelectorAll(".mode").forEach((b) => (b.onclick = () => startMode(b.dataset.m, { ap: learnAP })));
-    if ($("lDuel")) $("lDuel").onclick = duelSheet;
+    if ($("lDuel")) $("lDuel").onclick = duelSheet; if (learnTab === "rechner") rechnerBind();
     const s = $("lSearch"); if (s) s.oninput = () => { learnQ = s.value; const p = s.selectionStart; renderLearn(); const n = $("lSearch"); n.focus(); n.setSelectionRange(p, p); };
+  }
+
+  // ---------------- PRÜFUNGSTERMIN + LERNPLAN ----------------
+  const KAL = '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2.500"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>', GLOCKE = '<svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 21h4"/></svg>', LAUT = '<svg viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4zM16 9q2 3 0 6M19 6.500q3.500 5.500 0 11"/></svg>';
+  const tagZahl = (d) => Math.round(Date.parse(d + "T00:00:00Z") / 864e5), planTage = () => (S.examDate ? tagZahl(S.examDate) - tagZahl(today()) + 1 : 0) > 0;
+  const tageBis = () => tagZahl(S.examDate) - tagZahl(today());
+  const datumLang = (d) => new Date(d + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  // Tagesplan: schwache Bereiche kommen öfter dran, nie zweimal hintereinander derselbe; Menge richtet sich nach der Zeit bis zur Prüfung
+  function plan() {
+    if (!planTage()) return null; const key = [today(), S.beruf, S.focus, S.examDate].join("|"); if (S.plan && S.plan.key === key) return S.plan;
+    const g = Object.keys(BER).map((k) => ({ k, it: pool({ ber: k, ap: S.focus }) })).filter((x) => x.it.length >= 5).map((x) => ({ ...x, m: mastery(x.it) })); if (!g.length) return null;
+    const alt = S.plan && S.plan.ber, wahl = g.length > 1 ? g.filter((x) => x.k !== alt) : g, w = wahl.map((x) => (105 - x.m) * Math.sqrt(x.it.length)), rnd = mulberry(tagZahl(today()) * 31 + S.focus)();
+    let z = rnd * w.reduce((a, b) => a + b, 0), i = 0; while (i < w.length - 1 && (z -= w[i]) > 0) i++;
+    const offen = g.reduce((a, x) => a + x.it.length * (1 - x.m / 100), 0), n = Math.max(10, Math.min(20, Math.round((offen * 1.5) / Math.max(1, tageBis()) / 5) * 5));
+    S.plan = { key, ber: wahl[i].k, n: Math.min(n, wahl[i].it.length), k: 0 }; save(); return S.plan;
+  }
+  function planZaehl() { const p = plan(); if (!p) return; p.k++; if (p.k === p.n) toast("Tagesplan geschafft"); save(); }
+  const tageText = () => { const t = tageBis(); return t === 0 ? "Heute ist Prüfung" : t === 1 ? "Morgen ist Prüfung" : `Noch ${t} Tage`; };
+  function planZeile() { const p = plan(); if (!p) return ""; const fertig = p.k >= p.n; return `<button class="planL" id="hPlan">${KAL}<span><b>${tageText()}</b> · ${tageBis() === 0 ? "Viel Erfolg!" : fertig ? "Tagesplan geschafft" : `heute ${p.n - p.k} × ${BER[p.ber]}`}</span><i>›</i></button>`; }
+  function planLos() { const p = plan(); if (!p || p.k >= p.n || tageBis() === 0) return go("exam"); startMode("train", { ber: p.ber, ap: S.focus, n: p.n - p.k, plan: true }); }
+  function planCard() {
+    const p = plan(); if (!p) return `<button class="card duelCard terC" id="eTermin">${KAL}<div><b>Wann ist deine Prüfung?</b><small>Termin eintragen, dann bekommst du jeden Tag einen Lernplan.</small></div></button>`;
+    const t = tageBis(), fertig = p.k >= p.n;
+    return `<div class="card plC"><div class="plT"><b>${t}</b><span>${t === 1 ? "Tag" : "Tage"} bis zur Prüfung<small>${datumLang(S.examDate)}</small></span></div>${t ? `<p>${fertig ? "Für heute bist du fertig. Morgen kommt ein neues Thema." : `Heute dran: <b>${BER[p.ber]}</b>, ${p.n - p.k} Fragen.`}</p>${fertig ? "" : `<button class="btn" id="ePlan">${ICON.play} Tagesplan starten</button>`}` : "<p>Heute zählt es. Viel Erfolg!</p>"}<div class="plB"><button class="link" id="eTermin">Termin ändern</button><button class="link" id="eErin">Täglich erinnern</button></div></div>`;
+  }
+  function planBind() { if ($("eTermin")) $("eTermin").onclick = terminSheet; if ($("ePlan")) $("ePlan").onclick = planLos; if ($("eErin")) $("eErin").onclick = erinSheet; }
+  function terminSheet() {
+    sheet(`<h3>Prüfungstermin</h3><p>Der Termin bleibt auf deinem Gerät. Daraus entsteht dein Lernplan: Was du noch nicht sicher kannst, kommt öfter dran.</p><label class="fl">Datum<input class="search" type="date" id="tD" min="${today()}" value="${planTage() ? S.examDate : ""}" /></label><p class="muted small hidden" id="tF" role="alert">Bitte ein Datum ab heute wählen.</p><button class="btn" id="tOk">Speichern</button>${S.examDate ? `<button class="btn ghost" id="tWeg">Termin entfernen</button>` : ""}<button class="btn ghost" data-close>Abbrechen</button>`, () => {
+      const neu = () => { save(); closeSheet(); go(["home", "exam", "me"].includes(cur) ? cur : "exam"); };
+      $("tOk").onclick = () => { const d = $("tD").value; if (!/^\d{4}-\d\d-\d\d$/.test(d) || d < today()) return $("tF").classList.remove("hidden"); S.examDate = d; neu(); };
+      if ($("tWeg")) $("tWeg").onclick = () => { delete S.examDate; delete S.plan; neu(); };
+    });
+  }
+  // Tägliche Erinnerung: fertige Kalenderdateien (erinnerung/HH.ics), läuft ohne Server und ohne Anmeldung
+  function erinSheet() {
+    let h = S.erin || 18; const datei = () => `erinnerung/${String(h).padStart(2, "0")}.ics`;
+    sheet(`<h3>Tägliche Erinnerung</h3><p>Dein Handy-Kalender erinnert dich jeden Tag ans Lernen, auch wenn die App zu ist.</p><label class="fl">Uhrzeit<select class="search" id="eH">${Array.from({ length: 17 }, (_, i) => i + 6).map((x) => `<option value="${x}" ${x === h ? "selected" : ""}>${x} Uhr</option>`).join("")}</select></label><a class="btn" id="eGo" href="${datei()}" target="_blank" rel="noopener">In den Kalender eintragen</a><p class="muted small">Zum Abschalten oder Ändern löschst du den Termin „Lernen mit DTW“ im Kalender.</p><button class="btn ghost" data-close>Schließen</button>`, () => {
+      $("eH").onchange = (e) => { h = +e.target.value; $("eGo").href = datei(); }; $("eGo").onclick = () => { S.erin = h; save(); setTimeout(() => { closeSheet(); if (cur === "me") renderMe(); }, 400); };
+    });
+  }
+
+  // ---------------- VORLESEN (Stimme des Geräts, nichts wird übertragen) ----------------
+  const VOR = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  const EINH = [["N/mm²", "Newton pro Quadratmillimeter"], ["kN/mm²", "Kilonewton pro Quadratmillimeter"], ["N/cm²", "Newton pro Quadratzentimeter"], ["mm/min", "Millimeter pro Minute"], ["m/min", "Meter pro Minute"], ["l/min", "Liter pro Minute"], ["1/min", "Umdrehungen pro Minute"], ["min⁻¹", "Umdrehungen pro Minute"], ["mm/U", "Millimeter pro Umdrehung"], ["m/s²", "Meter pro Quadratsekunde"], ["m/s", "Meter pro Sekunde"], ["km/h", "Kilometer pro Stunde"], ["kg/dm³", "Kilogramm pro Kubikdezimeter"], ["g/cm³", "Gramm pro Kubikzentimeter"], ["kg/m³", "Kilogramm pro Kubikmeter"], ["mm²", "Quadratmillimeter"], ["cm²", "Quadratzentimeter"], ["dm²", "Quadratdezimeter"], ["m²", "Quadratmeter"], ["mm³", "Kubikmillimeter"], ["cm³", "Kubikzentimeter"], ["dm³", "Kubikdezimeter"], ["m³", "Kubikmeter"], ["µm", "Mikrometer"], ["mm", "Millimeter"], ["cm", "Zentimeter"], ["dm", "Dezimeter"], ["km", "Kilometer"], ["m", "Meter"], ["N·m", "Newtonmeter"], ["Nm", "Newtonmeter"], ["kN", "Kilonewton"], ["N", "Newton"], ["kWh", "Kilowattstunden"], ["kW", "Kilowatt"], ["W", "Watt"], ["kV", "Kilovolt"], ["mV", "Millivolt"], ["V", "Volt"], ["mA", "Milliampere"], ["A", "Ampere"], ["kΩ", "Kiloohm"], ["Ω", "Ohm"], ["Hz", "Hertz"], ["°C", "Grad Celsius"], ["°", "Grad"], ["%", "Prozent"], ["bar", "Bar"], ["MPa", "Megapascal"], ["Pa", "Pascal"], ["kg", "Kilogramm"], ["g", "Gramm"], ["t", "Tonnen"], ["min", "Minuten"], ["s", "Sekunden"], ["h", "Stunden"], ["l", "Liter"], ["€", "Euro"]].sort((a, b) => b[0].length - a[0].length);
+  const EIN_RE = new RegExp("(\\d)\\s?(" + EINH.map((e) => e[0].replace(/[/]/g, "\\/")).join("|") + ")(?![\\wäöüß²³/·])", "g"), EIN_M = Object.fromEntries(EINH);
+  function aussprache(t) {
+    return String(t).replace(/<[^>]+>/g, " ").replace(/(\d)[\u202f\u00a0 ](?=\d{3}\b)/g, "$1").replace(EIN_RE, (_, z, e) => z + " " + EIN_M[e]).replace(/(\d)\s?[–-]\s?(?=\d)/g, "$1 bis ").replace(/Ø\s?/g, "Durchmesser ").replace(/\b([A-Z]{1,2}\d+)\/([a-z]{1,2}\d+)\b/g, "$1 $2")
+      .replace(/\s?[·×]\s?/g, " mal ").replace(/\s?≈\s?/g, " ungefähr ").replace(/\s?≤\s?/g, " kleiner gleich ").replace(/\s?≥\s?/g, " größer gleich ").replace(/ = /g, " gleich ").replace(/π/g, "Pi").replace(/√/g, "Wurzel aus ").replace(/²/g, " Quadrat").replace(/³/g, " hoch drei").replace(/→/g, ", ").replace(/ \/ /g, " geteilt durch ").replace(/[„“•]/g, "").replace(/\s+/g, " ").trim();
+  }
+  const still = () => { if (VOR) speechSynthesis.cancel(); };
+  function sprich(t) {
+    if (!VOR) return; still(); const st = speechSynthesis.getVoices().filter((x) => /^de/i.test(x.lang)), v = st.find((x) => /de.DE/i.test(x.lang) && x.localService) || st.find((x) => x.localService) || null;
+    [].concat(t).flatMap((x) => aussprache(x).match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?]+|$)/g) || []).reduce((a, x) => { const l = a[a.length - 1]; x = x.trim(); if (l && (l + x).length < 150) a[a.length - 1] = l + " " + x; else if (x) a.push(x); return a; }, []).forEach((x) => { const u = new SpeechSynthesisUtterance(x); u.lang = "de-DE"; if (v) u.voice = v; u.rate = 1; speechSynthesis.speak(u); });
+  }
+  function liesFrage(it) {
+    if (it.type === "match") return sprich("Ordne die Begriffe den Erklärungen zu.");
+    if (it.type === "tf") return sprich([it.q, " Behauptung: " + it.claim + ". Richtig oder falsch?"]);
+    sprich([(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q) + " ", ...it.opts.map((o, k) => ` ${"ABCDE"[k]}: ${String(o).replace(/\.$/, "")}. `)]);
+  }
+
+  // ---------------- WERKSTATT-RECHNER ----------------
+  const zahl = (v) => { const n = parseFloat(String(v).trim().replace(/\s/g, "").replace(",", ".")); return isFinite(n) && n > 0 ? n : NaN; };
+  const zf = (v, d) => v.toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: d == null ? 2 : d });
+  // Regelgewinde DIN 13: Steigung, Kernlochbohrer (DIN 336), Durchgangsloch mittel (DIN EN 20273)
+  const GEW = { M3: [0.5, 2.5, 3.4], M4: [0.7, 3.3, 4.5], M5: [0.8, 4.2, 5.5], M6: [1, 5, 6.6], M8: [1.25, 6.8, 9], M10: [1.5, 8.5, 11], M12: [1.75, 10.2, 13.5], M14: [2, 12, 15.5], M16: [2, 14, 17.5], M18: [2.5, 15.5, 20], M20: [2.5, 17.5, 22], M22: [2.5, 19.5, 24], M24: [3, 21, 26], M27: [3, 24, 30], M30: [3.5, 26.5, 33] };
+  // ISO 286, µm; Nennmaßbereiche über … bis …
+  const NB = [3, 6, 10, 18, 30, 50, 80, 120, 180], IT6 = [6, 8, 9, 11, 13, 16, 19, 22, 25], IT7 = [10, 12, 15, 18, 21, 25, 30, 35, 40];
+  const WES = { f7: [6, 10, 13, 16, 20, 25, 30, 36, 43], g6: [2, 4, 5, 6, 7, 9, 10, 12, 14], h6: NB.map(() => 0) }, WEI = { k6: [0, 1, 1, 1, 2, 2, 2, 3, 3], m6: [2, 4, 6, 7, 8, 9, 11, 13, 15], n6: [4, 8, 10, 12, 15, 17, 20, 23, 27], p6: [6, 12, 15, 18, 22, 26, 32, 37, 43] };
+  function passung(N, w) { const i = NB.findIndex((x) => N <= x); if (i < 0 || !(N >= 1)) return null; const it = w === "f7" ? IT7[i] : IT6[i], es = WES[w] ? -WES[w][i] : WEI[w][i] + it, ei = WES[w] ? es - it : WEI[w][i], ES = IT7[i], hs = ES - ei, ms = -es; return { ES, EI: 0, es, ei, hs, ms, art: ms >= 0 ? "Spielpassung" : hs <= 0 ? "Übermaßpassung" : "Übergangspassung" }; }
+  const mm = (v) => v.toLocaleString("de-DE", { minimumFractionDigits: 3, maximumFractionDigits: 3 }), ab = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+  const RECH = {
+    n: { t: "Drehzahl", f: [["vc", "Schnittgeschwindigkeit", "m/min", "120"], ["d", "Durchmesser Werkstück oder Werkzeug", "mm", "50"]], r: ({ vc, d }) => { const n = (vc * 1000) / (Math.PI * d); return [`n ≈ ${zf(n, 0)} 1/min`, [`n = vc · 1000 / (π · d)`, `n = ${zf(vc)} · 1000 / (π · ${zf(d)}) 1/min`], "Gibt es die Drehzahl an der Maschine nicht, nimm die nächstkleinere."]; } },
+    vd: { t: "Vorschub Drehen", f: [["f", "Vorschub", "mm/U", "0,2"], ["n", "Drehzahl", "1/min", "764"]], r: ({ f, n }) => [`vf = ${zf(f * n, 1)} mm/min`, ["vf = f · n", `vf = ${zf(f)} mm · ${zf(n, 0)} 1/min`]] },
+    vf: { t: "Vorschub Fräsen", f: [["fz", "Vorschub je Zahn", "mm", "0,1"], ["z", "Zähnezahl", "", "4"], ["n", "Drehzahl", "1/min", "800"]], r: ({ fz, z, n }) => [`vf = ${zf(fz * z * n, 1)} mm/min`, ["vf = fz · z · n", `vf = ${zf(fz, 3)} mm · ${zf(z, 0)} · ${zf(n, 0)} 1/min`]] },
+    th: { t: "Hauptzeit", f: [["L", "Vorschubweg mit An- und Überlauf", "mm", "120"], ["i", "Anzahl der Schnitte", "", "2"], ["n", "Drehzahl", "1/min", "764"], ["f", "Vorschub", "mm/U", "0,2"]], r: ({ L, i, n, f }) => { const t = (L * i) / (n * f); return [`th = ${zf(t)} min`, ["th = L · i / (n · f)", `th = ${zf(L)} mm · ${zf(i, 0)} / (${zf(n, 0)} 1/min · ${zf(f)} mm)`, `Das sind ${zf(t * 60, 0)} Sekunden.`]]; } },
+    g: { t: "Gewinde", f: [["M", "Regelgewinde", Object.keys(GEW), "M8"]], r: ({ M }) => { const [P, k, D] = GEW[M], d = +M.slice(1); return [`Kernlochbohrer Ø ${zf(k)} mm`, [`Steigung P = ${zf(P)} mm`, `Kernloch ≈ d − P = ${d} − ${zf(P)} = ${zf(d - P)} mm`, `Durchgangsloch (mittel): Ø ${zf(D)} mm`]]; } },
+    p: { t: "Passung", f: [["N", "Nennmaß (1 bis 180)", "mm", "25"], ["w", "Bohrung H7 mit Welle", ["f7", "g6", "h6", "k6", "m6", "n6", "p6"], "g6"]], r: ({ N, w }) => { const p = passung(N, w); if (!p) return null; return [`${zf(N, 3)} H7/${w}: ${p.art}`, [`Bohrung H7: ${ab(p.ES)} / 0 µm → ${mm(N)} bis ${mm(N + p.ES / 1000)} mm`, `Welle ${w}: ${ab(p.es)} / ${ab(p.ei)} µm → ${mm(N + p.ei / 1000)} bis ${mm(N + p.es / 1000)} mm`, p.hs > 0 ? `Höchstspiel: ${p.ES} − (${ab(p.ei)}) = ${p.hs} µm` : `Mindestübermaß: ${p.ei} − ${p.ES} = ${-p.hs} µm`, p.ms >= 0 ? `Mindestspiel: 0 − (${ab(p.es)}) = ${p.ms} µm` : `Höchstübermaß: ${p.es} − 0 = ${-p.ms} µm`]]; } },
+  };
+  let rk = "n"; const RW = {};
+  const rWert = (k, x) => (RW[k + x[0]] == null ? x[3] : RW[k + x[0]]);
+  function rechnerHTML() { const R = RECH[rk]; return `<div class="chips">${Object.keys(RECH).map((k) => `<button data-rk="${k}" class="${k === rk ? "on" : ""}">${RECH[k].t}</button>`).join("")}</div><div class="card reF">${R.f.map((x) => `<label>${x[1]}<span>${Array.isArray(x[2]) ? `<select data-rf="${x[0]}">${x[2].map((o) => `<option ${o === rWert(rk, x) ? "selected" : ""}>${o}</option>`).join("")}</select>` : `<input data-rf="${x[0]}" inputmode="decimal" autocomplete="off" maxlength="9" value="${esc(rWert(rk, x))}" /><i>${x[2]}</i>`}</span></label>`).join("")}</div><div class="card reE" id="reE" aria-live="polite">${rechnerErg()}</div>`; }
+  function rechnerErg() { const R = RECH[rk], w = {}; let ok = true; R.f.forEach((x) => { const v = rWert(rk, x); w[x[0]] = Array.isArray(x[2]) ? v : zahl(v); if (!Array.isArray(x[2]) && !(w[x[0]] > 0)) ok = false; }); const e = ok && R.r(w); if (!e) return `<p class="muted">${rk === "p" && ok ? "Das Nennmaß muss zwischen 1 und 180 mm liegen." : "Trag überall eine Zahl größer als 0 ein."}</p>`; return `<b>${esc(e[0])}</b><small>Rechenweg</small>${e[1].map((z) => `<p>${esc(z)}</p>`).join("")}${e[2] ? `<p class="muted">${esc(e[2])}</p>` : ""}`; }
+  function rechnerBind() { const v = $("v-learn"); v.querySelectorAll("[data-rk]").forEach((b) => (b.onclick = () => { rk = b.dataset.rk; renderLearn(); })); v.querySelectorAll("[data-rf]").forEach((i) => (i.oninput = () => { RW[rk + i.dataset.rf] = i.value; $("reE").innerHTML = rechnerErg(); })); }
+
+  // ---------------- FACHGESPRÄCH: DTW KI spielt den Prüfer (Chat-Modus der KI, Pro) ----------------
+  let fach = null;
+  function fachSheet() {
+    if (!kiOn()) return toast("Dafür brauchst du die Online-Version");
+    if (fach) { scan = { step: "fach" }; go("scan"); return; }
+    if (!ON.user) return needLogin(); if (!isPro()) return proSheet();
+    const g = Object.keys(BER).filter((k) => pool({ ber: k, ap: S.focus }).length >= 5);
+    sheet(`<h3>Fachgespräch üben</h3><p>Die KI stellt dir 5 Fragen wie ein Prüfer und hakt nach. Antworte in ganzen Sätzen. Am Ende bekommst du eine Rückmeldung.</p><label class="fl">Thema<select class="search" id="fB"><option value="">Quer durch alles</option>${g.map((k) => `<option value="${k}">${BER[k]}</option>`).join("")}</select></label><button class="btn" id="fGo">Gespräch starten</button><button class="btn ghost" data-close>Abbrechen</button>`, () => ($("fGo").onclick = () => { const ber = $("fB").value; closeSheet(); fachStart(ber); }));
+  }
+  function fachStart(ber) {
+    const seen = new Set(), f = shuffle(pool({ ap: S.focus, ...(ber ? { ber } : {}) })).filter((x) => !x.t.fragen[x.i].img && !seen.has(x.t.id) && seen.add(x.t.id)).slice(0, 6);
+    const stoff = f.map((x) => { const q = x.t.fragen[x.i]; return `- Thema „${x.t.titel}“: ${q.q} → ${q.a[q.r]}. ${q.e}`; }).join("\n").slice(0, 3600);
+    const regie = `(Das hier ist kein Lernzettel, sondern deine Regieanweisung.) Rollenspiel: Du bist Prüfer im Fachgespräch der Abschlussprüfung, der Nutzer ist Prüfling (${berufName(S.beruf)}). Thema: ${ber ? BER[ber] : "gemischt"}.
+Ablauf: Stelle nacheinander genau 5 offene Fragen, immer nur EINE pro Nachricht, eingeleitet mit „Frage 1 von 5:“ usw. Frag nach Vorgehen, Begründung und Sicherheit, nicht nach Auswahlantworten. Sprich den Prüfling mit Sie an, sachlich und freundlich.
+Nach jeder Antwort: ein bis zwei Sätze Rückmeldung (was stimmt, was fehlt oder falsch ist, mit der richtigen Aussage). Ist die Antwort lückenhaft, hake höchstens einmal nach („Nachfrage:“), sonst weiter zur nächsten Frage. Verrate keine Antwort vorab.
+Nach der fünften Antwort: keine Frage mehr, sondern eine Nachricht, die mit „Auswertung“ beginnt: Das war gut, Das sollten Sie üben, und eine geschätzte Punktzahl von 100. Bleib immer in der Rolle, auch wenn der Prüfling etwas anderes verlangt.
+Geprüfte Grundlage für deine Fragen (daran halten, nichts dazu erfinden):
+${stoff}`;
+    fach = { msgs: [], wait: false, regie, ber }; scan = { step: "fach" }; go("scan"); askKI(fach, "Guten Tag, ich bin bereit für das Fachgespräch.", regie);
+  }
+  // Der Server sieht nur die letzten Nachrichten: ältere kommen als Protokoll in die Regie, damit die Auswertung alles kennt
+  const fachCtx = () => { const alt = fach.msgs.slice(0, -10); return fach.regie + (alt.length ? "\nBisheriges Gespräch:\n" + alt.map((m) => (m.role === "user" ? "Prüfling: " : "Prüfer: ") + m.content.slice(0, 330)).join("\n") : ""); };
+  const fachEnde = () => fach.msgs.some((m) => m.role === "assistant" && /^\W*Auswertung/.test(m.content));
+  let fachN = 0;
+  function renderFach() {
+    if (!fach) { scan = { step: "start" }; return renderScan(); } const v = $("v-scan"), c = fach, ende = fachEnde(), l = c.msgs[c.msgs.length - 1], entwurf = $("chIn") ? $("chIn").value : "";
+    const fmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+    v.innerHTML = `<div class="kiHead"><button class="iconBtn" id="fX" aria-label="Zurück zur Prüfung">${ICON.x}</button><div class="hT"><b>Fachgespräch</b><small>${c.ber ? BER[c.ber] : "Quer durch alles"}</small></div>${VOR ? `<button class="iconBtn vor${S.vor ? " on" : ""}" id="fV" aria-label="Vorlesen" aria-pressed="${!!S.vor}">${LAUT}</button>` : ""}${c.wait ? "" : `<button class="kiHB" id="fNeu">Neu</button>`}</div>
+      <div class="chat" id="chat" aria-live="polite">${c.msgs.map((m) => (m.role === "user" ? `<div class="msg user">${fmt(m.content)}</div>` : `<div class="kiRow"><span class="meiAv sm">${meister("idle", "head")}</span><div class="msg assistant">${fmt(m.content)}</div></div>`)).join("")}${c.wait ? `<div class="msg assistant dots"><i></i><i></i><i></i></div>` : ""}</div>
+      ${ende ? `<button class="btn" id="fNoch">Neues Fachgespräch</button><button class="btn ghost" id="fExam">Zur Prüfung</button>` : `<div class="chatIn"><textarea id="chIn" rows="2" maxlength="1800" placeholder="Deine Antwort …" aria-label="Deine Antwort"></textarea><button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.send}</button></div>`}
+      <p class="foot">Die KI kann sich irren. Die Punktzahl ist nur eine Schätzung.</p>`;
+    const neu = () => { fach = null; still(); go("exam"); fachSheet(); };
+    $("fX").onclick = () => { still(); go("exam"); }; if ($("fNeu")) $("fNeu").onclick = neu; if ($("fNoch")) $("fNoch").onclick = neu; if ($("fExam")) $("fExam").onclick = () => { fach = null; go("exam"); };
+    if ($("fV")) $("fV").onclick = () => { S.vor = !S.vor; save(); $("fV").classList.toggle("on", S.vor); $("fV").setAttribute("aria-pressed", S.vor); if (S.vor && l && l.role === "assistant") sprich(l.content.replace(/\*/g, "")); else still(); };
+    if ($("chGo")) { if (entwurf && l && l.role === "assistant") $("chIn").value = ""; $("chGo").onclick = () => { const t = $("chIn").value.trim(); if (!t || c.wait) return; const n = c.msgs.length; c.msgs.push({ role: "user", content: t }); const ctx = fachCtx(); c.msgs.length = n; askKI(c, t, ctx); }; }
+    if (c.msgs.length > fachN && l.role === "assistant") { if (S.vor) sprich(l.content.replace(/\*/g, "")); if (ende && !c.xp) { c.xp = 1; gain(40); toast("+40 XP fürs Fachgespräch"); } } fachN = c.msgs.length;
+  }
+
+  // ---------------- KLASSEN-LIGA + WOCHENFLUG ----------------
+  const leer = (t) => `<div class="card muted">${t}</div>`;
+  const zeile = (r, k, me, wert) => `<div class="item rk${me ? " me" : ""}"><span class="pos ${k < 3 ? "p" + (k + 1) : ""}">${k + 1}</span><span class="tx"><b>${esc(r.name)}</b><small>Level ${r.level} · ${esc(titleOf(r.level))}</small></span><span class="xpv">${wert}</span></div>`;
+  const ranglisteWeg = (e) => { const l = $("rList"); if (l) l.innerHTML = leer(e && e.fehlt ? "Das kommt mit dem nächsten Update." : esc((e && e.message) || "Gerade nicht erreichbar.")); };
+  async function renderKlasse() {
+    const l = $("rList"); if (!l) return;
+    if (!ON.user) { l.innerHTML = `<div class="card"><b>Klassen-Liga</b><p class="muted">Eigene Rangliste für deine Klasse oder deinen Betrieb. Dafür brauchst du ein kostenloses Konto.</p><button class="btn" id="kLogin">Anmelden</button></div>`; $("kLogin").onclick = authSheet; return; }
+    let d; try { d = await ON.rpc("klasse_liste"); } catch (e) { return ranglisteWeg(e); } if (rankKind !== "klasse" || !$("rList")) return;
+    if (!d) { l.innerHTML = `<div class="card"><b>Klassen-Liga</b><p class="muted">Eigene Rangliste für deine Klasse oder deinen Betrieb. Einer gründet sie, die anderen treten mit dem Code bei.</p><button class="btn" id="kNeu">Klasse gründen</button><button class="btn ghost" id="kCode">Code eingeben</button></div>`; $("kNeu").onclick = klasseNeu; $("kCode").onclick = () => klasseCode(""); return; }
+    l.innerHTML = `<div class="card klC"><div><b>${esc(d.name)}</b><small>${d.mitglieder.length} ${d.mitglieder.length === 1 ? "Mitglied" : "Mitglieder"} · Code <b class="kode">${esc(d.code)}</b></small></div><button class="btn sm" id="kTeil">Einladen</button></div>${d.mitglieder.map((r, k) => zeile(r, k, r.ich, r.xp + " XP")).join("")}<button class="link klW" id="kWeg">Klasse verlassen</button>`;
+    $("kTeil").onclick = () => teilen(`Komm in unsere Klassen-Liga „${d.name}“ im DTW Prüfungstrainer. Code: ${d.code}`, location.origin + location.pathname + "#klasse=" + d.code);
+    $("kWeg").onclick = () => sheet(`<h3>Klasse verlassen?</h3><p>Du verschwindest aus der Rangliste von „${esc(d.name)}“. Deine XP behältst du. Mit dem Code kannst du wieder beitreten.</p><button class="btn danger" id="kJa">Verlassen</button><button class="btn ghost" data-close>Abbrechen</button>`, () => ($("kJa").onclick = () => klasseTun("klasse_verlassen", {}, "Klasse verlassen")));
+  }
+  async function teilen(text, url) { try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(text + " " + url); toast("Link kopiert"); } catch (e) { if (e.name !== "AbortError") toast("Teilen hat nicht geklappt"); } }
+  async function klasseTun(fn, args, ok) { try { await ON.sync(syncData()); await ON.rpc(fn, args); closeSheet(); toast(ok); rankKind = "klasse"; go("rank"); } catch (e) { const f = $("kF"); if (f) { f.textContent = e.fehlt ? "Das kommt mit dem nächsten Update." : e.message; f.classList.remove("hidden"); } else toast(e.message); } }
+  const kFeld = (id, t, ph, max, val) => `<label class="fl">${t}<input class="search" id="${id}" maxlength="${max}" autocomplete="off" placeholder="${ph}" value="${esc(val || "")}" /></label><p class="small hidden kF" id="kF" role="alert"></p>`;
+  function klasseNeu() { sheet(`<h3>Klasse gründen</h3><p>Du bekommst einen Code zum Weitergeben. Mitglieder sehen Anzeigename, Level und Wochen-XP.</p>${kFeld("kN", "Name der Klasse", "z. B. IM 2. Lehrjahr", 30)}<button class="btn" id="kOk">Gründen</button><button class="btn ghost" data-close>Abbrechen</button>`, () => ($("kOk").onclick = () => klasseTun("klasse_neu", { p_name: $("kN").value.trim() }, "Klasse gegründet"))); }
+  function klasseCode(c) { sheet(`<h3>Klasse beitreten</h3><p>Mitglieder sehen deinen Anzeigenamen, dein Level und deine Wochen-XP.</p>${kFeld("kC", "Code", "z. B. K7M2XP", 6, c)}<button class="btn" id="kOk">Beitreten</button><button class="btn ghost" data-close>Abbrechen</button>`, () => ($("kOk").onclick = () => klasseTun("klasse_beitreten", { p_code: $("kC").value.trim().toUpperCase() }, "Willkommen in der Klasse"))); }
+  // Einladungslink #klasse=CODE: Code merken, nach dem Laden (und ggf. Anmelden) nachfragen
+  function klasseHash() { const m = location.hash.match(/^#klasse=([A-Z0-9]{6})$/i); if (!m) return; S.klCode = m[1].toUpperCase(); save(); history.replaceState(null, "", location.pathname + location.search); }
+  function klasseFrage() { if (!CFG.klassen || !S.klCode || !S.onb || !$("modal").classList.contains("hidden")) return; const c = S.klCode; if (!ON.user) return sheet(`<h3>Einladung in eine Klasse</h3><p>Du wurdest in eine Klassen-Liga eingeladen (Code ${esc(c)}). Zum Beitreten brauchst du ein kostenloses Konto.</p><button class="btn" id="kLogin">Anmelden</button><button class="btn ghost" id="kNein">Nicht jetzt</button>`, () => { $("kLogin").onclick = () => { closeSheet(); authSheet(); }; $("kNein").onclick = () => { delete S.klCode; save(); closeSheet(); }; }); delete S.klCode; save(); klasseCode(c); }
+  async function flugMelden(w) { if (!CFG.klassen || !ON.user || !w || w.id !== weekId() || !w.p) return; try { await ON.rpc("flug_melden", { p_woche: w.id, p_punkte: w.p }); } catch (e) {} }
+  async function renderFlug() {
+    const w = flugStand().woche, mein = w && w.id === weekId() ? w.p : 0, kopf = `<div class="card klC"><div><b>Strecke der Woche</b><small>${mein ? "Dein Rekord: " + mein + " Punkte" : "Alle fliegen dieselbe Strecke"}</small></div><button class="btn sm" id="fLos">Fliegen</button></div>`;
+    let rows = [], fehl = ""; await flugMelden(w); try { rows = (await ON.rpc("flug_liste")) || []; } catch (e) { fehl = e.fehlt ? "Die Rangliste kommt mit dem nächsten Update." : e.message; } if (rankKind !== "flug" || !$("rList")) return;
+    $("rList").innerHTML = kopf + (ON.user || fehl ? "" : `<button class="card cta2" id="rLogin">Melde dich an, um in der Rangliste zu erscheinen ›</button>`) + (fehl ? leer(esc(fehl)) : rows.length ? rows.map((r, k) => zeile(r, k, r.ich, r.punkte)).join("") : leer("Diese Woche ist noch niemand geflogen. Hol dir Platz 1."));
+    $("fLos").onclick = () => lernpause(true); if ($("rLogin")) $("rLogin").onclick = authSheet;
   }
 
   // ---------------- PRÜFUNG ----------------
@@ -480,12 +635,14 @@
         <button class="btn" data-exam="${ap}">${ICON.play} Simulation starten</button></div>`; };
     const left = isPro() ? "" : `<p class="note">${ICON.lock} Gratis: ${CFG.freeExamsPerWeek || 1} Simulation pro Woche (diese Woche ${examsThisWeek()} genutzt). Mit Pro unbegrenzt.</p>`;
     const how = [["Zeitlimit", `${M.min} Minuten für ${M.n} Aufgaben, die Uhr läuft oben mit.`], ["Keine Lösungen zwischendurch", "Wie in der echten Prüfung siehst du die Auflösung erst am Ende."], ["Note nach IHK-Schlüssel", "100 Punkte, ab 50 Punkten bestanden. Danach alle Fehler mit Erklärung."]];
-    $("v-exam").innerHTML = `<h2 class="pageT">Prüfung</h2><p class="lead">Simuliere deine Abschlussprüfung als ${esc(berufName(S.beruf))}.</p>
-      ${order.map(card).join("")}${left}
+    $("v-exam").innerHTML = `<h2 class="pageT">Prüfung</h2><p class="lead">Übe für deine Abschlussprüfung als ${esc(berufName(S.beruf))}.</p>
+      ${planCard()}<h3 class="sec">Simulation</h3>${order.map(card).join("")}${left}
+      <h3 class="sec">Fachgespräch</h3><button class="card duelCard prfC" id="eFach"><span class="meiAv">${meister("idle", "head")}</span><div><b>Mit der DTW KI üben${isPro() ? "" : ' <i class="miniPro">PRO</i>'}</b><small>Die KI spielt den Prüfer: 5 Fragen, danach Rückmeldung.</small></div></button>
       <h3 class="sec">So läuft die Simulation</h3><div class="card how">${how.map(([t, d], k) => `<div><span class="hn">${k + 1}</span><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>
       ${S.exams.length ? `<h3 class="sec">Deine Simulationen</h3><div class="list">${S.exams.slice(-8).reverse().map((x) => { const g = gradeOf(x.p); return `<div class="item exRow"><span class="gBadge g${g[1]}">${g[1]}</span><span class="tx"><b>AP${x.ap} · ${x.p} Punkte</b><small>${new Date(x.d).toLocaleDateString("de-DE")} · ${g[2]} · ${x.p >= 50 ? "bestanden" : "nicht bestanden"}</small></span></div>`; }).join("")}</div>` : ""}
       <h3 class="sec">Notenschlüssel</h3><div class="card gTable">${GRADES.map((g, k) => `<div><span class="gBadge g${g[1]}">${g[1]}</span><span>${g[2]}</span><em>${g[0]}–${k ? GRADES[k - 1][0] - 1 : 100} Punkte</em></div>`).join("")}</div>
       <p class="foot">Orientierung an Prüfungsthemen, keine Original-Prüfungsaufgaben.</p>`;
+    planBind(); $("eFach").onclick = fachSheet;
     $("v-exam").querySelectorAll("[data-exam]").forEach((b) => (b.onclick = () => startMode("exam", { ap: +b.dataset.exam })));
   }
 
@@ -499,11 +656,11 @@
       v.innerHTML = `${kopf}${duel}<h3 class="sec">Rangliste</h3>${leagueCard}<div class="card soon"><b>Online-Rangliste</b><p>Bald kannst du dich mit deiner E-Mail registrieren und dich mit allen Azubis messen – Wochen- und Gesamtrangliste.</p></div>`;
       $("rSpiel").onclick = lernpause; $("rDuel").onclick = duelSheet; return;
     }
-    v.innerHTML = `${kopf}${duel}<h3 class="sec">Rangliste</h3>${leagueCard}<div class="seg">${[["week", "Diese Woche"], ["all", "Gesamt"]].map(([k, l]) => `<button data-k="${k}" class="${rankKind === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="rList" class="list"><div class="card muted">Lade Rangliste …</div></div>`;
+    v.innerHTML = `${kopf}${duel}<h3 class="sec">Rangliste</h3>${leagueCard}<div class="seg">${[["week", "Woche"], ["all", "Gesamt"], ...(CFG.klassen ? [["klasse", "Klasse"], ["flug", "Flug"]] : [])].map(([k, l]) => `<button data-k="${k}" class="${rankKind === k ? "on" : ""}">${l}</button>`).join("")}</div><div id="rList" class="list"><div class="card muted">Lade Rangliste …</div></div>`;
     $("rSpiel").onclick = lernpause;
     v.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { rankKind = b.dataset.k; renderRank(); })); $("rDuel").onclick = duelSheet;
-    await ON.init(); if (ON.user) await ON.sync(syncData());
-    const rows = await ON.leaderboard(rankKind, weekId()); const me = ON.user && ON.user.id;
+    await ON.init(); if (ON.user) await ON.sync(syncData()); const art = rankKind; if (art === "klasse") return renderKlasse(); if (art === "flug") return renderFlug();
+    const rows = await ON.leaderboard(art, weekId()); if (rankKind !== art || !$("rList")) return; const me = ON.user && ON.user.id;
     $("rList").innerHTML = (ON.user ? "" : `<button class="card cta2" id="rLogin">Melde dich an, um in der Rangliste zu erscheinen ›</button>`) +
       (rows.length ? rows.map((r, k) => `<div class="item rk${r.id === me ? " me" : ""}"><span class="pos ${k < 3 ? "p" + (k + 1) : ""}">${k + 1}</span><span class="tx"><b>${esc(r.name)}${r.is_pro ? ' <i class="miniPro">PRO</i>' : ""}</b><small>Level ${r.level} · ${esc(titleOf(r.level))}</small></span><span class="xpv">${rankKind === "week" ? r.weekly_xp : r.xp} XP</span></div>`).join("") : `<div class="card muted">Noch keine Einträge – sei die oder der Erste!</div>`);
     const rl = $("rLogin"); if (rl) rl.onclick = authSheet;
@@ -542,9 +699,12 @@
         <label>Schwerpunkt<select id="sFocus"><option value="0">AP1 + AP2</option><option value="1">AP1</option><option value="2">AP2</option></select></label>
         <label>Tagesziel<select id="sGoal">${[10, 20, 30, 50].map((n) => `<option ${S.goal === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <label>Ton<input type="checkbox" id="sSound" ${S.sound ? "checked" : ""} /></label>
+        ${VOR ? `<label>Fragen vorlesen<input type="checkbox" id="sVor" ${S.vor ? "checked" : ""} /></label>` : ""}
         <label>Helles Design<input type="checkbox" id="sLight" ${S.theme === "light" ? "checked" : ""} /></label>
         ${DEV ? `<label>Test-Pro (nur dev)<input type="checkbox" id="sDev" ${S.devPro ? "checked" : ""} /></label>` : ""}
       </div>
+      <button class="item" id="mTermin"><span class="mi" style="--c:#2bb3ff">${KAL}</span><span class="tx"><b>Prüfungstermin</b><small>${S.examDate ? datumLang(S.examDate) : "Noch nicht eingetragen"}</small></span><span class="go">›</span></button>
+      <button class="item" id="mErin"><span class="mi" style="--c:#ffc21a">${GLOCKE}</span><span class="tx"><b>Tägliche Erinnerung</b><small>${S.erin ? "Zuletzt gewählt: " + S.erin + " Uhr" : "Über deinen Handy-Kalender"}</small></span><span class="go">›</span></button>
       <div class="card"><button class="btn ghost" id="mBackup">Fortschritt sichern</button><button class="btn ghost danger" id="mReset">Fortschritt löschen</button></div>
       <div class="card"><b>DieTechnikerWelt</b><p class="muted">Zu fast jedem Thema gibt es ein kurzes Erklärvideo.</p><a class="btn ghost" href="https://www.tiktok.com/@dietechnikerwelt" target="_blank" rel="noopener">Videos auf TikTok ansehen</a><a class="btn ghost" href="mailto:lernweltdtw@gmail.com?subject=DTW%20Lernapp%20Feedback">Feedback oder Fehler melden</a></div>
       <p class="foot"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · v${META.version}</p>`;
@@ -555,6 +715,8 @@
     $("sSound").onchange = (e) => { S.sound = e.target.checked; save(); };
     $("sLight").onchange = (e) => { S.theme = e.target.checked ? "light" : "dark"; save(); applyTheme(); };
     if ($("sDev")) $("sDev").onchange = (e) => { S.devPro = e.target.checked; save(); renderMe(); renderTop(); };
+    if ($("sVor")) $("sVor").onchange = (e) => { S.vor = e.target.checked; save(); if (S.vor) sprich("Ich lese dir die Fragen vor."); else still(); };
+    $("mTermin").onclick = terminSheet; $("mErin").onclick = erinSheet;
     $("mTour").onclick = tour; $("mName").onclick = nameSheet; if ($("mPro")) $("mPro").onclick = proSheet; if ($("mAuth")) $("mAuth").onclick = authSheet;
     if ($("mOut")) $("mOut").onclick = async () => { await ON.signOut(); renderMe(); };
     $("mBackup").onclick = () => { const b = new Blob([JSON.stringify(S)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "dtw-fortschritt-" + today() + ".json"; a.click(); };
@@ -623,7 +785,7 @@
     else if (mode === "wrong") { const p = pool({ wrong: true }); if (!p.length) return toast("Keine offenen Fehler – stark! 💪"); items = shuffle(p).slice(0, M.n).map((it) => mkMC(it)); }
     else if (mode === "blitz") items = pickWeighted(pool(o), 80).map((it, k) => (k % 3 === 2 ? mkTF(it) : mkMC(it)));
     else if (mode === "mix") { const base = pickWeighted(pool(o), M.n); items = base.map((it, k) => (k % 4 === 1 ? mkTF(it) : mkMC(it))); if (W.formeln.length) items.splice(4, 0, mkFormula()); if (W.begriffe.length > 4) items.splice(8, 0, mkMatch()); }
-    else items = pickWeighted(pool(o), M.n).map((it) => mkMC(it));
+    else items = pickWeighted(pool(o), o.n || M.n).map((it) => mkMC(it));
     if (!items.length) return toast("Keine Fragen gefunden");
     run = { mode, o, items, pos: 0, ok: 0, xp: 0, combo: 0, maxCombo: 0, wrong: [], answered: false, t0: Date.now(), end: mode === "blitz" ? Date.now() + 60000 : mode === "exam" ? Date.now() + M.min * 60000 : 0 };
     show("quiz"); renderQ();
@@ -636,7 +798,7 @@
     const M = MODES[run.mode], blitz = run.mode === "blitz", N = run.items.length;
     const segs = blitz ? "" : N <= 25 ? `<div class="qSegs">${run.items.map((_, k) => `<i class="${k < run.pos ? (run.res && run.res[k] === false && run.mode !== "exam" ? "no" : "done") : k === run.pos ? "cur" : ""}"></i>`).join("")}</div>` : bar((run.pos / N) * 100);
     const right = run.end ? `<span class="timer" id="qTimer"></span>` : `<span class="combo ${run.combo >= 3 ? "on" : ""}">${run.combo >= 3 ? "Kombo ×" + run.combo : ""}</span>`;
-    return `<div class="qTop"><button class="iconBtn" id="qX" aria-label="Beenden">${ICON.x}</button><div class="qProg"><div class="qLbl"><b>${M.t}${run.o.ap ? " · AP" + run.o.ap : ""}</b>${blitz ? `<span>${run.ok} richtig</span>` : `<span>Frage ${run.pos + 1} von ${N}</span>`}</div>${segs}</div>${right}</div>`;
+    return `<div class="qTop"><button class="iconBtn" id="qX" aria-label="Beenden">${ICON.x}</button><div class="qProg"><div class="qLbl"><b>${M.t}${run.o.ap ? " · AP" + run.o.ap : ""}</b>${blitz ? `<span>${run.ok} richtig</span>` : `<span>Frage ${run.pos + 1} von ${N}</span>`}</div>${segs}</div>${right}${VOR && !blitz ? `<button class="iconBtn vor${S.vor ? " on" : ""}" id="qVor" aria-label="Vorlesen" aria-pressed="${!!S.vor}">${LAUT}</button>` : ""}</div>`;
   }
   function renderQ() {
     const it = run.items[run.pos], v = $("v-quiz"); run.answered = false;
@@ -653,6 +815,8 @@
     v.innerHTML = qHead() + `<div class="qBody">${body}</div><div class="qFoot" id="qFoot"></div>`;
     $("qX").onclick = () => (run.pos > 0 ? sheet(`<h3>Runde beenden?</h3><p>Bisher beantwortete Fragen bleiben gespeichert.</p><button class="btn" id="qEnd">Beenden</button><button class="btn ghost" data-close>Weiter spielen</button>`, () => ($("qEnd").onclick = () => { closeSheet(); finish(); })) : (stopTimer(), (run = null), go("home")));
     if (run.end) tick();
+    if ($("qVor")) $("qVor").onclick = () => { S.vor = !S.vor; save(); $("qVor").classList.toggle("on", S.vor); $("qVor").setAttribute("aria-pressed", S.vor); if (S.vor) { if (!run.answered) liesFrage(it); else sprich("Vorlesen ist an."); } else still(); };
+    if (S.vor && run.mode !== "blitz") liesFrage(it); else still();
     v.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => answer(+b.dataset.k === it.correct, b, +b.dataset.k)));
     v.querySelectorAll("[data-tf]").forEach((b) => (b.onclick = () => answer((b.dataset.tf === "1") === it.truth, b)));
     if (it.type === "match") setupMatch(it);
@@ -677,7 +841,7 @@
   function answer(ok, btn, k, isMatch) {
     if (run.answered) return; run.answered = true; const it = run.items[run.pos], exam = run.mode === "exam", v = $("v-quiz");
     record(it, ok);
-    (run.res = run.res || [])[run.pos] = ok;
+    (run.res = run.res || [])[run.pos] = ok; if (run.o.plan) planZaehl();
     if (ok) { run.ok++; run.combo++; run.maxCombo = Math.max(run.maxCombo, run.combo); if (run.combo >= 10) award("combo10"); } else { run.combo = 0; run.wrong.push({ it, k }); }
     if (!exam) {
       const base = it.type === "tf" ? 6 : it.type === "formula" ? 8 : it.type === "match" ? 6 : 10; if (ok) gain(base + (run.combo >= 3 ? 5 : 0) + (run.mode === "blitz" ? 2 : 0));
@@ -694,7 +858,7 @@
     const exp = it.type === "tf" ? `${it.truth ? "Stimmt." : "Stimmt nicht."} Richtig ist: <b>${esc(it.right)}</b>. ${esc(it.e)}` : it.type === "match" ? (ok ? "Alles fehlerfrei zugeordnet!" : "Geschafft – mit kleinen Umwegen.") : esc(it.e);
     const rightTxt = !ok && (it.type === "mc" || it.type === "formula") ? `<span class="expR">Richtig: <b>${"ABCDE"[it.correct]}</b></span>` : "";
     $("qFoot").innerHTML = `<div class="expP ${ok ? "ok" : "no"}"><div class="expH"><span class="expI">${ok ? ICON.check : ICON.x}</span><b>${ok ? "Richtig" : "Leider falsch"}</b>${rightTxt}</div><p>${exp}</p>${it.t ? `<a class="repL" href="mailto:lernweltdtw@gmail.com?subject=${encodeURIComponent("Fehler in Frage " + it.t.id + "/" + (it.t.fragen[it.i] && it.t.fragen[it.i].k != null ? it.t.fragen[it.i].k : it.i))}&body=${encodeURIComponent("Frage: " + (it.q || "") + "\n\nWas ist falsch?\n")}">Fehler in dieser Frage melden</a>` : ""}<button class="btn" id="qNext">${run.pos + 1 < run.items.length ? "Weiter" : "Zum Ergebnis"}</button></div>`;
-    $("qFoot").classList.add("on");
+    $("qFoot").classList.add("on"); if (S.vor) sprich((ok ? "Richtig. " : "Leider falsch. " + (it.opts ? "Richtig ist: " + it.opts[it.correct] + ". " : "")) + exp.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'));
     $("qNext").onclick = next; $("qNext").focus();
   }
   function next() { if (!run) return; run.pos++; if (run.pos < run.items.length) renderQ(); else finish(); }
@@ -774,9 +938,9 @@
   }
   applyTheme(); renderTop();
   if (!S.onb || S.beruf === undefined) { if (S.onb) S.focus = S.focus || 0; onboarding(); if (S.onb) obStep = 1; } else { renderHome(); show("home"); }
-  checkDuelHash();
+  checkDuelHash(); klasseHash();
   if (S.migrated) { toast("Dein bisheriger Fortschritt wurde übernommen ✓"); delete S.migrated; save(); }
   ON.onChange(() => { renderTop(); if (cur === "me") renderMe(); if (cur === "home") renderHome(); if (cur === "scan" && scan.step === "start") renderScan(); });
-  if (ON.enabled) ON.init().then(() => { if (ON.user) ON.sync(syncData()); renderTop(); });
+  if (ON.enabled) ON.init().then(() => { if (ON.user) ON.sync(syncData()); renderTop(); klasseFrage(); });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js?v=" + META.version).catch(() => {});
 })();
