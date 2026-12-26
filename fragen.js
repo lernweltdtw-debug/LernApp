@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 104, stand: "2026-12-25", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 105, stand: "2026-12-26", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -121,6 +121,7 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Kontern", e: "Zwei Muttern werden gegeneinander verspannt. Die flache sitzt innen am Bauteil, die äußere trägt die Last.", thema: "kontermutter" },
     { w: "Gewindeformer (Gewindefurcher)", e: "Werkzeug ohne Schneiden. Seine Kanten drücken den Werkstoff in Form: spanlos, aber mehr Drehmoment und gute Schmierung nötig.", thema: "gewindeformen" },
     { w: "Feingewinde", e: "Kleinere Steigung als das Regelgewinde, wird mit angegeben: M8 × 1. Regelgewinde M8 hat P = 1,25 mm.", thema: "gewinde-geschichte" },
     { w: "Induktives Anwärmgerät", e: "Erwärmt das Lager über einen Eisenkern mit Joch gleichmäßig und geregelt. Der Temperaturfühler sitzt am Innenring.", thema: "lager-anwaermen" },
@@ -2381,6 +2382,21 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner","Das Lager wird örtlich und unkontrolliert zu heiß – Gefüge und Härte können sich ändern","Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt","Das Lager wird durch die Flamme magnetisch","Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1,
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "kontermutter", titel: "Kontern: flache Mutter richtig setzen", icon: "🔩", kat: "fuegen", datum: "2026-12-26", video: "", ap: [1, 2], bild: "img/kontermutter.jpg", bereich: "F", berufe: ["IM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "Eine M12-Verbindung wird mit einer normalen und einer flachen Mutter gekontert. Wo sitzt die flache Mutter?", a: ["Außen, auf der normalen Mutter","Innen, direkt am Bauteil","Unter dem Schraubenkopf","Die Lage ist ohne Bedeutung","Zwischen zwei Federringen"], r: 1,
+        e: "Die flache Mutter kommt nach innen ans Bauteil. Nach dem Verspannen trägt die äußere Mutter die Last, dafür wird die volle Mutternhöhe gebraucht." },
+      { k: 1, q: "Welche Mutter trägt nach dem richtigen Kontern den größten Teil der Schraubenkraft?", a: ["Die innere, weil sie am Bauteil anliegt","Beide genau gleich viel","Keine, die Kraft trägt nur die Reibung","Die äußere, weil sie zuletzt gegen die innere gespannt wird","Immer die flachere der beiden"], r: 3,
+        e: "Beim Anziehen der äußeren Mutter wird die innere entlastet: Das Schraubengewinde legt sich dort an die andere Flanke an." },
+      { k: 2, q: "Das volle Anzugsdrehmoment beträgt 80 N·m. Die flache Mutter soll mit rund 30 % davon vorgespannt werden. Welches Drehmoment stellst du ein?", a: ["24 N·m","30 N·m","56 N·m","80 N·m","2,4 N·m"], r: 0,
+        e: "80 N·m · 0,30 = 24 N·m. Danach wird die äußere Mutter mit dem vollen Drehmoment angezogen." },
+      { k: 3, q: "Beim Anziehen der äußeren Mutter dreht sich die innere mit. Was wurde vergessen?", a: ["Das Gewinde zu entfetten","Eine Unterlegscheibe zwischen die Muttern zu legen","Die äußere Mutter vorher anzuwärmen","Das Drehmoment zu verdoppeln","Die innere Mutter mit einem zweiten Schlüssel gegenzuhalten"], r: 4,
+        e: "Ohne Gegenhalten drehen beide Muttern gemeinsam. Sie werden dann nicht gegeneinander verspannt, das Gewinde klemmt nicht." },
+      { k: 4, q: "Eine Verbindung ist starker Querschwingung ausgesetzt. Welche Sicherung ist dem Kontern hier vorzuziehen?", a: ["Ein Federring unter der Mutter","Eine zweite Unterlegscheibe","Keilsicherungsscheiben oder Schraubenkleber","Eine niedrigere Vorspannkraft","Öl auf dem Gewinde"], r: 2,
+        e: "Kontern hängt stark von der Ausführung ab und gilt bei starker Vibration nicht als erste Wahl. Keilsicherungsscheiben und Schraubenkleber sind auf das Verhindern des Losdrehens ausgelegt." },
+      { k: 5, q: "Zwei Platten sind zusammen 20 mm dick. Gekontert wird mit M12-Muttern der Höhe 6 mm und 10,8 mm. Die Schraube (P = 1,75 mm) soll mindestens zwei Gänge überstehen. Welche Länge ist die kürzeste passende?", a: ["M12 × 35","M12 × 45","M12 × 40","M12 × 30","M12 × 60"], r: 1,
+        e: "20 + 6 + 10,8 + 2 · 1,75 = 40,3 mm. Die nächste passende Länge ist 45 mm." },
     ] },
   { id: "gewindeformen", titel: "Gewindeformen statt Schneiden", icon: "🔩", kat: "fertigung", datum: "2026-12-25", video: "", ap: [1, 2], bild: "img/gewindeformen.jpg", bereich: "C", berufe: ["IM","ZM","MT","KM"],
     fragen: [
