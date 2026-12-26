@@ -234,7 +234,7 @@
     let it = null; const zurueck = () => zu(true), alt = document.activeElement;
     function zu(ausVerlauf) { if (!el.isConnected) return; removeEventListener("popstate", zurueck); delete window.FLUG; el.remove(); document.body.style.overflow = ""; if (ausVerlauf !== true) history.back(); renderTop(); spielPunkt(); if (cur === "home") renderHome(); if (cur === "rank") renderRank(); if (alt && alt.isConnected) alt.focus({ preventScroll: true }); }
     // Weiterfliegen nur mit richtiger Prüfungsfrage: zählt für den Lernstand, aber nicht gegen das Gratis-Limit
-    window.FLUG = { ton: () => S.sound, frage: () => { const p = pickWeighted(pool({ ap: S.focus }).filter((x) => !x.t.fragen[x.i].img), 1); if (!p.length) return null; it = mkMC(p[0]); return { q: it.q, opts: it.opts, correct: it.correct, e: it.e }; }, antwort: (ok) => { if (!it) return; record({ ...it, src: "Lernpause" }, ok); if (ok) gain(10); it = null; }, zu, woche: (w) => flugMelden(w) };
+    window.FLUG = { ton: () => S.sound, frage: () => { const p = pickWeighted(pool({ ap: S.focus }).filter((x) => !/\.jpg$/.test(x.t.fragen[x.i].img || "")), 1); if (!p.length) return null; it = mkMC(p[0]); return { q: it.q, opts: it.opts, correct: it.correct, e: it.e }; }, antwort: (ok) => { if (!it) return; record({ ...it, src: "Lernpause" }, ok); if (ok) gain(10); it = null; }, zu, woche: (w) => flugMelden(w) };
     history.pushState({ flug: 1 }, ""); addEventListener("popstate", zurueck); document.body.style.overflow = "hidden"; document.body.appendChild(el); el.firstChild.onload = () => el.firstChild.contentWindow.focus();
   }
 
@@ -570,7 +570,7 @@
     sheet(`<h3>Fachgespräch üben</h3><p>Die KI stellt dir 5 Fragen wie ein Prüfer und hakt nach. Antworte in ganzen Sätzen. Am Ende bekommst du eine Rückmeldung.</p><label class="fl">Thema<select class="search" id="fB"><option value="">Quer durch alles</option>${g.map((k) => `<option value="${k}">${BER[k]}</option>`).join("")}</select></label>${VOR ? `<button class="btn tkGo" id="fGoM">${MIK} Mündlich</button><button class="btn ghost" id="fGo">Schriftlich</button>` : `<button class="btn" id="fGo">Gespräch starten</button>`}<button class="btn ghost" data-close>Abbrechen</button>`, () => ($("fGo").onclick = () => { const ber = $("fB").value; closeSheet(); fachStart(ber); }, $("fGoM") && ($("fGoM").onclick = () => { const ber = $("fB").value; closeSheet(); fachStart(ber); reden(fach); })));
   }
   function fachStart(ber) {
-    const seen = new Set(), f = shuffle(pool({ ap: S.focus, ...(ber ? { ber } : {}) })).filter((x) => !x.t.fragen[x.i].img && !seen.has(x.t.id) && seen.add(x.t.id)).slice(0, 6);
+    const seen = new Set(), f = shuffle(pool({ ap: S.focus, ...(ber ? { ber } : {}) })).filter((x) => !/\.jpg$/.test(x.t.fragen[x.i].img || "") && !seen.has(x.t.id) && seen.add(x.t.id)).slice(0, 6);
     const stoff = f.map((x) => { const q = x.t.fragen[x.i]; return `- Thema „${x.t.titel}“: ${q.q} → ${q.a[q.r]}. ${q.e}`; }).join("\n").slice(0, 3600);
     const regie = `(Das hier ist kein Lernzettel, sondern deine Regieanweisung.) Rollenspiel: Du bist Prüfer im Fachgespräch der Abschlussprüfung, der Nutzer ist Prüfling (${berufName(S.beruf)}). Thema: ${ber ? BER[ber] : "gemischt"}.
 Ablauf: Stelle nacheinander genau 5 offene Fragen, immer nur EINE pro Nachricht, eingeleitet mit „Frage 1 von 5:“ usw. Frag nach Vorgehen, Begründung und Sicherheit, nicht nach Auswahlantworten. Sprich den Prüfling mit Sie an, sachlich und freundlich.
@@ -871,17 +871,25 @@ ${stoff}`;
   function limitSheet() { sheet(`<h3>Gratis-Limit erreicht</h3><p>Du hast heute schon ${CFG.freeDailyLimit || 25} Fragen beantwortet – stark! Morgen geht's weiter, oder du holst dir Pro für unbegrenztes Lernen.</p><button class="btn gold" id="lPro">Pro ansehen</button><button class="btn ghost" data-close>Morgen weiter</button>`, () => ($("lPro").onclick = proSheet)); }
   function tick() { if (!run || !run.end) return; const ms = Math.max(0, run.end - Date.now()); const el = $("qTimer"); if (el) { const s = Math.ceil(ms / 1000); el.textContent = run.mode === "blitz" ? s + " s" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); el.classList.toggle("warn", ms < (run.mode === "blitz" ? 10000 : 120000)); } if (ms <= 0) { stopTimer(); finish(); } }
 
+  const LUPE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M10.500 8v5M8 10.500h5"/></svg>';
   function qHead() {
     const M = MODES[run.mode], blitz = run.mode === "blitz", N = run.items.length;
     const segs = blitz ? "" : N <= 25 ? `<div class="qSegs">${run.items.map((_, k) => `<i class="${k < run.pos ? (run.res && run.res[k] === false && run.mode !== "exam" ? "no" : "done") : k === run.pos ? "cur" : ""}"></i>`).join("")}</div>` : bar((run.pos / N) * 100);
     const right = run.end ? `<span class="timer" id="qTimer"></span>` : `<span class="combo ${run.combo >= 3 ? "on" : ""}">${run.combo >= 3 ? "Kombo ×" + run.combo : ""}</span>`;
     return `<div class="qTop"><button class="iconBtn" id="qX" aria-label="Beenden">${ICON.x}</button><div class="qProg"><div class="qLbl"><b>${M.t}${run.o.ap ? " · AP" + run.o.ap : ""}</b>${blitz ? `<span>${run.ok} richtig</span>` : `<span>Frage ${run.pos + 1} von ${N}</span>`}</div>${segs}</div>${right}${VOR && !blitz ? `<button class="iconBtn vor${S.vor ? " on" : ""}" id="qVor" aria-label="Vorlesen" aria-pressed="${!!S.vor}">${LAUT}</button>` : ""}</div>`;
   }
+  // Bild zur Frage: so weit verkleinern, dass alle Antworten sichtbar sind; Antippen = groß
+  function bildPassend(v) {
+    const f = v.querySelector(".qImg"); if (!f) return;
+    const l = [...v.querySelectorAll(".qBody .opt")].pop(), ueber = l ? l.getBoundingClientRect().bottom + window.scrollY + 10 - window.innerHeight : 0;
+    if (ueber > 0) f.style.height = Math.max(118, f.offsetHeight - ueber) + "px";
+    f.onclick = () => { const g = document.createElement("button"); g.className = "bildGross"; g.setAttribute("aria-label", "Bild schließen"); g.append(f.querySelector("img").cloneNode()); g.onclick = () => g.remove(); document.body.append(g); g.focus(); };
+  }
   function renderQ() {
     const it = run.items[run.pos], v = $("v-quiz"); run.answered = false;
     if (run.mode !== "exam" && run.mode !== "blitz" && run.mode !== "zettel" && freeLeft() <= 0) { finish(); limitSheet(); return; }
     let body = "";
-    const qimg = it.img ? `<figure class="qImg"><img src="${esc(it.img)}" alt="Bild zur Aufgabe" /></figure>` : "";
+    const qimg = it.img ? `<figure class="qImg"><img src="${esc(it.img)}" alt="Bild zur Aufgabe" onerror="this.parentNode.remove()" /><i class="lupe">${LUPE}</i></figure>` : "";
     const topic = it.t ? `<div class="qMeta">${badge(it.t.bereich)}<span><small>${esc(BER[it.t.bereich] || "")}</small>${run.mode === "exam" ? "Prüfungsaufgabe" : esc(it.t.titel)}</span>${(it.t.ap || []).map((x) => `<i class="apTag a${x}">AP${x}</i>`).join("")}</div>` : "";
     if (it.type === "mc" || it.type === "formula") body = `${topic}${qimg}${it.type === "formula" ? `<div class="qKind">Formel-Check</div>` : ""}<h2 class="qText">${esc(it.type === "formula" ? "Welche Formel gehört zu: " + it.q + "?" : it.q)}</h2>
       <div class="opts">${it.opts.map((x, k) => `<button class="opt${it.type === "formula" ? " mono" : ""}" data-k="${k}"><span class="ol">${"ABCDE"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div>`;
@@ -890,6 +898,7 @@ ${stoff}`;
     else if (it.type === "match") body = `<div class="qKind">Zuordnen</div><h2 class="qText">Tippe einen Begriff und dann die passende Erklärung.</h2>
       <div class="match"><div class="mL">${it.pairs.map((p) => `<button class="mB" data-l="${p.id}">${esc(p.w)}</button>`).join("")}</div><div class="mR">${it.right.map((id) => `<button class="mD" data-r="${id}">${esc(it.pairs[id].d)}</button>`).join("")}</div></div>`;
     v.innerHTML = qHead() + `<div class="qBody">${body}</div><div class="qFoot" id="qFoot"></div>`;
+    bildPassend(v);
     $("qX").onclick = () => (run.pos > 0 ? sheet(`<h3>Runde beenden?</h3><p>Bisher beantwortete Fragen bleiben gespeichert.</p><button class="btn" id="qEnd">Beenden</button><button class="btn ghost" data-close>Weiter spielen</button>`, () => ($("qEnd").onclick = () => { closeSheet(); finish(); })) : (stopTimer(), (run = null), go("home")));
     if (run.end) tick();
     if ($("qVor")) $("qVor").onclick = () => { S.vor = !S.vor; save(); $("qVor").classList.toggle("on", S.vor); $("qVor").setAttribute("aria-pressed", S.vor); if (S.vor) { if (!run.answered) liesFrage(it); else sprich("Vorlesen ist an."); } else still(); };

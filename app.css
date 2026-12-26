@@ -469,8 +469,8 @@ body { background: radial-gradient(1000px 420px at 50% -220px, rgba(43,179,255,.
 .meiR.home .mei, .tourP .mei { clip-path: inset(-60px -60px 0 -60px); } .tourP { padding-top: 18px; } .tourP .mei { align-self: end; } .tourB { margin-top: 0; }
 .bubGo { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin: 11px 0 0; padding: 8px 14px; border-radius: 13px; background: #40d6be; color: #04140f; font-size: 17px; text-align: center; } .bubGo:active { transform: scale(.98); }
 /* Fünf Antworten (PAL-Format „1 aus 5“): kompakter, damit Frage und Antworten möglichst auf einen Bildschirm passen */
-#v-quiz .opts { gap: 8px; }
-#v-quiz .opts .opt { min-height: 48px; padding: 10px 13px; }
+#v-quiz .opts { gap: 7px; }
+#v-quiz .opts .opt { min-height: 46px; padding: 8px 13px; }
 #v-quiz .qImg { width: 100%; height: 26vh; max-height: none; aspect-ratio: auto; background: #fff; }
 #v-quiz .qImg img { object-fit: contain; background: #fff; }
 @media (max-width: 360px), (max-height: 700px) { #v-quiz .qText { font-size: 18px; line-height: 1.32; } #v-quiz .opts .opt { font-size: 15px; } }
@@ -558,3 +558,12 @@ details.kiNote summary svg { width: 15px; height: 15px; fill: none; stroke: curr
 .stL .item.on { border-color: var(--acc); }
 @media (max-height: 600px) { .tkFig { width: 150px; height: 150px; flex-basis: 150px; } .tkFig .mei.bust { width: 112px; height: 126px; } .tkMic { width: 64px; height: 64px; } }
 @media (prefers-reduced-motion: reduce) { .talk * { animation: none !important; } .talk[data-st="hoert"] .tkFig i { opacity: .7; } }
+
+/* Bilder zu den Fragen: Lupe + Großansicht */
+#v-quiz .qImg { position: relative; cursor: zoom-in; margin-bottom: 12px; }
+#v-quiz .qImg img { padding: 4px 8px; box-sizing: border-box; }
+.qImg .lupe { position: absolute; right: 7px; bottom: 7px; width: 24px; height: 24px; border-radius: 8px; background: rgba(20, 24, 29, 0.08); display: grid; place-items: center; }
+.qImg .lupe svg { width: 15px; height: 15px; fill: none; stroke: #5a6673; stroke-width: 2; stroke-linecap: round; }
+.bildGross { position: fixed; inset: 0; z-index: 90; border: 0; padding: 16px; background: rgba(4, 7, 10, 0.88); display: grid; place-items: center; cursor: zoom-out; }
+.bildGross img { width: min(100%, 760px); max-height: 86vh; object-fit: contain; background: #fff; border-radius: 16px; padding: 12px; box-sizing: border-box; }
+@media (max-width: 360px), (max-height: 700px) { #v-quiz .qText { margin-bottom: 10px; } }
