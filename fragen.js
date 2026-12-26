@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 114, stand: "2026-12-26", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 115, stand: "2026-12-26", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -533,7 +533,7 @@ window.THEMEN = [
       { k: 4, q: "Welche Teile werden im Längsschnitt grundsätzlich nicht geschnitten?", a: ["Riemenscheiben, Naben, Buchsen","Alle Teile aus Stahl","Gehäuse, Deckel, Flansche","Alle symmetrischen Teile","Wellen, Schrauben, Stifte, Passfedern"], r: 4, img: "img/q/zeichnung-schnitt-3.svg",
         e: "Vollteile ohne Innenleben bleiben in Längsrichtung ungeschnitten und damit ohne Schraffur." },
       { k: 5, q: "Wie wird der Schnittverlauf in der Zeichnung gekennzeichnet?", a: ["Mit einer Freihandlinie und Zahlen","Mit einer Strichlinie ohne Beschriftung","Mit Strichpunktlinie, Pfeilen und Buchstaben","Mit einem Kreis um die Ansicht","Mit einer Zickzacklinie"], r: 2, img: "img/q/zeichnung-schnitt-4.svg",
-        e: "Schmale Strichpunktlinie mit dicken Enden, Pfeile zeigen die Blickrichtung, Buchstaben benennen den Schnitt (A–A)." },
+        e: "Breite Strichpunktlinie, Pfeile zeigen die Blickrichtung, Buchstaben benennen den Schnitt (A–A)." },
     ] },
   { id: "sensoren", titel: "Sensoren: induktiv, kapazitiv, optisch", icon: "📡", kat: "elektro", datum: "2026-11-15", video: "https://www.tiktok.com/@dietechnikerwelt/video/7708430100282215712", ap: [2], bild: "img/sensoren.jpg", bereich: "J", berufe: ["MT","IM","EB"],
     fragen: [
@@ -612,7 +612,7 @@ window.THEMEN = [
       { k: 8, q: "Mit welcher Stromart schweißt man Aluminium beim WIG?", a: ["Impulsgleichstrom ohne Polwechsel","Gleichstrom","Drehstrom","Gleichstrom, Elektrode am Minuspol","Wechselstrom"], r: 4, img: "img/q/schweissverfahren-7.svg",
         e: "Aluminium: Wechselstrom (AC). Stahl und Edelstahl: Gleichstrom (DC)." },
       { k: 10, q: "Welche Schweißposition wird mit PF bezeichnet?", a: ["Horizontal","Wannenlage","Steigend","Überkopf","Fallend"], r: 2, img: "img/q/schweissverfahren-8.svg",
-        e: "PA Wanne, PB horizontal (Kehlnaht), PF senkrecht steigend, PG senkrecht fallend, PE überkopf (am schwierigsten)." },
+        e: "PA Wanne, PB horizontal-vertikal (Kehlnaht), PF senkrecht steigend, PG senkrecht fallend, PE überkopf (am schwierigsten)." },
     ] },
   { id: "anreissen", titel: "Anreißen & Körnen", icon: "📍", kat: "fertigung", datum: "2026-11-16", video: "", ap: [1], bild: "img/anreissen.jpg", bereich: "D", berufe: ["IM","ZM","MT","KM","MB"],
     fragen: [
@@ -1028,7 +1028,7 @@ window.THEMEN = [
     ] },
   { id: "rauheit", titel: "Rauheit: Ra und Rz", icon: "🔬", kat: "pruefen", datum: "2026-11-22", video: "https://www.tiktok.com/@dietechnikerwelt/video/7710953036281089313", ap: [2], bild: "img/rauheit.jpg", bereich: "A", berufe: ["IM","ZM","MT","KM"],
     fragen: [
-      { k: 0, q: "Was beschreibt Ra?", a: ["Die Tiefe der tiefsten Riefe","Die Welligkeit über die ganze Fläche","Den größten Abstand von Spitze zu Tal","Den Mittelwert aller Profilabweichungen","Die Anzahl der Spitzen je Millimeter"], r: 3, img: "img/q/rauheit-0.svg",
+      { k: 0, q: "Was beschreibt Ra?", a: ["Die Tiefe der tiefsten Riefe","Die Welligkeit über die ganze Fläche","Den größten Abstand von Spitze zu Tal","Den Mittelwert der Beträge aller Profilabweichungen","Die Anzahl der Spitzen je Millimeter"], r: 3, img: "img/q/rauheit-0.svg",
         e: "Ra = arithmetischer Mittenrauwert: Mittel der Beträge der Abweichungen von der Mittellinie." },
       { k: 1, q: "Wie entsteht Rz?", a: ["Höchste Spitze minus tiefstes Tal insgesamt","Mittelwert aus zwei Messstrecken","Quadratischer Mittelwert der Welligkeit","Mittelwert aus fünf Einzelrautiefen","Ra multipliziert mit fünf"], r: 3, img: "img/q/rauheit-1.svg",
         e: "Rz ist die gemittelte Rautiefe aus 5 Einzelmessstrecken. Falle: „Ra mal fünf“ ist keine Definition." },
@@ -1346,7 +1346,7 @@ window.THEMEN = [
         e: "Die Passfeder überträgt nur das Drehmoment – axial hält sie nichts. Schrägverzahnung erzeugt eine Axialkraft → Wellenschulter und Sicherungsring (oder Wellenmutter, Distanzhülse)." },
       { k: 4, q: "Welcher Sicherungsring gehört in eine Nut auf einer Welle?", a: ["DIN 6885","DIN 471","DIN 125","DIN 912","DIN 472"], r: 1, img: "img/q/passfeder-4.svg",
         e: "DIN 471 = für Wellen (sitzt außen), DIN 472 = für Bohrungen (sitzt innen). DIN 6885 ist die Norm der Passfedern." },
-      { k: 5, q: "Die Passfedernut wurde mit einem Schaftfräser gefräst – die Nut hat runde Enden. Welche Passfederform passt?", a: ["Form B – geradstirnig","Form A – rundstirnig","Form C – mit Halteschraube und geraden Enden","Scheibenfeder","Nasenkeil"], r: 1, img: "img/q/passfeder-5.jpg",
+      { k: 5, q: "Die Passfedernut wurde mit einem Schaftfräser gefräst – die Nut hat runde Enden. Welche Passfederform passt?", a: ["Form B – geradstirnig","Form A – rundstirnig","Form D – geradstirnig, mit Halteschraube","Scheibenfeder","Nasenkeil"], r: 1, img: "img/q/passfeder-5.jpg",
         e: "Schaftfräser → Nut mit runden Enden → Passfeder Form A (rundstirnig). Form B (geradstirnig) wird z. B. bei Nuten mit Scheibenfräser verwendet." },
     ] },
   { id: "sicherung", titel: "Sicherungselemente: Blech, Ringe, Passscheiben", icon: "🔒", kat: "elemente", datum: "2026-12-01", video: "https://www.tiktok.com/@dietechnikerwelt/video/7714414127866744097", ap: [1,2], bild: "img/sicherung.jpg", bereich: "G", berufe: ["IM","MT","KM"],
@@ -1685,7 +1685,7 @@ window.THEMEN = [
       { k: 4, q: "Ein 20-mm-Stoß wird als V-Naht nur von oben geschweißt. Welche Folge ist typisch?", a: ["Nur Längsschrumpfung","Verzug zur Wurzelseite","Verdrehung um die Längsachse","Kein Verzug, die Naht ist symmetrisch","Winkelverzug zur Nahtseite"], r: 4, img: "img/q/nahtvorbereitung-4.svg",
         e: "Oben ist die Naht breiter und schrumpft stärker als unten → Winkelverzug. Die beidseitige X-Naht gleicht die Schrumpfung teilweise aus." },
       { k: 5, q: "Wie heißt die X-Naht nach DIN EN ISO 2553?", a: ["DU-Naht (Doppel-U-Naht)","DY-Naht","V-Naht mit Gegenlage","DV-Naht (Doppel-V-Naht)","DHV-Naht (K-Naht)"], r: 3, img: "img/q/nahtvorbereitung-5.svg",
-        e: "D = beidseitig. DV-Naht = Doppel-V-Naht, Symbol X. Die K-Naht (DHV) hat nur einseitig angefaste Flanken an einem Blech." },
+        e: "D = beidseitig. DV-Naht = Doppel-V-Naht, Symbol X. Bei der K-Naht (DHV) ist nur eines der beiden Bleche angefast, dafür von beiden Seiten." },
       { k: 6, q: "Wozu lässt man bei der V-Naht unten etwa 2 mm Spalt?", a: ["Damit die Wurzel sicher durchgeschweißt wird","Damit sich die Bleche leichter heften lassen","Damit weniger Zusatzwerkstoff nötig ist","Damit die Schlacke nach unten abfließt","Damit das Schutzgas entweichen kann"], r: 0, img: "img/q/nahtvorbereitung-6.svg",
         e: "Spalt + Anfasen geben dem Lichtbogen Zugang zur Wurzel – die Naht wird über die ganze Dicke verbunden." },
     ] },
