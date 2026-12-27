@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 118, stand: "2026-12-26", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 119, stand: "2026-12-27", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -121,6 +121,7 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Abzieher", e: "Werkzeug, das Lager, Räder oder Scheiben mit einer Spindel von der Welle zieht. Bei Wälzlagern greift er am fest sitzenden Ring an.", thema: "lager-abziehen" },
     { w: "Ablegereife", e: "Zustand, ab dem ein Anschlagmittel nicht mehr benutzt werden darf. Bei Ketten zum Beispiel: mehr als 10 % dünner, mehr als 5 % länger, angerissen oder verbogen.", thema: "ablegereife" },
     { w: "Kontern", e: "Zwei Muttern werden gegeneinander verspannt. Die flache sitzt innen am Bauteil, die äußere trägt die Last.", thema: "kontermutter" },
     { w: "Gewindeformer (Gewindefurcher)", e: "Werkzeug ohne Schneiden. Seine Kanten drücken den Werkstoff in Form: spanlos, aber mehr Drehmoment und gute Schmierung nötig.", thema: "gewindeformen" },
@@ -2383,6 +2384,21 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner", "Örtliche Überhitzung, die Härte kann leiden", "Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt", "Das Lager wird durch die Flamme magnetisch", "Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1, img: "img/q/lager-anwaermen-5.svg",
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "lager-abziehen", titel: "Lager abziehen: wo ansetzen?", icon: "🔧", kat: "elemente", datum: "2026-12-27", video: "", ap: [2], bild: "img/lager-abziehen.jpg", bereich: "O", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "Der Innenring eines Rillenkugellagers sitzt fest auf der Welle. Wo wird der Abzieher angesetzt?", a: ["Am Außenring, weil er gut erreichbar ist","Am Käfig, zwischen zwei Kugeln","Am Innenring, also am fest sitzenden Ring","Am Außenring und am Käfig zugleich","An der Dichtscheibe des Lagers"], r: 2, img: "img/q/lager-abziehen-0.svg",
+        e: "Die Abziehkraft gehört immer direkt an den fest sitzenden Ring. Dann läuft sie nicht über die Kugeln." },
+      { k: 1, q: "Ein Lager mit festem Innenring wurde am Außenring abgezogen. Welcher Schaden ist zu erwarten?", a: ["Der Käfig ist durch Reibung geschmolzen","Eindrücke der Kugeln in den Laufbahnen","Der Außenring sitzt jetzt lose im Gehäuse","Die Welle hat ihre Härte verloren","Das Schmierfett ist nicht mehr verwendbar"], r: 1, img: "img/q/lager-abziehen-1.svg",
+        e: "Die Kraft läuft vom Außenring über die Kugeln in den Innenring. Die Kugeln drücken sich dabei in die Laufbahnen. Von außen ist das nicht zu sehen." },
+      { k: 2, q: "Ein Lager lässt sich nur am Außenring greifen, obwohl der Innenring fest sitzt. Wie gehst du richtig vor?", a: ["Abziehen, reinigen und wieder einbauen","Abziehen und mit halber Drehzahl weiter betreiben","Abziehen und mit mehr Lagerspiel wieder einbauen","Mit dem Hammer auf den Außenring schlagen","Abziehen und danach ein neues Lager einbauen"], r: 4, img: "img/q/lager-abziehen-2.svg",
+        e: "Lief die Abziehkraft über die Kugeln, darf das Lager nicht wieder eingebaut werden." },
+      { k: 3, q: "Ein Lager sitzt mit dem Außenring fest im Gehäuse, der Innenring sitzt lose auf der Welle. Wo muss die Kraft beim Ausbau angreifen?", a: ["Am Außenring","Am Innenring","An beiden Wellenenden","Am Käfig","An den Kugeln"], r: 0, img: "img/q/lager-abziehen-3.svg",
+        e: "Entscheidend ist der Ring mit dem festen Sitz. Im Gehäuse ist das hier der Außenring." },
+      { k: 4, q: "Eine Abzieherspindel hat 2,5 mm Steigung. Das Lager muss 18 mm weit von der Welle gezogen werden. Wie viele Umdrehungen sind nötig?", a: ["4,5","5,8","6,4","7,2","45"], r: 3, img: "img/q/lager-abziehen-4.svg",
+        e: "Je Umdrehung bewegt sich die Spindel um 2,5 mm: n = 18 mm : 2,5 mm = 7,2 Umdrehungen." },
+      { k: 5, q: "Eine Abzieherspindel (Steigung 2,5 mm) wird mit 40 N·m gedreht, der Wirkungsgrad beträgt 0,3. Wie groß ist die Abziehkraft ungefähr?", a: ["4,8 kN","30 kN","100 kN","9,6 kN","335 kN"], r: 1, img: "img/q/lager-abziehen-5.svg",
+        e: "F = 2 · π · M · η : P = 2 · π · 40 000 N·mm · 0,3 : 2,5 mm ≈ 30 160 N ≈ 30 kN. Ohne Wirkungsgrad kämen fälschlich rund 100 kN heraus." },
     ] },
   { id: "ablegereife", titel: "Anschlagkette: wann muss sie weg?", icon: "⛓️", kat: "sicherheit", datum: "2026-12-26", video: "", ap: [1, 2], bild: "img/ablegereife.jpg", bereich: "M", berufe: ["IM","ZM","MT","KM","MB"],
     fragen: [
