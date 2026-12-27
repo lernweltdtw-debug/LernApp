@@ -15,17 +15,17 @@
     { name: "Meisterprüfung", neu: "Alles auf einmal. Viel Erfolg!", v: 232, gap: 190, abst: 395, n: 26, sprung: 150, hub: 34, press: 16, rad: 0.45, wind: 0.45, dunkel: 0.6, s: "schwarz", halle: "b", ton: "nacht" },
   ];
   const rng = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  // Überstunden (endlos): Werte steigen mit jedem Hindernis
+  // Endlos: Werte steigen mit jedem Hindernis
   const endlos = (i) => { const u = Math.min(1, i / 60); return { v: 190, gap: 226 - 40 * u, abst: 390 + 15 * u, sprung: 130 + 25 * u, hub: i > 8 ? 20 + 18 * u : 0, press: i > 22 ? 14 * u : 0, rad: i > 14 ? 0.4 : 0, wind: i > 30 ? 0.35 : 0 }; };
   const STIL = ["stahl", "gelb", "kupfer", "schwarz"];
-  function neu(nr, seed) {   // nr 1–10 = Level, 0 = Überstunden
-    const L = nr ? LEVELS[nr - 1] : { name: "Überstunden", neu: "Endlos. Es wird immer schwerer.", halle: "b", ton: "abend", v: 190 };
-    const g = { nr, L, rnd: rng(seed || 100 + nr * 7), y: 320, v: 0, t: 0, dist: 0, col: [], rad: [], wind: [], i: 0, hy: 330, nx: START, pass: 0, nuts: 0, nutN: 0, ziel: 0, fertig: false };
+  function neu(nr, seed, sanft) {   // nr 1–10 = Level, 0 = endlos (Highscore mit sanft = 1, Strecke der Woche ohne)
+    const L = nr ? LEVELS[nr - 1] : { name: "Highscore", neu: "Lücke 1 Punkt, Mutter 3 Punkte.", halle: "b", ton: "abend", v: 190 };
+    const g = { nr, L, sanft: sanft ? 1 : 0, rnd: rng(seed || 100 + nr * 7), y: 320, v: 0, t: 0, dist: 0, col: [], rad: [], wind: [], i: 0, hy: 330, nx: START, pass: 0, nuts: 0, nutN: 0, ziel: 0, fertig: false };
     if (nr) { while (g.i < L.n) add(g); g.ziel = g.col.at(-1).x + 210; } else for (let k = 0; k < 6; k++) add(g);
     return g;
   }
   function add(g) {
-    const P = g.nr ? g.L : endlos(g.i), r = g.rnd, hub = P.hub || 0, x = g.nx, h = P.gap, lo = TOP + 70 + h / 2 + hub, hi = FLOOR - 70 - h / 2 - hub;
+    const P = g.nr ? g.L : endlos(g.i), r = g.rnd, hub = P.hub || 0, x = g.nx, h = P.gap + (g.sanft ? 34 * Math.max(0, 1 - g.i / 12) : 0), lo = TOP + 70 + h / 2 + hub, hi = FLOOR - 70 - h / 2 - hub;
     let y = lo + r() * (hi - lo); if (Math.abs(y - g.hy) < 45) y = g.hy + (r() < 0.5 ? -1 : 1) * (50 + r() * 60); y = Math.max(lo, Math.min(hi, Math.max(g.hy - P.sprung, Math.min(g.hy + P.sprung, y))));
     const c = { x, y, h, hub, w: 0.9 + r() * 0.5, ph: r() * 6.28, press: P.press || 0, s: g.nr ? g.L.s : STIL[Math.floor(g.i / 10) % 4], nut: null, ok: false };
     if (g.i && r() < 0.45) { c.nut = { dx: 0, dy: (r() - 0.5) * h * 0.3, da: true }; g.nutN++; }
@@ -51,7 +51,7 @@
   const nutPos = (c, t) => mitte(c, t) + c.nut.dy;
   // ein Zeitschritt; gibt Ereignisse zurück
   function schritt(g, d) {
-    const ev = [], tempo = g.nr ? g.L.v : 190 + Math.min(70, g.pass * 1.1);
+    const ev = [], tempo = g.nr ? g.L.v : 190 - (g.sanft ? 25 * Math.max(0, 1 - g.pass / 12) : 0) + Math.min(70, g.pass * 1.1);
     g.t += d; g.dist += tempo * d; let a = G; for (const w of g.wind) if (Math.abs(w.x - g.dist) < w.b) a += w.a;
     g.v = Math.min(640, g.v + a * d); g.y += g.v * d; if (g.y < TOP + 40) { g.y = TOP + 40; if (g.v < 0) g.v = 0; }
     for (const c of g.col) {

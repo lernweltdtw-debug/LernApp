@@ -228,7 +228,7 @@
   // ---------------- LERNPAUSE: Spiel „Flugmeister“ (pause/, eigene Seite im Vollbild-Rahmen) ----------------
   const flugStand = () => { try { return JSON.parse(localStorage.getItem("dtw-flug") || "{}"); } catch (e) { return {}; } };
   const spielPunkt = () => { const b = document.querySelector("#tabs [data-v=rank]"); if (b) b.classList.toggle("neu", !flugStand().sterne); };
-  function pauseCard(id) { const d = flugStand(), n = Math.min(10, d.frei || 1), neu = !d.sterne; return `<button class="pauseC" id="${id}"><span><b>Lernpause${neu ? "<em>NEU</em>" : ""}</b><small>${d.frei > 10 ? "Alle Levels geschafft" : "Flugmeister · Level " + n}</small></span><i>Spielen</i></button>`; }
+  function pauseCard(id) { const d = flugStand(), n = Math.min(10, d.frei || 1), neu = !d.sterne; return `<button class="pauseC" id="${id}"><span><b>Lernpause${neu ? "<em>NEU</em>" : ""}</b><small>${d.frei > 10 ? "Alle Levels geschafft" : "Flugmeister · Level " + n}${d.rekord ? " · Highscore " + d.rekord : ""}</small></span><i>Spielen</i></button>`; }
   function lernpause(woche) {
     if ($("flug")) return; const el = document.createElement("div"); el.id = "flug"; el.className = "flug"; el.innerHTML = `<iframe src="pause/index.html${woche === true ? "?woche" : ""}" title="Lernpause: Flugmeister"></iframe>`;
     let it = null; const zurueck = () => zu(true), alt = document.activeElement;
