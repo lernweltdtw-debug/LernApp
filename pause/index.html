@@ -46,8 +46,15 @@ p{margin:6px 0 0}.mut{color:#9fadbb}
 .mz .an{border:2px solid #40d6be;background:#14303a}.mz .zu i{filter:grayscale(1) brightness(.45)}.mz .zu svg{position:absolute;right:4px;bottom:4px;width:16px;height:16px}#mt{margin:8px 2px 0;font-size:14.5px}
 .op{display:block;width:100%;padding:11px 14px;margin-top:8px;border-radius:13px;background:#172331;border:1px solid #ffffff24;min-height:44px}
 .op.ok{background:#123d2b;border-color:#2fd27a}.op.no{background:#451a26;border-color:#ff4a6e}
-#over .box,#win .box{text-align:center}
-@media(prefers-reduced-motion:no-preference){.st.gross svg.an{animation:p .45s backwards}.st.gross svg:nth-child(2){animation-delay:.18s}.st.gross svg:nth-child(3){animation-delay:.36s}@keyframes p{0%{transform:scale(0)}70%{transform:scale(1.25)}}}
+#over .box,#win .box,#halt .box{text-align:center}
+.rund{display:flex;justify-content:center;gap:22px;margin:18px 0 8px}
+.gk{display:flex;flex-direction:column;align-items:center;gap:18px;font-weight:700;font-size:21px;line-height:1.15;text-align:center;border-radius:24px}
+.gk i{display:grid;place-items:center;width:116px;height:116px;border-radius:50%;background:linear-gradient(160deg,#4be3a0,#16a765);color:#fff;border:5px solid #fff;box-shadow:0 8px 0 #0b6b40,0 12px 16px #0006}
+.gk svg{width:58px;height:58px;stroke-width:2.8}.gk:active i{transform:translateY(6px);box-shadow:0 2px 0 #0b6b40}
+.gk.gelb i{background:linear-gradient(160deg,#ffd24a,#ff9a1f);color:#1a1000;box-shadow:0 8px 0 #a85a00,0 12px 16px #0006}.gk.gelb:active i{box-shadow:0 2px 0 #a85a00}
+#over .gk{font-size:28px}#over .gk i{width:148px;height:148px}#over .gk svg{width:76px;height:76px}
+.kl{display:flex;gap:10px}.kl .btn{flex:1;min-height:46px;padding:8px;font-size:15px}
+@media(prefers-reduced-motion:no-preference){#over .gk i{animation:puls 1.5s ease-in-out infinite}@keyframes puls{50%{transform:scale(1.06)}}#over .gk:active i{animation:none}.st.gross svg.an{animation:p .45s backwards}.st.gross svg:nth-child(2){animation-delay:.18s}.st.gross svg:nth-child(3){animation-delay:.36s}@keyframes p{0%{transform:scale(0)}70%{transform:scale(1.25)}}}
 </style>
 </head>
 <body>
@@ -57,10 +64,10 @@ p{margin:6px 0 0}.mut{color:#9fadbb}
 <section class="lage" id="menu"><div>
   <div class="kopf"><button class="ic" id="zurueck" aria-label="Zurück zur App"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>Lernpause</h1><span class="mut">Flugmeister</span></div><button class="ic" id="ton" aria-label="Ton an oder aus"></button></div>
   <button class="btn" id="los"></button><div class="mz" id="mz" role="group" aria-label="Mütze wählen"></div><p class="mut" id="mt" aria-live="polite"></p><div class="gr" id="levels"></div></div></section>
-<section class="lage" id="halt" hidden><div class="box"><h2>Pause</h2><button class="btn" data-a="weiter">Weiterfliegen</button><button class="btn g" data-a="neu">Level neu starten</button><button class="btn g" data-a="menu">Zu den Levels</button></div></section>
-<section class="lage" id="over" hidden><div class="box"><h2 id="ot"></h2><p id="op"></p><p class="mut" id="oz"></p><button class="btn y" id="frage">Frage lösen und weiterfliegen</button><button class="btn" data-a="neu">Nochmal versuchen</button><button class="btn g" data-a="menu">Zu den Levels</button><button class="btn g" data-a="app" id="oa">Weiter lernen</button></div></section>
+<section class="lage" id="halt" hidden><div class="box"><h2>Pause</h2><div class="rund"><button class="gk gelb" data-a="neu"><i><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/></svg></i>Von vorn</button><button class="gk" data-a="weiter"><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></i>Weiter</button></div><div class="kl"><button class="btn g" data-a="menu">Levels</button></div></div></section>
+<section class="lage" id="over" hidden><div class="box"><h2 id="ot"></h2><p id="op"></p><div class="rund"><button class="gk" data-a="neu"><i><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/></svg></i>Nochmal</button></div><p class="mut" id="oz"></p><button class="btn y" id="frage">Frage lösen und weiterfliegen</button><div class="kl"><button class="btn g" data-a="menu">Levels</button><button class="btn g" data-a="app" id="oa">Weiter lernen</button></div></div></section>
 <section class="lage" id="quiz" hidden><div class="box"><span class="mut">Richtig beantwortet = weiterfliegen</span><p id="qq" style="font-weight:700;font-size:17px"></p><div id="qo"></div><div id="qe" aria-live="polite"></div></div></section>
-<section class="lage" id="win" hidden><div class="box"><h2 id="wt"></h2><div class="st gross" id="ws"></div><p id="wp"></p><p class="mut" id="wz"></p><button class="btn" id="naechstes"></button><button class="btn g" data-a="neu">Level wiederholen</button><button class="btn g" data-a="menu">Zu den Levels</button><button class="btn g" data-a="app">Weiter lernen</button></div></section>
+<section class="lage" id="win" hidden><div class="box"><h2 id="wt"></h2><div class="st gross" id="ws"></div><p id="wp"></p><div class="rund"><button class="gk gelb" data-a="neu"><i><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/></svg></i>Nochmal</button><button class="gk" id="naechstes"><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></i><span id="nt"></span></button></div><p class="mut" id="wz"></p><div class="kl"><button class="btn g" data-a="menu">Levels</button><button class="btn g" data-a="app">Weiter lernen</button></div></div></section>
 <script src="kern.js"></script>
 <script>
 {
@@ -100,7 +107,8 @@ function muetzen(info){const n=richtig();if(D.muetze&&MZ.find(m=>m[0]===D.muetze
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const[k,t,ab]=MZ[b.dataset.m];if(ab>n)return muetzen(`${t}: noch ${ab-n} richtige Antworten.`);D.muetze=k;save();trage();SND.nut();muetzen(`${t} aufgesetzt.`)})}
 
 /* ---- Ablauf ---- */
-const zeige=id=>{for(const i of['menu','halt','over','quiz','win'])$(i).hidden=i!==id;$('hud').hidden=!!id;$('info').hidden=mode!=='bereit';if(id)$(id).scrollTop=0};
+let auf=0;for(const i of['over','win'])$(i).addEventListener('click',e=>{if(performance.now()-auf<350){e.stopPropagation();e.preventDefault()}},true);
+const zeige=id=>{for(const i of['menu','halt','over','quiz','win'])$(i).hidden=i!==id;$('hud').hidden=!!id;$('info').hidden=mode!=='bereit';if(id){$(id).scrollTop=0;auf=performance.now()}};
 function menu(){mode='menu';wo=false;muetzen();const n=Math.min(10,D.frei);nr=n;g=K.neu(n);uhr=0;parts=[];hintergrund();
   $('los').innerHTML=`Level ${n} starten`;
   $('levels').innerHTML=`<button class="lv wo" data-l="w"><b><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></b><div><span>Strecke der Woche</span><div class="mut" style="font-size:13.5px">${wRek()?'Dein Wochenrekord: '+wRek():'Alle fliegen dieselbe Strecke'}</div></div></button>`+LEVELS.map((L,i)=>{const z=i+1>D.frei;return `<button class="lv${z?' zu':''}${i+1===n?' jetzt':''}" data-l="${i+1}" ${z?'disabled':''} aria-label="Level ${i+1}, ${L.name}${z?', gesperrt':', '+(D.sterne[i+1]||0)+' von 3 Sternen'}"><b>${z?'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':i+1}</b><div><span>${L.name.replace('prüfung','&shy;prüfung')}</span>${z?'':`<div class="st">${st(D.sterne[i+1]||0)}</div>`}</div></button>`}).join('')
@@ -127,7 +135,7 @@ function frage(){const f=APP.frage();if(!f)return;joker=false;$('qq').textConten
 function sieg(){mode='sieg';SND.sieg();const s=K.sterne(g);const erst=!D.sterne[nr];D.sterne[nr]=Math.max(D.sterne[nr]||0,s);D.frei=Math.max(D.frei,Math.min(11,nr+1));save();
   for(let i=0;i<50;i++)parts.push({x:g.dist+Math.random()*180-40,y:120+Math.random()*120,vx:(Math.random()-.5)*160,vy:-Math.random()*160,l:1.2+Math.random(),m:2,c:['#40d6be','#ffc21a','#2bb3ff','#fff'][i%4],r:4});
   const h=g;setTimeout(()=>{if(g!==h)return;$('wt').textContent=nr===10?(erst?'Meisterprüfung bestanden!':'Bestanden!'):`Level ${nr} geschafft!`;$('ws').innerHTML=st(s);const f=g.nutN-g.nuts;$('wp').textContent=`${g.nuts} von ${g.nutN} Muttern gesammelt.`+(f?` Für drei Sterne ${f===1?'fehlt':'fehlen'} noch ${f}.`:'');$('wz').textContent=zeit();
-    $('naechstes').textContent=nr<10?`Level ${nr+1}: ${LEVELS[nr].name}`:'Überstunden spielen';zeige('win')},1100)}
+    $('nt').textContent=nr<10?`Level ${nr+1}`:'Endlos';zeige('win')},1100)}
 function pause(){if(mode==='flug'||mode==='bereit'){mode='halt';zeige('halt')}}
 function weiter(){bereit('Weiter geht’s',nr?g.L.name:wo?'Strecke der Woche':'Überstunden')}
 function app(){mode='menu';if(APP)APP.zu();else menu()}
