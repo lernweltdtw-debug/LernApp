@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 121, stand: "2026-12-27", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 122, stand: "2026-12-28", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -202,6 +202,8 @@ window.WISSEN = {
     { w: "Bügelmessschraube", e: "Messgerät mit Gewindespindel (Steigung 0,5 mm) und Messtrommel mit 50 Teilstrichen → Ablesung auf 0,01 mm. Immer über die Ratsche anziehen (konstante Messkraft).", thema: "messschraube" },
     { w: "Vorschub f", e: "Weg des Werkzeugs pro Umdrehung (Drehen, Bohren) in mm. Beim Fräsen: Vorschub pro Zahn f_z.", thema: "vorschub" },
     { w: "Vorschubgeschwindigkeit v_f", e: "Weg des Werkzeugs pro Minute in mm/min: v_f = f · n (Drehen), v_f = f_z · z · n (Fräsen).", thema: "vorschub" },
+    { w: "Läppen", e: "Feinbearbeitung mit losem Schleifmittel zwischen Werkzeug und Werkstück. Ergibt sehr glatte und formgenaue Flächen.", thema: "stahlkugel" },
+    { w: "Pendelkugellager", e: "Zweireihiges Kugellager mit hohlkugeliger Laufbahn im Außenring. Gleicht Schiefstellungen der Welle aus.", thema: "kugellager-geschichte" },
     { w: "Lagerluft", e: "Spiel zwischen Ringen und Wälzkörpern. Festsitz (Innenring weitet sich) und Wärme (Innenring wärmer als Außenring) verkleinern sie.", thema: "lagerspiel" },
     { w: "Lagerluftgruppen C2 · CN · C3", e: "C2 kleiner als normal, CN normal, C3 größer, C4 noch größer. C3 bei festen Passungen und höheren Temperaturen (z. B. Elektromotoren).", thema: "lagerspiel" },
     { w: "Freischalten (Lockout)", e: "Maschine vor Instandhaltung von der Energie trennen und gegen Wiedereinschalten sichern: Hauptschalter 0, eigenes Schloss + Schild, Restenergie abbauen, Startversuch.", thema: "lockout" },
@@ -2384,6 +2386,34 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner", "Örtliche Überhitzung, die Härte kann leiden", "Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt", "Das Lager wird durch die Flamme magnetisch", "Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1, img: "img/q/lager-anwaermen-5.svg",
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "stahlkugel", titel: "Stahlkugel: Draht bis Spiegel", icon: "🔘", kat: "fertigung", datum: "2026-12-28", video: "", ap: [1, 2], bild: "img/stahlkugel.jpg", bereich: "E", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "In welcher Reihenfolge entsteht eine Kugel für ein Wälzlager?", a: ["Gießen, Drehen, Härten, Polieren","Stauchen, Härten, Entgraten, Drehen","Stauchen, Entgraten, Härten, Schleifen, Läppen","Drehen, Schleifen, Läppen, Härten","Schleifen, Stauchen, Härten, Läppen"], r: 2, img: "img/q/stahlkugel-0.svg",
+        e: "Ein Drahtstück wird kalt zur Rohkugel gestaucht. Dann wird der Grat entfernt, gehärtet, geschliffen und zum Schluss geläppt." },
+      { k: 1, q: "Kugeln werden gemeinsam zwischen zwei Scheiben geschliffen. Warum werden sie dabei gleich groß?", a: ["Kleine Kugeln drehen sich schneller","Die größte Kugel bekommt den meisten Druck und verliert am meisten","Die Scheiben stehen auf einem festen Endmaß","Kleine Kugeln nehmen Werkstoff auf","Große Kugeln fallen aus der Rille"], r: 1, img: "img/q/stahlkugel-1.svg",
+        e: "Die größte Kugel trägt den meisten Druck. An ihr wird am meisten abgetragen, bis alle gleich groß sind." },
+      { k: 2, q: "Warum wird eine Lagerkugel erst nach dem Härten fertig geschliffen?", a: ["Weil gehärteter Stahl weicher ist","Weil die Kugel sonst nicht glüht","Weil Schleifen die Härte erst erzeugt","Weil sich Maß und Form beim Härten ändern","Weil Öl nur an rauen Flächen haftet"], r: 3, img: "img/q/stahlkugel-2.svg",
+        e: "Beim Härten verzieht sich das Teil etwas und die Oberfläche leidet. Das genaue Maß entsteht deshalb erst danach." },
+      { k: 3, q: "Eine Kugel mit 10 mm Durchmesser wird aus Draht mit 7,5 mm Durchmesser gestaucht. Wie lang muss das Drahtstück ohne Zugabe für den Grat sein?", a: ["11,9 mm","8,9 mm","10,0 mm","17,8 mm","13,3 mm"], r: 0, img: "img/q/stahlkugel-3.svg",
+        e: "Das Volumen bleibt gleich: l = (π · 10³ : 6) : (π · 7,5² : 4) = 523,6 mm³ : 44,2 mm² ≈ 11,9 mm." },
+      { k: 4, q: "Eine Kugel der Güteklasse G10 darf höchstens 0,25 µm von der idealen Kugelform abweichen. Wie viel Millimeter sind das?", a: ["0,25 mm","0,025 mm","0,0025 mm","0,000025 mm","0,00025 mm"], r: 4, img: "img/q/stahlkugel-4.svg",
+        e: "1 µm = 0,001 mm. Also sind 0,25 µm = 0,00025 mm, ein viertel Tausendstel Millimeter." },
+      { k: 5, q: "In einem Rillenkugellager ist eine Kugel etwas größer als die anderen. Was ist die Folge?", a: ["Das Lager läuft besonders leise","Die Last verteilt sich gleichmäßiger","Die große Kugel wird überlastet, das Lager fällt früh aus","Nur der Käfig trägt noch die Last","Die Drehzahl der Welle sinkt auf die Hälfte"], r: 2, img: "img/q/stahlkugel-5.svg",
+        e: "Die größere Kugel trägt fast die ganze Last. Dort ermüdet der Werkstoff zuerst." },
+    ] },
+  { id: "kugellager-geschichte", titel: "Kugellager: Arten und Aufbau", icon: "⚙️", kat: "elemente", datum: "2026-12-28", video: "", ap: [2], bild: "img/kugellager-geschichte.jpg", bereich: "G", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "Eine lange Welle biegt sich unter Last durch und steht im Lager leicht schief. Welches Lager gleicht das aus?", a: ["Rillenkugellager","Pendelkugellager","Axial-Rillenkugellager","Nadellager","Zylinderrollenlager"], r: 1, img: "img/q/kugellager-geschichte-0.svg",
+        e: "Beim Pendelkugellager ist die Laufbahn im Außenring wie eine Hohlkugel geformt. Innenring und Kugeln können sich darin schief stellen." },
+      { k: 1, q: "Welche Aufgabe hat der Käfig im Kugellager?", a: ["Er trägt die Radialkraft","Er dichtet das Lager gegen Staub ab","Er hält den Innenring auf der Welle","Er hält die Kugeln auf Abstand","Er kühlt die Laufbahnen"], r: 3, img: "img/q/kugellager-geschichte-1.svg",
+        e: "Ohne Käfig könnten sich die Kugeln berühren und aneinander reiben. Der Käfig hält sie gleichmäßig verteilt." },
+      { k: 2, q: "In einem Motor fließt Strom durch das Wälzlager und beschädigt die Laufbahnen. Welches Lager hilft?", a: ["Hybridlager mit Keramikkugeln","Rillenkugellager mit mehr Fett","Lager mit Messingkäfig","Lager mit größerer Lagerluft","Lager mit Stahlkugeln der Güte G10"], r: 0, img: "img/q/kugellager-geschichte-2.svg",
+        e: "Kugeln aus Siliziumnitrid leiten keinen Strom. Der Stromweg über die Kugeln ist damit unterbrochen." },
+      { k: 3, q: "Die neun Stahlkugeln eines Lagers wiegen zusammen 37 g. Gleich große Kugeln aus Siliziumnitrid haben rund 40 % der Dichte von Stahl. Wie viel wiegen sie zusammen?", a: ["22,2 g","3,7 g","33,3 g","92,5 g","14,8 g"], r: 4, img: "img/q/kugellager-geschichte-3.svg",
+        e: "Bei gleichem Volumen: m = 37 g · 0,40 = 14,8 g. Die Kugeln sind also rund 60 % leichter." },
+      { k: 4, q: "Wie kommen die Kugeln bei der Herstellung in ein Rillenkugellager?", a: ["Der Außenring wird nach dem Füllen geschweißt","Die Kugeln werden im Ring gegossen","Der Innenring wird zur Seite geschoben, die Kugeln kommen in die Lücke","Die Kugeln werden durch die Bohrung gepresst","Der Käfig drückt sie durch die Laufbahn"], r: 2, img: "img/q/kugellager-geschichte-4.svg",
+        e: "Liegt der Innenring außermittig, entsteht eine Lücke für die Kugeln. Danach wird er zentriert, die Kugeln werden verteilt und der Käfig eingesetzt." },
     ] },
   { id: "lager-abziehen", titel: "Lager abziehen: wo ansetzen?", icon: "🔧", kat: "elemente", datum: "2026-12-27", video: "", ap: [2], bild: "img/lager-abziehen.jpg", bereich: "O", berufe: ["IM","ZM","MT","KM","MB"],
     fragen: [
