@@ -9,5 +9,6 @@ window.DTW_CONFIG = {
   freeDailyLimit: 25,     // Fragen pro Tag in der Gratis-Version
   freeExamsPerWeek: 1,    // Prüfungssimulationen pro Woche in der Gratis-Version
   kiFree: 1,              // KI-Scans pro Konto insgesamt gratis, danach Pro (Anzeige; das echte Limit steht in der Edge Function: KI_LIMIT_FREE)
+  rekordliste: true,      // Highscore-Rangliste im Flugmeister
   klassen: true,          // Klassen-Liga + Flug-Rangliste (supabase-klassen.sql ausgeführt am 26.12.2026)
 };

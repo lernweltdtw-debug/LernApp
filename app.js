@@ -692,11 +692,21 @@ ${stoff}`;
   function klasseHash() { const m = location.hash.match(/^#klasse=([A-Z0-9]{6})$/i); if (!m) return; S.klCode = m[1].toUpperCase(); save(); history.replaceState(null, "", location.pathname + location.search); }
   function klasseFrage() { if (!CFG.klassen || !S.klCode || !S.onb || !$("modal").classList.contains("hidden")) return; const c = S.klCode; if (!ON.user) return sheet(`<h3>Einladung in eine Klasse</h3><p>Du wurdest in eine Klassen-Liga eingeladen (Code ${esc(c)}). Zum Beitreten brauchst du ein kostenloses Konto.</p><button class="btn" id="kLogin">Anmelden</button><button class="btn ghost" id="kNein">Nicht jetzt</button>`, () => { $("kLogin").onclick = () => { closeSheet(); authSheet(); }; $("kNein").onclick = () => { delete S.klCode; save(); closeSheet(); }; }); delete S.klCode; save(); klasseCode(c); }
   async function flugMelden(w) { if (!CFG.klassen || !ON.user || !w || w.id !== weekId() || !w.p) return; try { await ON.rpc("flug_melden", { p_woche: w.id, p_punkte: w.p }); } catch (e) {} }
+  let flugArt = "woche"; // Flug-Rangliste: "woche" = Strecke der Woche, "rekord" = Highscore
   async function renderFlug() {
+    const um = CFG.rekordliste ? `<div class="seg">${[["woche", "Strecke der Woche"], ["rekord", "Highscore"]].map(([k, l]) => `<button data-fa="${k}" class="${flugArt === k ? "on" : ""}">${l}</button>`).join("")}</div>` : "";
+    const umAn = () => document.querySelectorAll("#rList [data-fa]").forEach((b) => (b.onclick = () => { flugArt = b.dataset.fa; renderFlug(); }));
+    if (CFG.rekordliste && flugArt === "rekord") {
+      const r0 = flugStand().rekord || 0; let rows = [], fehl = "";
+      try { if (ON.user && r0) await ON.rpc("rekord_melden", { p_punkte: Math.min(2000, r0) }); rows = (await ON.rpc("rekord_liste")) || []; } catch (e) { fehl = e.fehlt ? "Die Rangliste kommt mit dem nächsten Update." : e.message; }
+      if (rankKind !== "flug" || flugArt !== "rekord" || !$("rList")) return;
+      $("rList").innerHTML = um + `<div class="card klC"><div><b>Highscore</b><small>${r0 ? "Dein Rekord: " + r0 + " Punkte" : "Flieg, so weit du kommst"}</small></div><button class="btn sm" id="fLos">Fliegen</button></div>` + (ON.user || fehl ? "" : `<button class="card cta2" id="rLogin">Melde dich an, um in der Rangliste zu erscheinen ›</button>`) + (fehl ? leer(esc(fehl)) : rows.length ? rows.map((r, k) => zeile(r, k, r.ich, r.punkte)).join("") : leer("Noch kein Highscore. Hol dir Platz 1."));
+      umAn(); $("fLos").onclick = () => lernpause(); if ($("rLogin")) $("rLogin").onclick = authSheet; return;
+    }
     const w = flugStand().woche, mein = w && w.id === weekId() ? w.p : 0, kopf = `<div class="card klC"><div><b>Strecke der Woche</b><small>${mein ? "Dein Rekord: " + mein + " Punkte" : "Alle fliegen dieselbe Strecke"}</small></div><button class="btn sm" id="fLos">Fliegen</button></div>`;
-    let rows = [], fehl = ""; await flugMelden(w); try { rows = (await ON.rpc("flug_liste")) || []; } catch (e) { fehl = e.fehlt ? "Die Rangliste kommt mit dem nächsten Update." : e.message; } if (rankKind !== "flug" || !$("rList")) return;
-    $("rList").innerHTML = kopf + (ON.user || fehl ? "" : `<button class="card cta2" id="rLogin">Melde dich an, um in der Rangliste zu erscheinen ›</button>`) + (fehl ? leer(esc(fehl)) : rows.length ? rows.map((r, k) => zeile(r, k, r.ich, r.punkte)).join("") : leer("Diese Woche ist noch niemand geflogen. Hol dir Platz 1."));
-    $("fLos").onclick = () => lernpause(true); if ($("rLogin")) $("rLogin").onclick = authSheet;
+    let rows = [], fehl = ""; await flugMelden(w); try { rows = (await ON.rpc("flug_liste")) || []; } catch (e) { fehl = e.fehlt ? "Die Rangliste kommt mit dem nächsten Update." : e.message; } if (rankKind !== "flug" || flugArt !== "woche" || !$("rList")) return;
+    $("rList").innerHTML = um + kopf + (ON.user || fehl ? "" : `<button class="card cta2" id="rLogin">Melde dich an, um in der Rangliste zu erscheinen ›</button>`) + (fehl ? leer(esc(fehl)) : rows.length ? rows.map((r, k) => zeile(r, k, r.ich, r.punkte)).join("") : leer("Diese Woche ist noch niemand geflogen. Hol dir Platz 1."));
+    umAn(); $("fLos").onclick = () => lernpause(true); if ($("rLogin")) $("rLogin").onclick = authSheet;
   }
 
   // ---------------- PRÜFUNG ----------------
