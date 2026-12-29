@@ -334,7 +334,7 @@
   }
   const kiOn = () => ON.enabled, FREE_KI = CFG.kiFree || 1;
   const kiLocked = () => !!(kiOn() && ON.user && !isPro() && ON.kiUsed >= FREE_KI);
-  const kiProSheet = (local) => sheet(`<h3>Dein Gratis-Scan ist verbraucht</h3><p>Weitere KI-Scans und „Frag die KI“ gehören zu DTW Pro.</p><button class="btn gold" id="kPro">Pro ansehen</button>${local ? `<button class="btn ghost" id="kLoc">Ohne KI auswerten</button>` : ""}<button class="btn ghost" data-close>Schließen</button>`, () => { $("kPro").onclick = proSheet; if (local) $("kLoc").onclick = () => { closeSheet(); local(); }; });
+  const kiProSheet = (local) => sheet(`<h3>Dein Gratis-Scan ist verbraucht</h3><p>Weitere KI-Scans gehören zu DTW Pro. Chatten mit der KI bleibt kostenlos.</p><button class="btn gold" id="kPro">Pro ansehen</button>${local ? `<button class="btn ghost" id="kLoc">Ohne KI auswerten</button>` : ""}<button class="btn ghost" data-close>Schließen</button>`, () => { $("kPro").onclick = proSheet; if (local) $("kLoc").onclick = () => { closeSheet(); local(); }; });
   let scan = { step: "start" }, scTab = "loes", card = { i: 0, flip: false };
   function scanFile(f) {
     if (kiOn() && !ON.user) return sheet(`<h3>KI-Auswertung</h3><p>Für Lösungswege, Karteikarten und Quiz per KI brauchst du ein kostenloses Konto (${FREE_KI === 1 ? "1 KI-Scan" : FREE_KI + " KI-Scans"} gratis, danach mit Pro).</p><button class="btn" id="kLog">Anmelden</button><button class="btn ghost" id="kLoc">Ohne KI auswerten</button>`, () => { $("kLog").onclick = () => { closeSheet(); authSheet(); }; $("kLoc").onclick = () => { closeSheet(); runOCR(f); }; });
@@ -368,11 +368,11 @@
   // Freier Chat + Chat zum Lernzettel teilen sich Ansicht und Senden
   let kiChat = { msgs: [], wait: false };
   const ASK = ["Wie berechne ich die Drehzahl beim Drehen?", "Was bedeutet Ø 25 H7/g6?", "Erklär mir die 5 Sicherheitsregeln", "Wann nehme ich ein Festlager?"];
-  const needLogin = () => sheet(`<h3>Frag die DTW KI</h3><p>Zum Chatten brauchst du ein Konto und DTW Pro.</p><button class="btn" id="kLog">Anmelden</button><button class="btn ghost" data-close>Schließen</button>`, () => { $("kLog").onclick = () => { closeSheet(); authSheet(); }; });
+  const needLogin = () => sheet(`<h3>Frag die DTW KI</h3><p>Chatten ist kostenlos. Du brauchst nur ein Konto.</p><button class="btn" id="kLog">Anmelden</button><button class="btn ghost" data-close>Schließen</button>`, () => { $("kLog").onclick = () => { closeSheet(); authSheet(); }; });
   const chatHTML = (c, empty) => `<div class="chat" id="chat" aria-live="polite">${c.msgs.map((m) => `<div class="msg ${m.role}">${esc(m.content).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</div>`).join("") || empty}${c.wait ? `<div class="msg assistant dots"><i></i><i></i><i></i></div>` : ""}</div><div class="chatIn"><input id="chIn" maxlength="500" placeholder="Deine Frage …" aria-label="Deine Frage" /><button class="iconBtn send" id="chGo" aria-label="Senden">${ICON.send}</button></div>`;
   async function askKI(c, q, ctx) {
     q = q.trim(); if (!q || c.wait) return;
-    if (!ON.user) return needLogin(); if (!isPro()) return proSheet();
+    if (!ON.user) return needLogin();
     const upd = () => { if (cur !== "scan") return; renderScan(); if (c === kiChat) return chatEnd(); const m = document.querySelectorAll("#chat .msg"), l = m[m.length - (c.wait ? 2 : 1)]; if (l) window.scrollTo({ top: l.getBoundingClientRect().top + window.scrollY - 90 }); };
     c.msgs.push({ role: "user", content: q }); c.wait = true; upd();
     try { const r = await ON.ki({ mode: "chat", context: ctx, messages: (() => { const m = c.msgs.filter((x) => !x.local).slice(-11).map(({ role, content }) => ({ role, content })); while (m[0] && m[0].role !== "user") m.shift(); return m; })() }); c.msgs.push({ role: "assistant", content: r.result.antwort }); } catch (e) { c.msgs.push({ role: "assistant", content: e.message, fehl: 1 }); }
@@ -385,7 +385,7 @@
     const v = $("v-scan"), Z = (S.zettel || []).filter((z) => z.doc);
     const saved = Z.length ? `<div class="list">${Z.slice().reverse().map((z) => `<div class="item zRow"><button class="zOpen" data-zo="${z.id}"><span class="mi" style="--c:#40d6be">${ICON.doc}</span><span class="tx"><b>${esc(z.doc.titel)}</b><small>${new Date(z.d).toLocaleDateString("de-DE")} · ${z.doc.karten.length} Karten · ${z.doc.quiz.length} Fragen${z.doc.ki ? " · KI" : ""}</small></span></button><button class="zDel" data-zdel="${z.id}" aria-label="Löschen">${ICON.x}</button></div>`).join("")}</div>` : "";
     if (scan.step === "start") {
-      const c = kiChat, st = !kiOn() ? "Ohne Konto nutzbar" : isPro() ? "Pro · 40 Fotos pro Tag" : kiLocked() ? "Gratis-Foto verbraucht · mehr mit Pro" : `${FREE_KI} Foto gratis · Fragen mit Pro`;
+      const c = kiChat, st = !kiOn() ? "Ohne Konto nutzbar" : isPro() ? "Pro · 40 Fotos pro Tag" : kiLocked() ? "Chat gratis · mehr Fotos mit Pro" : `${FREE_KI} Foto gratis · Chat gratis`;
       const fmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
       const hi = kiOn() ? "Hallo! Ich bin die <b>DTW KI</b>.<br><br>📷 <b>Schick mir ein Foto</b> von deiner Aufgabe – ich rechne dir den Lösungsweg Schritt für Schritt vor.<br><br>💬 Oder <b>schreib mir</b>, was du nicht verstehst." : "Hallo! Schick mir ein 📷 <b>Foto von deinem Lernzettel</b> oder füge den Text unten ein. Ich mache dir Karteikarten und ein Quiz daraus.";
       v.innerHTML = `<div class="kiHead"><span class="meiAv sm">${meister("idle", "head")}</span><div class="hT"><b>${kiOn() ? "DTW KI" : "Lernzettel-Scanner"}</b><small>${st}</small></div>${Z.length ? `<button class="kiHB" id="kiZ">${ICON.doc}<span>${Z.length}</span></button>` : ""}${c.msgs.length && !c.wait ? `<button class="kiHB" id="chNew">Neu</button>` : ""}</div>
@@ -422,7 +422,6 @@
       else if (scTab === "sum") body = `<div class="card sum"><ul>${D.zusammenfassung.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
       else if (scTab === "cards") { const c = D.karten[card.i] || D.karten[0]; body = `<button class="flip${card.flip ? " on" : ""}" id="fc"><span class="fcS">${card.flip ? "Antwort" : "Begriff / Frage"}</span><b>${esc(card.flip ? c.hinten : c.vorne)}</b><small>${card.flip ? "" : "Tippen zum Umdrehen"}</small></button><div class="fcNav"><button class="iconBtn" id="fcP" aria-label="Zurück">‹</button><span>${card.i + 1} / ${D.karten.length}</span><button class="iconBtn" id="fcN" aria-label="Weiter">›</button></div>`; }
       else if (scTab === "quiz") body = `<div class="card"><b>${D.quiz.length} Fragen zu deinem Zettel</b><p class="muted small">${D.ki ? "Von der KI auf Prüfungsniveau erstellt." : "Aus deinen Sätzen gebaut (Lückentext und Begriffe)."}</p><button class="btn" id="scQuiz">${ICON.play} Quiz starten</button></div>${D.quiz.slice(0, 3).map((q) => `<div class="card rev"><b>${esc(q.frage)}</b><p class="ans ok"><i>Lösung</i>${esc(q.antworten[q.richtig])}</p></div>`).join("")}`;
-      else if (scTab === "chat" && !isPro()) body = `<div class="card"><b>⭐ Frag die KI – mit DTW Pro</b><p class="muted small">Stell Fragen zu deinem Zettel und lass dir jeden Schritt einfacher erklären.</p><button class="btn gold" id="chPro">Pro ansehen</button></div>`;
       else if (scTab === "chat") { scan.chat = scan.chat || { msgs: [], wait: false }; body = chatHTML(scan.chat, `<p class="muted small">Frag alles zu diesem Zettel, z. B. „Warum teilt man durch 2?“ oder „Erklär mir das einfacher“.</p>`); }
       const topics = (D.topics || []).map((id) => TA.find((t) => t.id === id)).filter(Boolean).slice(0, 4);
       v.innerHTML = `<div class="scHead"><button class="iconBtn" id="scBack" aria-label="Zurück">${ICON.x}</button><div><small class="kicker">${esc(D.fach || "Lernzettel")}${D.ki ? " · KI" : ""}</small><h2 class="pageT">${esc(D.titel)}</h2></div></div>
@@ -439,7 +438,6 @@
       if ($("fc")) { $("fc").onclick = () => { card.flip = !card.flip; renderScan(); }; $("fcP").onclick = () => { card = { i: (card.i - 1 + D.karten.length) % D.karten.length, flip: false }; renderScan(); }; $("fcN").onclick = () => { card = { i: (card.i + 1) % D.karten.length, flip: false }; renderScan(); }; }
       if ($("scQuiz")) $("scQuiz").onclick = () => startMode("zettel", { qs: D.quiz.map((q) => ({ type: "mc", q: q.frage, opts: q.antworten, correct: q.richtig, e: q.erklaerung })), name: D.titel });
       if ($("scSave")) $("scSave").onclick = () => { const id = keepZettel(D); if (!id) return toast("Speicher voll – lösche alte Zettel"); scan.zid = id; toast("Lernzettel gespeichert"); renderScan(); };
-      if ($("chPro")) $("chPro").onclick = proSheet;
       if (scTab === "chat" && scan.chat) bindChat(scan.chat, (D.titel + "\n" + D.text).slice(0, 8000));
     }
     v.querySelectorAll("[data-zo]").forEach((b) => (b.onclick = () => { const z = (S.zettel || []).find((x) => x.id === b.dataset.zo); if (z) { scan = { step: "doc", doc: z.doc, zid: z.id }; scTab = "loes"; card = { i: 0, flip: false }; renderScan(); } }));
@@ -629,7 +627,7 @@ ${stoff}`;
   const redenKann = () => VOR && kiOn();
   function reden(c) {
     if (!kiOn()) return toast("Dafür brauchst du die Online-Version");
-    if (!ON.user) return needLogin(); if (!isPro()) return proSheet(); if (RED) return;
+    if (!ON.user) return needLogin(); if (RED) return;
     still(); const el = document.createElement("div"); RED = { c, el, st: "", lauf: 0, txt: "" };
     el.className = "talk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Gespräch mit der DTW KI");
     el.innerHTML = `<div class="tkTop"><button class="iconBtn" id="tkX" aria-label="Gespräch beenden">${ICON.x}</button><b>${c === fach ? "Fachgespräch" : "DTW KI"}</b><button class="kiHB" id="tkS">Stimme</button></div>
@@ -797,7 +795,7 @@ ${stoff}`;
     v.innerHTML = `<h2 class="pageT">Profil</h2>
       <div class="card me"><div class="av">${esc((name || "A")[0].toUpperCase())}</div><div class="tx"><b>${esc(name || "Ohne Namen")}</b><small>Level ${L} · ${esc(titleOf(L))} · ${S.xp} XP</small></div><button class="btn sm ghost" id="mName">Name</button></div>
       <div class="card proCard ${isPro() ? "active" : ""}"><div class="row"><b>${isPro() ? "✅ DTW Pro aktiv" : "DTW Pro"}</b>${isPro() ? "" : `<span class="pill">Mehr lernen</span>`}</div>
-        <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + „Frag die KI“</li>" : ""}<li>Unbegrenzt Fragen statt ${CFG.freeDailyLimit || 25} pro Tag</li><li>Unbegrenzt Prüfungssimulationen${ohneAP() ? "" : " AP1 + AP2"}</li><li>Fehlertrainer, Zuordnen, Formel-Check</li><li>Pro-Abzeichen in der Rangliste</li></ul>
+        <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + Fachgespräch</li>" : ""}<li>Unbegrenzt Fragen statt ${CFG.freeDailyLimit || 25} pro Tag</li><li>Unbegrenzt Prüfungssimulationen${ohneAP() ? "" : " AP1 + AP2"}</li><li>Fehlertrainer, Zuordnen, Formel-Check</li><li>Pro-Abzeichen in der Rangliste</li></ul>
         ${isPro() ? "" : `<button class="btn gold" id="mPro">Pro ansehen</button>`}</div>
       ${acct}
       <h3 class="sec">Statistik</h3><div class="card stats"><div><b>${ok}</b><small>richtig</small></div><div><b>${tot ? Math.round((100 * ok) / tot) : 0}%</b><small>Quote</small></div><div><b>${streak()}</b><small>Tage Serie</small></div><div><b>${S.best.blitz}</b><small>Blitz-Rekord</small></div></div>
@@ -871,7 +869,7 @@ ${stoff}`;
   function proSheet() {
     const url = ON.enabled ? ON.checkoutUrl() : "";
     sheet(`<div class="proHead">⭐ DTW Pro</div><p>Alles freischalten und ohne Limit ${ohneAP() ? "" : "für AP1 und AP2 "}lernen.</p>
-      <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + „Frag die KI“</li>" : ""}<li>Unbegrenzt Fragen pro Tag</li><li>Unbegrenzt Prüfungssimulationen mit Note</li><li>Fehlertrainer, Zuordnen und Formel-Check</li><li>PRO-Abzeichen in der Rangliste</li></ul>
+      <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + Fachgespräch</li>" : ""}<li>Unbegrenzt Fragen pro Tag</li><li>Unbegrenzt Prüfungssimulationen mit Note</li><li>Fehlertrainer, Zuordnen und Formel-Check</li><li>PRO-Abzeichen in der Rangliste</li></ul>
       ${url ? (ON.user ? `<a class="btn gold" href="${esc(url)}" target="_blank" rel="noopener">Pro holen · ${esc(CFG.proPrice || "")}</a><p class="muted small">Nach der Zahlung wird Pro deinem Konto automatisch zugeordnet.</p>` : `<button class="btn gold" id="pAuth">Erst anmelden, dann Pro holen</button>`)
         : `<div class="card soon"><b>Pro startet bald</b><p>Die Bezahlversion wird gerade eingerichtet. Bis dahin kannst du die Gratis-Version nutzen.</p></div>`}
       <button class="btn ghost" data-close>Schließen</button>`, () => { if ($("pAuth")) $("pAuth").onclick = authSheet; });

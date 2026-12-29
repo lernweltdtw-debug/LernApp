@@ -26,7 +26,7 @@ window.Online = (function () {
     const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     if (!error) profile = data || null;
     const u = await sb.from("ki_usage").select("n").eq("user_id", user.id); // Gratis-Scans insgesamt (nur Anzeige, der Server prüft selbst)
-    if (!u.error) kiUsed = (u.data || []).reduce((a, r) => a + Number(r.n), 0);
+    if (!u.error) kiUsed = (u.data || []).reduce((a, r) => a + Math.floor(Number(r.n) + 1e-6), 0);
     return profile;
   }
   const errText = (e) => {
