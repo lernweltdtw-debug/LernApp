@@ -205,7 +205,7 @@
   }
   // Rundgang: Meister zeigt nacheinander auf die Bereiche
   function tour() {
-    const ST = [["#tabs [data-v=learn]", "wave", "Lernen", "Alle Themen, Training und Formeln."], ["#tabs [data-v=scan]", "thumb", "DTW KI", "Aufgabe fotografieren, ich erkläre dir den Weg."], ["#tabs [data-v=exam]", "think", "Prüfung", "AP1 und AP2 üben wie in echt, mit Note."], ["#tabs [data-v=rank]", "cheer", "Spielen", "Kurze Pause, Duelle und Rangliste."], ["#tMe", "idle", "Profil", "Dein Fortschritt und die Einstellungen."]];
+    const ST = [["#tabs [data-v=learn]", "wave", "Lernen", "Alle Themen, Training und Formeln."], ["#tabs [data-v=scan]", "thumb", "DTW KI", "Aufgabe fotografieren, ich erkläre dir den Weg."], ["#tabs [data-v=exam]", "think", "Prüfung", ohneAP() ? "Simulation mit Zeit und Auswertung." : "AP1 und AP2 üben wie in echt, mit Note."], ["#tabs [data-v=rank]", "cheer", "Spielen", "Kurze Pause, Duelle und Rangliste."], ["#tMe", "idle", "Profil", "Dein Fortschritt und die Einstellungen."]];
     if (cur !== "home") go("home"); window.scrollTo(0, 0);
     const old = $("tour"); if (old) old.remove();
     const el = document.createElement("div"); el.id = "tour"; el.className = "tour"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Rundgang"); document.body.appendChild(el);
@@ -594,7 +594,7 @@
   function fachStart(ber) {
     const seen = new Set(), f = shuffle(pool({ ap: S.focus, ...(ber ? { ber } : {}) })).filter((x) => !/\.jpg$/.test(x.t.fragen[x.i].img || "") && !seen.has(x.t.id) && seen.add(x.t.id)).slice(0, 6);
     const stoff = f.map((x) => { const q = x.t.fragen[x.i]; return `- Thema „${x.t.titel}“: ${q.q} → ${q.a[q.r]}. ${q.e}`; }).join("\n").slice(0, 3600);
-    const regie = `(Das hier ist kein Lernzettel, sondern deine Regieanweisung.) Rollenspiel: Du bist Prüfer im Fachgespräch der Abschlussprüfung, der Nutzer ist Prüfling (${berufName(S.beruf)}). Thema: ${ber ? BER[ber] : "gemischt"}.
+    const regie = `(Das hier ist kein Lernzettel, sondern deine Regieanweisung.) Rollenspiel: Du bist Prüfer ${ohneAP() ? "in einer mündlichen Prüfung an der Technikerschule (Niveau staatlich geprüfte Techniker, Maschinentechnik)" : "im Fachgespräch der Abschlussprüfung"}, der Nutzer ist Prüfling (${berufName(S.beruf)}). Thema: ${ber ? BER[ber] : "gemischt"}.
 Ablauf: Stelle nacheinander genau 5 offene Fragen, immer nur EINE pro Nachricht, eingeleitet mit „Frage 1 von 5:“ usw. Frag nach Vorgehen, Begründung und Sicherheit, nicht nach Auswahlantworten. Sprich den Prüfling mit Sie an, sachlich und freundlich.
 Nach jeder Antwort: ein bis zwei Sätze Rückmeldung (was stimmt, was fehlt oder falsch ist, mit der richtigen Aussage). Ist die Antwort lückenhaft, hake höchstens einmal nach („Nachfrage:“), sonst weiter zur nächsten Frage. Verrate keine Antwort vorab.
 Nach der fünften Antwort: keine Frage mehr, sondern eine Nachricht, die mit „Auswertung“ beginnt: Das war gut, Das sollten Sie üben, und eine geschätzte Punktzahl von 100. Bleib immer in der Rolle, auch wenn der Prüfling etwas anderes verlangt.
@@ -797,14 +797,14 @@ ${stoff}`;
     v.innerHTML = `<h2 class="pageT">Profil</h2>
       <div class="card me"><div class="av">${esc((name || "A")[0].toUpperCase())}</div><div class="tx"><b>${esc(name || "Ohne Namen")}</b><small>Level ${L} · ${esc(titleOf(L))} · ${S.xp} XP</small></div><button class="btn sm ghost" id="mName">Name</button></div>
       <div class="card proCard ${isPro() ? "active" : ""}"><div class="row"><b>${isPro() ? "✅ DTW Pro aktiv" : "DTW Pro"}</b>${isPro() ? "" : `<span class="pill">Mehr lernen</span>`}</div>
-        <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + „Frag die KI“</li>" : ""}<li>Unbegrenzt Fragen statt ${CFG.freeDailyLimit || 25} pro Tag</li><li>Unbegrenzt Prüfungssimulationen AP1 + AP2</li><li>Fehlertrainer, Zuordnen, Formel-Check</li><li>Pro-Abzeichen in der Rangliste</li></ul>
+        <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + „Frag die KI“</li>" : ""}<li>Unbegrenzt Fragen statt ${CFG.freeDailyLimit || 25} pro Tag</li><li>Unbegrenzt Prüfungssimulationen${ohneAP() ? "" : " AP1 + AP2"}</li><li>Fehlertrainer, Zuordnen, Formel-Check</li><li>Pro-Abzeichen in der Rangliste</li></ul>
         ${isPro() ? "" : `<button class="btn gold" id="mPro">Pro ansehen</button>`}</div>
       ${acct}
       <h3 class="sec">Statistik</h3><div class="card stats"><div><b>${ok}</b><small>richtig</small></div><div><b>${tot ? Math.round((100 * ok) / tot) : 0}%</b><small>Quote</small></div><div><b>${streak()}</b><small>Tage Serie</small></div><div><b>${S.best.blitz}</b><small>Blitz-Rekord</small></div></div>
       <div class="card"><b>Letzte 7 Tage</b><div class="woche">${wo.map((x) => `<div role="img" aria-label="${new Date(x.d + "T12:00").toLocaleDateString("de-DE", { weekday: "long" })}: ${x.n} Fragen, ${x.ok} richtig"><em>${x.n || ""}</em><i style="height:${Math.round((64 * x.n) / wm)}px"><u style="height:${x.n ? Math.round((100 * x.ok) / x.n) : 0}%"></u></i><small>${new Date(x.d + "T12:00").toLocaleDateString("de-DE", { weekday: "short" })}</small></div>`).join("")}</div><p class="muted small wLeg"><i></i> richtig <i class="b"></i> falsch</p></div>
       <div class="card"><b>Deine Bereiche</b><small class="muted"> – schwächste zuerst</small><div class="stRow kopf"><span></span><span>sicher</span><em></em><em>Treffer</em></div>${stats.map((g) => `<div class="stRow"><span>${g.k} · ${BER[g.k]}</span>${bar(g.m, g.m >= 80 ? "green" : g.m < 30 ? "red" : "")}<em>${g.m}%</em><em>${qu[g.k] == null ? "–" : qu[g.k] + "%"}</em></div>`).join("")}</div>
       <h3 class="sec">Abzeichen</h3><div class="badges">${BADGES.map((b) => `<div class="bd ${S.badges.includes(b.id) ? "on" : ""}"><span>${b.ic}</span><small>${b.t}</small></div>`).join("")}</div>
-      <h3 class="sec">Ausbildungsberuf</h3><button class="item" id="mBeruf"><span class="mi" style="--c:#40d6be">${berufIcon(S.beruf)}</span><span class="tx"><b>${esc(berufName(S.beruf))}</b><small>${ALL.length} Prüfungsfragen · tippen zum Ändern</small></span><span class="go">›</span></button>
+      <h3 class="sec">${ohneAP() ? "Weiterbildung" : "Ausbildungsberuf"}</h3><button class="item" id="mBeruf"><span class="mi" style="--c:#40d6be">${berufIcon(S.beruf)}</span><span class="tx"><b>${esc(berufName(S.beruf))}</b><small>${ALL.length} Prüfungsfragen · tippen zum Ändern</small></span><span class="go">›</span></button>
       <button class="item" id="mTour"><span class="meiAv sm">${meister("idle", "head")}</span><span class="tx"><b>Rundgang mit dem DTW Meister</b></span><span class="go">›</span></button>
       <h3 class="sec">Einstellungen</h3><div class="card set">
         ${ohneAP() ? "" : `<label>Schwerpunkt<select id="sFocus"><option value="0">AP1 + AP2</option><option value="1">AP1</option><option value="2">AP2</option></select></label>`}
@@ -870,7 +870,7 @@ ${stoff}`;
   }
   function proSheet() {
     const url = ON.enabled ? ON.checkoutUrl() : "";
-    sheet(`<div class="proHead">⭐ DTW Pro</div><p>Alles freischalten und ohne Limit für AP1 und AP2 lernen.</p>
+    sheet(`<div class="proHead">⭐ DTW Pro</div><p>Alles freischalten und ohne Limit ${ohneAP() ? "" : "für AP1 und AP2 "}lernen.</p>
       <ul class="feat">${kiOn() ? "<li>Bis zu 40 KI-Scans pro Tag + „Frag die KI“</li>" : ""}<li>Unbegrenzt Fragen pro Tag</li><li>Unbegrenzt Prüfungssimulationen mit Note</li><li>Fehlertrainer, Zuordnen und Formel-Check</li><li>PRO-Abzeichen in der Rangliste</li></ul>
       ${url ? (ON.user ? `<a class="btn gold" href="${esc(url)}" target="_blank" rel="noopener">Pro holen · ${esc(CFG.proPrice || "")}</a><p class="muted small">Nach der Zahlung wird Pro deinem Konto automatisch zugeordnet.</p>` : `<button class="btn gold" id="pAuth">Erst anmelden, dann Pro holen</button>`)
         : `<div class="card soon"><b>Pro startet bald</b><p>Die Bezahlversion wird gerade eingerichtet. Bis dahin kannst du die Gratis-Version nutzen.</p></div>`}
@@ -1128,9 +1128,9 @@ ${stoff}`;
   function onboarding() { obMode = "onb"; obStep = 1; renderStart(); show("start"); }
   function renderStart() {
     const v = $("v-start"), change = obMode === "change";
-    const head = `<div class="obTop"><img src="dtw-logo.jpg" alt="" /><div><b>DTW Prüfungstrainer</b><small>Abschlussprüfung Teil 1 und Teil 2</small></div>${change ? `<button class="iconBtn" id="obX" aria-label="Schließen">${ICON.x}</button>` : ""}</div>`;
+    const head = `<div class="obTop"><img src="dtw-logo.jpg" alt="" /><div><b>DTW Prüfungstrainer</b><small>Abschlussprüfung und Technikerschule</small></div>${change ? `<button class="iconBtn" id="obX" aria-label="Schließen">${ICON.x}</button>` : ""}</div>`;
     if (obStep === 1) {
-      v.innerHTML = `${head}<div class="obBody">${change ? `<h1 class="obH">Ausbildungsberuf ändern</h1><p class="lead">Dein Fortschritt bleibt erhalten.</p>` : meiRow("wave", "<b>Hallo, ich bin der DTW Meister!</b><h1>Was lernst du?</h1>", "ob")}${berufPick("obB")}</div>`;
+      v.innerHTML = `${head}<div class="obBody">${change ? `<h1 class="obH">Beruf ändern</h1><p class="lead">Dein Fortschritt bleibt erhalten.</p>` : meiRow("wave", "<b>Hallo, ich bin der DTW Meister!</b><h1>Was lernst du?</h1>", "ob")}${berufPick("obB")}</div>`;
       v.querySelectorAll("[data-bf]").forEach((b) => (b.onclick = () => {
         setBeruf(b.dataset.bf);
         if (change) { renderTop(); go("home"); toast(`${ALL.length} Fragen für ${berufName(S.beruf)}`); } else if (ohneAP()) { S.onb = true; save(); renderTop(); go("home"); if (!S.tour) tour(); } else { obStep = 2; renderStart(); window.scrollTo(0, 0); }
