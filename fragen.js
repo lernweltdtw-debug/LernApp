@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 128, stand: "2026-12-31", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 129, stand: "2026-12-31", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -83,6 +83,8 @@ window.WISSEN = {
     { t: "Kraft im Anschlagstrang", f: "F = G / (n · cos β)", n: "β zur Senkrechten, max. 60° · 1 t, 2 Stränge: 30° → 0,58 t · 60° → 1 t · 75° → 1,93 t (verboten)", thema: "anschlagen" },
     { t: "Toleranz", f: "T = Gₒ − Gᵤ", n: "Höchstmaß − Mindestmaß · 20 ± 0,1 → 20,1 − 19,9 = 0,2 mm", thema: "toleranz" },
     { t: "Hydraulik (Pascal)", f: "p = F / A · F₂ = F₁ · A₂ / A₁", n: "2 cm² → 200 cm²: 100 N → 10 000 N · Weg umgekehrt: s₁ · A₁ = s₂ · A₂", thema: "hydraulik" },
+    { t: "Umschlagprobe mit der Wasserwaage", f: "Neigung = (a₁ + a₂) / 2", n: "a₁, a₂ = Anzeigen vor und nach dem Umdrehen, gleiche Seite = gleiches Vorzeichen · Fehler der Waage = (a₁ − a₂) / 2", thema: "wasserwaage" },
+    { t: "Höhenunterschied mit der Richtwaage", f: "h = E · z · l", n: "E = Skalenwert in mm/m · z = Teilstriche · l = Fußabstand in m · 0,1 · 1 · 0,8 = 0,08 mm", thema: "wasserwaage" },
     { t: "Leistung bei Drehbewegung", f: "P = M · n / 9550", n: "P in kW · M in N·m · n in 1/min · 50 N·m · 1500 /min ≈ 7,85 kW", thema: "leistung" },
     { t: "Kohlenstoff im Kurznamen", f: "% C = Kennzahl / 100", n: "C45 → 0,45 % · 42CrMo4 → 0,42 % C; Cr-Zahl ÷ 4 ≈ 1 % Cr", thema: "stahlbezeichnung" },
     { t: "Drehmoment", f: "M = F · r⊥", n: "r⊥ = senkrechter Hebelarm · 120 N·m / 0,2 m = 600 N · schräg (30°): r⊥ = r · sin 30° = r/2", thema: "drehmoment" },
@@ -202,6 +204,8 @@ window.WISSEN = {
     { w: "Bügelmessschraube", e: "Messgerät mit Gewindespindel (Steigung 0,5 mm) und Messtrommel mit 50 Teilstrichen → Ablesung auf 0,01 mm. Immer über die Ratsche anziehen (konstante Messkraft).", thema: "messschraube" },
     { w: "Vorschub f", e: "Weg des Werkzeugs pro Umdrehung (Drehen, Bohren) in mm. Beim Fräsen: Vorschub pro Zahn f_z.", thema: "vorschub" },
     { w: "Vorschubgeschwindigkeit v_f", e: "Weg des Werkzeugs pro Minute in mm/min: v_f = f · n (Drehen), v_f = f_z · z · n (Fräsen).", thema: "vorschub" },
+    { w: "Umschlagprobe", e: "Waage ablesen, um 180° drehen, an dieselbe Stelle legen, wieder ablesen. Die halbe Summe ist die Schieflage, die halbe Differenz der Fehler der Waage.", thema: "wasserwaage" },
+    { w: "Richtwaage", e: "Sehr feine Wasserwaage zum Ausrichten von Maschinen, zum Beispiel mit 0,1 mm/m je Teilstrich.", thema: "wasserwaage" },
     { w: "Turbokupplung", e: "Kupplung mit zwei Schaufelrädern, die sich nicht berühren. Das Öl dazwischen überträgt die Kraft.", thema: "schmelzsicherung" },
     { w: "Schmelzsicherungsschraube", e: "Hohle Schraube mit Kern aus Lot. Wird das Öl zu heiß, schmilzt der Kern und das Öl tritt aus.", thema: "schmelzsicherung" },
     { w: "Läppen", e: "Feinbearbeitung mit losem Schleifmittel zwischen Werkzeug und Werkstück. Ergibt sehr glatte und formgenaue Flächen.", thema: "stahlkugel" },
@@ -2388,6 +2392,21 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner", "Örtliche Überhitzung, die Härte kann leiden", "Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt", "Das Lager wird durch die Flamme magnetisch", "Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1, img: "img/q/lager-anwaermen-5.svg",
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "wasserwaage", titel: "Wasserwaage: Umschlagprobe", icon: "📏", kat: "pruefen", datum: "2026-12-31", video: "", ap: [1, 2], bild: "img/wasserwaage.jpg", bereich: "A", berufe: ["IM","ZM","MT","KM","MB"],
+    fragen: [
+      { k: 0, q: "Umschlagprobe: Zuerst steht die Blase 3 Striche links von der Mitte. Nach dem Umdrehen steht sie 1 Strich links, vom selben Platz aus gesehen. Wie schief ist die Fläche?", a: ["1 Strich","2 Striche","3 Striche","4 Striche","0 Striche"], r: 1, img: "img/q/wasserwaage-0.svg",
+        e: "Neigung = halbe Summe: (3 + 1) : 2 = 2 Striche. Der Fehler der Waage ist die halbe Differenz: (3 − 1) : 2 = 1 Strich." },
+      { k: 1, q: "Auf einem Tisch steht die Blase genau in der Mitte. Nach dem Umdrehen an derselben Stelle steht sie 2 Striche links. Was stimmt?", a: ["Der Tisch ist gerade, nur die Waage ist falsch","Der Tisch ist links 2 Striche höher","Der Tisch ist rechts 1 Strich höher","Die Waage ist in Ordnung","Der Tisch ist links 1 Strich höher"], r: 4, img: "img/q/wasserwaage-1.svg",
+        e: "Die halbe Abweichung ist die Schieflage, die andere Hälfte ist der Fehler der Waage. Die Blase wandert zur höheren Seite, also ist links höher." },
+      { k: 2, q: "Eine Richtwaage zeigt 0,1 mm/m je Teilstrich. Die Blase steht 1,5 Striche neben der Mitte, die Maschinenfüße haben 1200 mm Abstand. Wie viel muss der tiefere Fuß angehoben werden?", a: ["0,18 mm","0,15 mm","0,12 mm","0,27 mm","1,8 mm"], r: 0, img: "img/q/wasserwaage-2.svg",
+        e: "0,1 mm/m · 1,5 = 0,15 mm auf einem Meter. Auf 1,2 m sind das 0,15 mm/m · 1,2 m = 0,18 mm." },
+      { k: 3, q: "Bei der Umschlagprobe wandert die Blase um 4 Striche. Die Waage hat eine Stellschraube. Um wie viel wird die Anzeige damit nachgestellt?", a: ["Um 8 Striche","Um 4 Striche","Um 1 Strich","Um 2 Striche","Gar nicht, nur der Tisch wird ausgerichtet"], r: 3, img: "img/q/wasserwaage-3.svg",
+        e: "Die Differenz enthält den Fehler der Waage doppelt. Deshalb wird nur um die halbe Abweichung nachgestellt: 4 : 2 = 2 Striche." },
+      { k: 4, q: "Warum hat eine Präzisions-Richtwaage isolierte Griffflächen?", a: ["Damit sie auf Stahl nicht rutscht","Damit sie Schwingungen dämpft","Damit Handwärme die Anzeige nicht verfälscht","Damit sie leichter wird","Damit die Libelle nicht beschlägt"], r: 2, img: "img/q/wasserwaage-4.svg",
+        e: "Wärme von der Hand verändert die Anzeige der Libelle. Deshalb nur an den Griffflächen anfassen und vor dem Ablesen warten." },
+      { k: 5, q: "Eine Wasserwaage ist vom Hersteller mit 0,5 mm/m Messgenauigkeit angegeben. Wie groß kann die Abweichung auf 2,4 m Länge höchstens sein?", a: ["0,21 mm","1,2 mm","0,5 mm","2,4 mm","12 mm"], r: 1, img: "img/q/wasserwaage-5.svg",
+        e: "0,5 mm/m · 2,4 m = 1,2 mm. Zum Ausrichten von Maschinen nimmt man deshalb eine Richtwaage." },
     ] },
   { id: "schmelzsicherung", titel: "Schmelzsicherung & Turbokupplung", icon: "🌡️", kat: "elemente", datum: "2026-12-31", video: "", ap: [2], bild: "img/schmelzsicherung.jpg", bereich: "L", berufe: ["IM","MT","KM","EB"],
     fragen: [
