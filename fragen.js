@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 127, stand: "2026-12-29", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 128, stand: "2026-12-31", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -202,6 +202,8 @@ window.WISSEN = {
     { w: "Bügelmessschraube", e: "Messgerät mit Gewindespindel (Steigung 0,5 mm) und Messtrommel mit 50 Teilstrichen → Ablesung auf 0,01 mm. Immer über die Ratsche anziehen (konstante Messkraft).", thema: "messschraube" },
     { w: "Vorschub f", e: "Weg des Werkzeugs pro Umdrehung (Drehen, Bohren) in mm. Beim Fräsen: Vorschub pro Zahn f_z.", thema: "vorschub" },
     { w: "Vorschubgeschwindigkeit v_f", e: "Weg des Werkzeugs pro Minute in mm/min: v_f = f · n (Drehen), v_f = f_z · z · n (Fräsen).", thema: "vorschub" },
+    { w: "Turbokupplung", e: "Kupplung mit zwei Schaufelrädern, die sich nicht berühren. Das Öl dazwischen überträgt die Kraft.", thema: "schmelzsicherung" },
+    { w: "Schmelzsicherungsschraube", e: "Hohle Schraube mit Kern aus Lot. Wird das Öl zu heiß, schmilzt der Kern und das Öl tritt aus.", thema: "schmelzsicherung" },
     { w: "Läppen", e: "Feinbearbeitung mit losem Schleifmittel zwischen Werkzeug und Werkstück. Ergibt sehr glatte und formgenaue Flächen.", thema: "stahlkugel" },
     { w: "Pendelkugellager", e: "Zweireihiges Kugellager mit hohlkugeliger Laufbahn im Außenring. Gleicht Schiefstellungen der Welle aus.", thema: "kugellager-geschichte" },
     { w: "Lagerluft", e: "Spiel zwischen Ringen und Wälzkörpern. Festsitz (Innenring weitet sich) und Wärme (Innenring wärmer als Außenring) verkleinern sie.", thema: "lagerspiel" },
@@ -2386,6 +2388,21 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner", "Örtliche Überhitzung, die Härte kann leiden", "Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt", "Das Lager wird durch die Flamme magnetisch", "Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1, img: "img/q/lager-anwaermen-5.svg",
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "schmelzsicherung", titel: "Schmelzsicherung & Turbokupplung", icon: "🌡️", kat: "elemente", datum: "2026-12-31", video: "", ap: [2], bild: "img/schmelzsicherung.jpg", bereich: "L", berufe: ["IM","MT","KM","EB"],
+    fragen: [
+      { k: 0, q: "Ein Förderband blockiert, der Motor läuft weiter. Wie schützt die Schmelzsicherungsschraube die Turbokupplung?", a: ["Sie schert ab und trennt die beiden Wellen","Sie schaltet den Strom zum Motor ab","Ihr Lotkern schmilzt und das heiße Öl tritt aus","Sie öffnet ein Ventil für kühles Öl","Sie verbindet beide Schaufelräder fest"], r: 2, img: "img/q/schmelzsicherung-0.svg",
+        e: "Bei der Nenn-Ansprechtemperatur schmilzt der Kern aus Lot. Das Öl tritt aus, die Kupplung überträgt kaum noch Kraft und heizt sich nicht weiter auf." },
+      { k: 1, q: "In der Turbokupplung sitzen Schmelzsicherungsschrauben für 140 °C. Im Lager liegen nur welche für 160 °C. Was tust du?", a: ["160 °C einbauen, sie halten länger","Eine mit 160 °C mit den alten mischen","160 °C einbauen und weniger Öl füllen","Schrauben mit 140 °C beschaffen, vorher nicht anfahren","Eine normale Schraube gleicher Größe einbauen"], r: 3, img: "img/q/schmelzsicherung-1.svg",
+        e: "Es dürfen nur Schrauben mit derselben Nenn-Ansprechtemperatur eingesetzt werden. Mit 160 °C würde die Sicherung zu spät auslösen." },
+      { k: 2, q: "Eine von mehreren Schmelzsicherungsschrauben hat ausgelöst. Der Motor ist aus, die Ursache ist behoben. Was gehört noch dazu?", a: ["Alle Schmelzsicherungsschrauben und das Öl erneuern","Nur die ausgelöste Schraube erneuern","Nur das fehlende Öl nachfüllen","Die Öffnung mit einer Blindschraube schließen","Den Lotkern neu eingießen"], r: 0, img: "img/q/schmelzsicherung-2.svg",
+        e: "Auch die anderen Schrauben waren überhitzt. Deshalb kommen alle neu, und das überhitzte Öl wird gewechselt." },
+      { k: 3, q: "Jemand hat eine Schmelzsicherungsschraube durch eine Blindschraube ersetzt. Was passiert bei der nächsten Blockade?", a: ["Der Motor bleibt sofort stehen","Die Kupplung verliert schon früher Öl","Die Blindschraube schmilzt etwas später","Das Band läuft langsam weiter","Das Öl bleibt drin und die Kupplung überhitzt"], r: 4, img: "img/q/schmelzsicherung-3.svg",
+        e: "Die Blindschraube hat keinen Lotkern. Das heiße Öl kann nicht heraus, und die Temperatur steigt weiter." },
+      { k: 4, q: "Das Band steht. Der Motor dreht mit 980 1/min weiter, die Turbokupplung nimmt dabei 250 N·m auf. Wie viel Wärmeleistung entsteht im Öl?", a: ["4,1 kW","25,7 kW","2,6 kW","39,0 kW","245 kW"], r: 1, img: "img/q/schmelzsicherung-4.svg",
+        e: "Steht der Abtrieb, wird die ganze Leistung zu Wärme: P = M · n : 9550 = 250 · 980 : 9550 ≈ 25,7 kW." },
+      { k: 5, q: "Das Pumpenrad einer Turbokupplung dreht mit 1450 1/min, das Turbinenrad mit 1406,5 1/min. Wie groß ist der Schlupf?", a: ["43,5 %","97 %","3 %","0,3 %","30 %"], r: 2, img: "img/q/schmelzsicherung-5.svg",
+        e: "s = (1450 − 1406,5) : 1450 · 100 % = 43,5 : 1450 · 100 % = 3 %. Ohne Schlupf würde keine Kraft übertragen." },
     ] },
   { id: "stahlkugel", titel: "Stahlkugel: Draht bis Spiegel", icon: "🔘", kat: "fertigung", datum: "2026-12-28", video: "", ap: [1, 2], bild: "img/stahlkugel.jpg", bereich: "E", berufe: ["IM","ZM","MT","KM","MB"],
     fragen: [
