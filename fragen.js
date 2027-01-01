@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 129, stand: "2026-12-31", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 130, stand: "2027-01-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -54,6 +54,7 @@ window.WISSEN = {
     { t: "Spanungsbreite (Drehen)", f: "b = a_p / sin κ", n: "Bsp. a_p = 5 mm, κ = 60° → b ≈ 5,77 mm", thema: "einstellwinkel" },
     { t: "Spanungsquerschnitt", f: "A = a_p · f = h · b", n: "unabhängig von κ · Bsp. 5 mm · 0,4 mm = 2 mm²", thema: "einstellwinkel" },
     { t: "Theoretische Rautiefe", f: "R_th = f² / (8 · r_ε)", n: "Ergebnis in mm, × 1000 = µm · f 0,2 / r_ε 0,8 → 6,25 µm · doppelter Vorschub → 4-fach", thema: "eckenradius" },
+    { t: "Schlupf der Turbokupplung", f: "s = (n_P − n_T) / n_P · 100 %", n: "n_P = Pumpenrad, n_T = Turbinenrad · im Betrieb etwa 2 bis 4 %", thema: "turbokupplung" },
     { t: "Synchrondrehzahl Drehstrommotor", f: "n_s = f · 60 / p", n: "f in Hz, p = Polpaarzahl (4-polig → p = 2) · 50 Hz, p = 2 → 1500 1/min · Läufer etwas langsamer (Schlupf)", thema: "frequenzumrichter" },
     { t: "U/f-Kennlinie (FU)", f: "U / f = konstant", n: "400 V / 50 Hz = 8 V pro Hz · 25 Hz → 200 V · gilt bis zur Nennfrequenz", thema: "frequenzumrichter" },
     { t: "Volumenstrom Pumpe", f: "Q = V · n · ηv", n: "V in cm³/U · n in 1/min → cm³/min, ÷ 1000 → l/min · Bsp. 10 cm³ · 1450 · 0,9 ≈ 13 l/min", thema: "zahnradpumpe" },
@@ -206,6 +207,8 @@ window.WISSEN = {
     { w: "Vorschubgeschwindigkeit v_f", e: "Weg des Werkzeugs pro Minute in mm/min: v_f = f · n (Drehen), v_f = f_z · z · n (Fräsen).", thema: "vorschub" },
     { w: "Umschlagprobe", e: "Waage ablesen, um 180° drehen, an dieselbe Stelle legen, wieder ablesen. Die halbe Summe ist die Schieflage, die halbe Differenz der Fehler der Waage.", thema: "wasserwaage" },
     { w: "Richtwaage", e: "Sehr feine Wasserwaage zum Ausrichten von Maschinen, zum Beispiel mit 0,1 mm/m je Teilstrich.", thema: "wasserwaage" },
+    { w: "Pumpenrad", e: "Schaufelrad der Turbokupplung auf der Motorseite. Es bringt das Öl in Bewegung.", thema: "turbokupplung" },
+    { w: "Turbinenrad", e: "Schaufelrad der Turbokupplung auf der Abtriebsseite. Das strömende Öl treibt es an.", thema: "turbokupplung" },
     { w: "Turbokupplung", e: "Kupplung mit zwei Schaufelrädern, die sich nicht berühren. Das Öl dazwischen überträgt die Kraft.", thema: "schmelzsicherung" },
     { w: "Schmelzsicherungsschraube", e: "Hohle Schraube mit Kern aus Lot. Wird das Öl zu heiß, schmilzt der Kern und das Öl tritt aus.", thema: "schmelzsicherung" },
     { w: "Läppen", e: "Feinbearbeitung mit losem Schleifmittel zwischen Werkzeug und Werkstück. Ergibt sehr glatte und formgenaue Flächen.", thema: "stahlkugel" },
@@ -2392,6 +2395,21 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner", "Örtliche Überhitzung, die Härte kann leiden", "Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt", "Das Lager wird durch die Flamme magnetisch", "Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1, img: "img/q/lager-anwaermen-5.svg",
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "turbokupplung", titel: "Turbokupplung: Kraft durch Öl", icon: "🌀", kat: "elemente", datum: "2026-12-31", video: "", ap: [2], bild: "img/turbokupplung.jpg", bereich: "L", berufe: ["IM","MT","KM","EB"],
+    fragen: [
+      { k: 0, q: "Eine Turbokupplung überträgt nur Kraft, solange das Turbinenrad etwas langsamer dreht als das Pumpenrad. Warum?", a: ["Weil sich die Schaufeln sonst berühren","Weil das Öl sonst zu kalt bleibt","Weil sonst der Motor überlastet wird","Weil das Öl bei gleicher Drehzahl nicht mehr zwischen den Rädern kreist","Weil das Öl sonst aus der Kupplung läuft"], r: 3, img: "img/q/turbokupplung-0.svg",
+        e: "Drehen beide Räder gleich schnell, drückt das Öl auf beiden Seiten gleich stark nach außen. Es kreist nicht mehr und überträgt kein Drehmoment." },
+      { k: 1, q: "Das Pumpenrad einer Turbokupplung dreht mit 980 1/min, der Schlupf beträgt 2,5 %. Wie schnell dreht das Turbinenrad?", a: ["1004,5 1/min","955,5 1/min","977,5 1/min","735 1/min","24,5 1/min"], r: 1, img: "img/q/turbokupplung-1.svg",
+        e: "n_T = n_P · (1 − s) = 980 · 0,975 = 955,5 1/min. 24,5 1/min ist nur der Drehzahlunterschied." },
+      { k: 2, q: "Eine Turbokupplung überträgt bei 1480 1/min ein Drehmoment von 200 N·m. Wie viel ist es bei 1110 1/min und gleichem Schlupf?", a: ["150 N·m","50 N·m","112,5 N·m","84,4 N·m","355,6 N·m"], r: 2, img: "img/q/turbokupplung-2.svg",
+        e: "Das Drehmoment wächst im Quadrat der Drehzahl: (1110 : 1480)² = 0,75² = 0,5625. 200 N·m · 0,5625 = 112,5 N·m." },
+      { k: 3, q: "Ein voll beladenes Förderband soll anfahren. Welchen Vorteil hat eine Turbokupplung gegenüber einer starren Kupplung?", a: ["Der Motor läuft fast ohne Last hoch, das Band wird sanft mitgezogen","Das Band ist sofort auf voller Drehzahl","Das Band dreht schneller als der Motor","Es entsteht beim Anfahren keine Wärme","Der Motor braucht keinen Überlastschutz mehr"], r: 0, img: "img/q/turbokupplung-3.svg",
+        e: "Bei kleiner Drehzahl überträgt die Kupplung nur wenig Drehmoment. Der Motor kommt leicht auf Drehzahl, erst dann beschleunigt das Öl das Band." },
+      { k: 4, q: "Der Motor ist mit 1480 1/min hochgelaufen, das Band steht im ersten Moment noch. Wie groß ist der Schlupf der Turbokupplung?", a: ["0 %","3 %","50 %","97 %","100 %"], r: 4, img: "img/q/turbokupplung-4.svg",
+        e: "s = (n_P − n_T) : n_P = (1480 − 0) : 1480 = 1 = 100 %. Erst wenn das Band schneller wird, sinkt der Schlupf auf wenige Prozent." },
+      { k: 5, q: "In eine Turbokupplung gehen 30 kW hinein, der Schlupf beträgt 3 %. Wie viel Leistung wird im Öl zu Wärme?", a: ["0,09 kW","29,1 kW","9 kW","0,9 kW","10 kW"], r: 3, img: "img/q/turbokupplung-5.svg",
+        e: "Das Drehmoment ist auf beiden Seiten gleich, nur die Drehzahl sinkt. Deshalb geht genau der Schlupf verloren: 30 kW · 0,03 = 0,9 kW. Am Band kommen 29,1 kW an." },
     ] },
   { id: "wasserwaage", titel: "Wasserwaage: Umschlagprobe", icon: "📏", kat: "pruefen", datum: "2026-12-31", video: "", ap: [1, 2], bild: "img/wasserwaage.jpg", bereich: "A", berufe: ["IM","ZM","MT","KM","MB"],
     fragen: [
