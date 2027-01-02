@@ -3,7 +3,7 @@
 //        ap: [1] / [2] / [1, 2] / [] (Abschlussprüfung Teil 1/2 – Orientierung, kein offizieller Katalog), bild: "img/<id>.jpg" (Standbild aus dem Video).
 // Frage: k = fester Schlüssel je Thema (nie ändern oder neu vergeben, daran hängt der Lernstand), q = Frage,
 //        a = 5 Antworten (PAL-Format „1 aus 5“), r = Index der richtigen Antwort (0–4), e = Erklärung, img = optionales Bild.
-window.META = { version: 130, stand: "2027-01-01", impressum: "impressum.html", datenschutz: "datenschutz.html" };
+window.META = { version: 131, stand: "2027-01-02", impressum: "impressum.html", datenschutz: "datenschutz.html" };
 
 window.KATEGORIEN = [
   { id: "fertigung", titel: "Fertigungstechnik", icon: "🏭" },
@@ -124,6 +124,7 @@ window.WISSEN = {
     { t: "Gewinnschwelle", f: "Menge = Fixkosten / Deckungsbeitrag", n: "24 000 € / (50 € − 30 €) = 1 200 Teile", thema: "wiso-unternehmen" },
   ],
   begriffe: [
+    { w: "Kippstein", e: "Kleines Klötzchen im auslösenden Drehmomentschlüssel. Eine Feder hält es gerade. Beim eingestellten Drehmoment kippt es weg, der Hebel schlägt ans Rohr: Klick.", thema: "drehmomentschluessel" },
     { w: "Abzieher", e: "Werkzeug, das Lager, Räder oder Scheiben mit einer Spindel von der Welle zieht. Bei Wälzlagern greift er am fest sitzenden Ring an.", thema: "lager-abziehen" },
     { w: "Ablegereife", e: "Zustand, ab dem ein Anschlagmittel nicht mehr benutzt werden darf. Bei Ketten zum Beispiel: mehr als 10 % dünner, mehr als 5 % länger, angerissen oder verbogen.", thema: "ablegereife" },
     { w: "Kontern", e: "Zwei Muttern werden gegeneinander verspannt. Die flache sitzt innen am Bauteil, die äußere trägt die Last.", thema: "kontermutter" },
@@ -2395,6 +2396,21 @@ window.THEMEN = [
         e: "ΔT = 0,03 / (0,000012 · 50) = 50 K. Von 20 °C aus sind das 20 − 50 = −30 °C." },
       { k: 5, q: "Ein Kollege will das Lager mit dem Schweißbrenner anwärmen. Warum ist das falsch?", a: ["Die Bohrung wird durch die Flamme kleiner", "Örtliche Überhitzung, die Härte kann leiden", "Die Flamme erwärmt nur den Außenring, der Innenring bleibt immer kalt", "Das Lager wird durch die Flamme magnetisch", "Der Stahl dehnt sich bei Flammenwärme nicht aus"], r: 1, img: "img/q/lager-anwaermen-5.svg",
         e: "Mit der Flamme lässt sich die Temperatur nicht gleichmäßig führen. Üblich sind höchstens etwa 120 °C, am besten geregelt mit dem Induktionsgerät." },
+    ] },
+  { id: "drehmomentschluessel", titel: "Drehmomentschlüssel: Was knackt?", icon: "🔧", kat: "elemente", datum: "2027-01-02", video: "", ap: [1, 2], bild: "img/drehmomentschluessel.jpg", bereich: "O", berufe: ["IM","MT","KM","MB","EB"],
+    fragen: [
+      { k: 0, q: "Ein auslösender Drehmomentschlüssel klickt. Was verursacht das Geräusch?", a: ["Die Sperrklinke springt im Ratschenrad weiter","Die Druckfeder schlägt auf die Einstellschraube","Der Hebel schlägt innen an das Rohr","Die Schraube gibt im Gewinde nach","Der Griff rastet auf der Skala ein"], r: 2, img: "img/q/drehmomentschluessel-0.svg",
+        e: "Beim eingestellten Drehmoment kippt der Kippstein zwischen Hebel und Kolben weg. Der Hebel ist plötzlich frei und schlägt innen ans Rohr." },
+      { k: 1, q: "Du stellst am Griff einen höheren Wert ein. Was ändert sich im Schlüssel?", a: ["Die Druckfeder wird stärker vorgespannt","Der Hebel im Rohr wird länger","Der Kippstein wird fest verriegelt","Die Ratsche bekommt mehr Zähne in Eingriff","Die Druckfeder wird entlastet"], r: 0, img: "img/q/drehmomentschluessel-1.svg",
+        e: "Die Einstellschraube drückt die Feder weiter zusammen. Der Kippstein wird stärker gehalten und kippt erst bei einem höheren Drehmoment." },
+      { k: 2, q: "Ein Drehmomentschlüssel ist auf 90 N·m eingestellt, zulässige Abweichung ±4 %. In welchem Bereich darf er auslösen?", a: ["86,0 bis 94,0 N·m","88,2 bis 91,8 N·m","90,0 bis 93,6 N·m","86,4 bis 93,6 N·m","89,6 bis 90,4 N·m"], r: 3, img: "img/q/drehmomentschluessel-2.svg",
+        e: "4 % von 90 N·m sind 3,6 N·m. Also 90 − 3,6 = 86,4 N·m bis 90 + 3,6 = 93,6 N·m." },
+      { k: 3, q: "Du sollst 110 N·m anziehen und willst höchstens 250 N Handkraft aufbringen. Wie lang muss der Hebelarm mindestens sein?", a: ["0,23 m","0,44 m","0,28 m","2,27 m","0,55 m"], r: 1, img: "img/q/drehmomentschluessel-3.svg",
+        e: "M = F · l, also l = M : F = 110 N·m : 250 N = 0,44 m. Gemessen wird von der Schraubenmitte bis zur Mitte der Hand." },
+      { k: 4, q: "Ein Kollege steckt ein Rohr auf den Griff des Drehmomentschlüssels, damit es leichter geht. Was ist richtig?", a: ["Erlaubt, wenn das Rohr fest sitzt","Erlaubt, der Klick gleicht den längeren Hebel aus","Erlaubt, aber nur bei Rechtsgewinde","Erlaubt, wenn der Wert vorher halbiert wird","Nicht erlaubt, die Kraft gehört an den Griff"], r: 4, img: "img/q/drehmomentschluessel-4.svg",
+        e: "Der Schlüssel ist für die Hand am Griff gebaut. Ein Rohr verschiebt den Kraftangriff: Das Ergebnis kann abweichen und das Werkzeug überlastet werden. Besser einen längeren Schlüssel nehmen." },
+      { k: 5, q: "Ein Drehmomentschlüssel soll spätestens nach 5000 Auslösungen oder 12 Monaten geprüft werden. Er klickt etwa 40-mal pro Arbeitstag. Wann ist die Prüfung fällig?", a: ["Nach 200 Arbeitstagen","Erst nach 12 Monaten","Nach 125 Arbeitstagen","Nach 80 Arbeitstagen","Nach 50 Arbeitstagen"], r: 2, img: "img/q/drehmomentschluessel-5.svg",
+        e: "5000 : 40 = 125 Arbeitstage. Das ist früher als 12 Monate, also zählt die Zahl der Auslösungen. Der Betrieb kann andere Fristen festlegen." },
     ] },
   { id: "turbokupplung", titel: "Turbokupplung: Kraft durch Öl", icon: "🌀", kat: "elemente", datum: "2026-12-31", video: "", ap: [2], bild: "img/turbokupplung.jpg", bereich: "L", berufe: ["IM","MT","KM","EB"],
     fragen: [
